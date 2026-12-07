@@ -1,16 +1,17 @@
 // The database half of health (A20): whether PostgreSQL answers a query now, within a time limit of its own.
 import type pg from "pg";
-import { db } from "./pool.server";
+import { CONNECT_LIMIT_MS, db } from "./pool.server";
 
 /**
  * The longest the database check may take, getting a connection and the query together, in milliseconds. Past it the
- * database counts as failing. (5 s, the same as the booking's lock wait, DR-06, and the relay's connect wait, DR-07.)
+ * database counts as failing. It is the pool's limit on opening a connection (5 s, the same as the booking's lock wait,
+ * DR-06, and the relay's connect wait, DR-07), so a connection the pool is still allowed to open never outlasts it.
  */
-export const DATABASE_CHECK_LIMIT_MS = 5_000;
+export const DATABASE_CHECK_LIMIT_MS = CONNECT_LIMIT_MS;
 
 /**
  * Runs `SELECT 1` on a pooled connection, with the time limits every query has: the pool's limit on opening a
- * connection (5 s, the same as this limit), then pg's own limit on the query, set to what is left of this one. A query
+ * connection (the same as this limit), then pg's own limit on the query, set to what is left of this one. A query
  * still unanswered at its limit fails, and its connection is destroyed, never handed back to the pool, as a
  * transaction's is (A21).
  */

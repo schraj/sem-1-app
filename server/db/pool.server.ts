@@ -13,12 +13,15 @@ let pool: pg.Pool | undefined;
  */
 export const QUERY_LIMIT_MS = 10_000;
 
+/** How long opening a connection may take before it fails and the database counts as not available (A21). */
+export const CONNECT_LIMIT_MS = 5_000;
+
 /** The process's pool, created on first use. */
 export function db(): pg.Pool {
   if (!pool) {
-    // A database that does not answer fails a request instead of holding it (A21): opening a connection within 5 s,
-    // and each query within QUERY_LIMIT_MS on an open one.
-    pool = new pg.Pool({ connectionString: config().databaseUrl, max: 10, connectionTimeoutMillis: 5_000, query_timeout: QUERY_LIMIT_MS });
+    // A database that does not answer fails a request instead of holding it (A21): opening a connection within
+    // CONNECT_LIMIT_MS, and each query within QUERY_LIMIT_MS on an open one.
+    pool = new pg.Pool({ connectionString: config().databaseUrl, max: 10, connectionTimeoutMillis: CONNECT_LIMIT_MS, query_timeout: QUERY_LIMIT_MS });
     // Without a listener, an idle client's error (a database restart) would stop the process.
     pool.on("error", (err) => console.error(`database pool error: ${err.message}`));
   }

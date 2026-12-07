@@ -11,6 +11,7 @@ import { startApp, type TestApp } from "../support/app";
 import { DB_SERVER_URL, freshDb, testEnv, type TestDb } from "../support/db";
 import { addAccount, attempt } from "../support/signIn";
 import { stallableProxyTo } from "../support/stallProxy";
+import { uncaughtDuring } from "../support/uncaught";
 
 type Pool = typeof import("../../server/db/pool.server");
 
@@ -276,6 +277,16 @@ describe("[A21] [S-04.03.01] a database that stops answering on an open connecti
     // A first visit's session is saved too (A6): on a database that stops answering, that save waits for the 5 s
     // limit on opening a connection, so the page ends within the two limits together.
     expect(took).toBeLessThan(pool.QUERY_LIMIT_MS + 5_000 + 2_000);
+    expect(pool.db().totalCount).toBe(0);
+  }, 30_000);
+
+  it("[A21] [A33] a transaction whose connection is lost fails with the loss, raises no uncaught error, and its connection is discarded", async () => {
+    const pool = await servedOnePage();
+    proxy!.cutOn("sem_1_g2_lost");
+    const uncaught = await uncaughtDuring(async () => {
+      await expect(pool.withTransaction((tx) => tx.query("SELECT 'sem_1_g2_lost'"))).rejects.toThrow("Connection terminated unexpectedly");
+    });
+    expect(uncaught).toEqual([]);
     expect(pool.db().totalCount).toBe(0);
   }, 30_000);
 

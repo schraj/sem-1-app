@@ -29,6 +29,9 @@ criteria:
   - test: "test/integration/health.test.ts::[A20] [QR-21] answers 503 naming the database as failing within the check's limit, and keeps no stuck connection"
   - test: "test/integration/health.test.ts::[A20] [QR-21] answers 503 naming the database as failing within the check's limit when a connection never completes"
   - test: "test/integration/failures.test.ts::[A33] a transaction whose query passes the limit fails once, within the limit, and its connection is discarded"
+  - test: "test/integration/health.test.ts::[A20] [QR-21] a connection lost during the check's own query answers 503, stops nothing, and the next check answers 200"
+  - test: "test/integration/failures.test.ts::[A21] [A33] a transaction whose connection is lost fails with the loss, raises no uncaught error, and its connection is discarded"
+  - note: "Both fail (an uncaught 'Connection terminated unexpectedly' collected) when the 'error' listener is removed from databaseAnswers or withTransaction respectively; run locally 2026-12-07T11:58Z. The health limit is the pool's connection limit (CONNECT_LIMIT_MS), asserted in the A20 stall test."
 - id: AC6
   evidence:
   - test: "test/unit/booking-rules.test.ts::[A13] [S-03.01.07] keeps a note with NUL characters inside it, without them (PostgreSQL text cannot hold one)"
