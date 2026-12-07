@@ -1,0 +1,12 @@
+# Local PostgreSQL and mail catcher for development and the local end-to-end run.
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: seminars
+      POSTGRES_PASSWORD: seminars-local-only
+      POSTGRES_DB: seminars
+    ports: ["127.0.0.1:55432:5432"]
+  mail:
+    image: axllent/mailpit:v1.27
+    ports: ["127.0.0.1:51025:1025", "127.0.0.1:58025:8025"]

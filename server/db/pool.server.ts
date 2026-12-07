@@ -1,0 +1,31 @@
+// The one database pool and the one way to run a transaction (A32, A33). Only modules under server/db/ issue queries.
+import pg from "pg";
+import { config } from "../config/config.server";
+
+let pool: pg.Pool | undefined;
+
+/** The process's pool, created on first use. */
+export function db(): pg.Pool {
+  if (!pool) {
+    pool = new pg.Pool({ connectionString: config().databaseUrl, max: 10 });
+    // Without a listener, an idle client's error (a database restart) would stop the process.
+    pool.on("error", (err) => console.error(`database pool error: ${err.message}`));
+  }
+  return pool;
+}
+
+/** Runs `work` in one transaction that is always ended: committed when it returns, rolled back when it throws. */
+export async function withTransaction<T>(work: (client: pg.PoolClient) => Promise<T>): Promise<T> {
+  const client = await db().connect();
+  try {
+    await client.query("BEGIN");
+    const result = await work(client);
+    await client.query("COMMIT");
+    return result;
+  } catch (err) {
+    await client.query("ROLLBACK").catch(() => undefined);
+    throw err;
+  } finally {
+    client.release();
+  }
+}
