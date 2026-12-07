@@ -6,7 +6,7 @@ classes each entry `same`, `stronger` or `weaker`; the second reviewer's class i
 
 Status-line updates that change no statement (PR #142) are not design changes and have no entry.
 
-## 1. B-10's difference kind (commit `38dc961`)
+## 1. B-10's difference kind (commits `38dc961`, `ac8be00`)
 
 - **Sections changed:** 10 ("What parity cannot cover", Races), 14 (fixed defects table, row B-10), 15 (assumptions,
   row #137).
