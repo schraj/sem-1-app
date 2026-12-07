@@ -1,41 +1,9 @@
-contract: sem1-qtj
+contract: sem1-6ha
 criteria:
 - id: AC1
   evidence:
-  - test: "test/integration/failures.test.ts::[A21] [QR-05] answers every page with only the sentence, status 200, headers kept"
-  - test: "test/integration/failures.test.ts::[A21] [QR-05] answers the same when the session store is the first to fail (a request with a session cookie)"
-  - test: "test/integration/failures.test.ts::[A21] [QR-05] answers the same when the database does not exist"
-  - test: "test/integration/failures.test.ts::[A21] [S-04.01.09] with the debug setting on, the error text comes first, as text"
-  - test: "test/integration/failures.test.ts::[A21] [S-04.01.09] the error text is shown as text: markup in it is escaped, never run"
-  - test: "test/integration/failures.test.ts::[A21] a database that takes the connection and never answers gives the sentence after the connect timeout"
+  - test: "test/integration/failures.test.ts::[A21] [QR-05] answers a page with the database sentence once a query passes the limit, and keeps no stuck connection"
 - id: AC2
   evidence:
-  - test: "test/integration/failures.test.ts::[A22] [QR-07] a failing query in a reachable database gives status 500 and a whole page in the layout (B-19 fixed)"
-  - test: "test/integration/failures.test.ts::[A22] [QR-07] a failure before the pages (the session store's table missing) gives status 500 and a whole page"
-  - test: "test/integration/failures.test.ts::[A22] [QR-07] a failure before the pages when the settings cannot be read either shows the shipped name and contact"
-  - test: "test/integration/headers.test.ts::[A18] carries them on an error raised before the pages"
-- id: AC3
-  evidence:
-  - test: "test/integration/failures.test.ts::[A22] a malformed address keeps its client-error status (400), not 500"
-- id: AC4
-  evidence:
-  - test: "test/integration/failures.test.ts::[A25] [S-04.03.10] an address that is no page answers 404 with a whole page in the layout"
-  - test: "test/integration/failures.test.ts::[A25] [S-04.03.10] files that are not pages are not served: each answers 404 (B-21 fixed)"
-  - test: "e2e/specs/F-04.03-every-page.spec.ts::answers Not Found for an address that is not a page"
-  - test: "e2e/specs/F-04.03-every-page.spec.ts::lists none of a folder's files at the folder's address"
-  - test: "e2e/specs/F-04.03-every-page.spec.ts::shows none of the configuration file's values at its address"
-  - test: "e2e/specs/F-04.03-every-page.spec.ts::answers Not Found for the schema, the README, the page parts and the reset script @new-only"
-- id: AC5
-  evidence:
-  - test: "test/integration/failures.test.ts::[A30] every page names the one site icon, at the browser's default icon address"
-  - test: "test/integration/failures.test.ts::[A30] the built application serves the icon at /favicon.ico from its own origin"
-  - test: "e2e/specs/F-04.03-every-page.spec.ts::the site icon answers at the browser's default icon address @new-only"
-- id: AC6
-  evidence:
-  - test: "e2e/specs/F-04.01-settings.spec.ts::tells a person on the sign-in form whom to email about a forgotten password, as plain text"
-  - test: "e2e/specs/F-04.01-settings.spec.ts::counts today's seminar as today in Europe/London, the shipped time zone"
-  - test: "e2e/specs/F-04.03-every-page.spec.ts::says 'Full' in words for a full seminar and '<n> left' otherwise"
-  - test: "e2e/specs/F-04.03-every-page.spec.ts::labels the sign-in fields with visible text and the button with its action"
-  - test: "e2e/specs/F-04.03-every-page.spec.ts::gives the seminar list a header row: Date, Time, Seminar, Room, Places and an empty one"
-  - test: "e2e/specs/F-04.03-every-page.spec.ts::asking for the reset over the web changes nothing"
-  - test: "e2e/specs/F-04.03-every-page.spec.ts::loads the sample settings, accounts and a programme of past, today's and coming seminars with one full @smoke"
+  - test: "test/integration/failures.test.ts::[A21] [QR-05] answers a page with the database sentence once a query passes the limit, and keeps no stuck connection"
+  - test: "test/integration/failures.test.ts::[A33] a transaction whose query passes the limit fails once, within the limit, and its connection is discarded"

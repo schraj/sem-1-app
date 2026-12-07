@@ -98,3 +98,23 @@ Status-line updates that change no statement (PR #142) are not design changes an
 - **Reviewer's class:** `same` (schraj-agentic-reviewer, PR #158 review 6218874561: A30 and DR-13's decision
   already name `/favicon.ico` only; the appendix now agrees with them).
 - **Second reviewer's class:** second reviewer unavailable: Codex usage limit (`docs/second-reviewer-log.md`).
+
+## 6. A21: a database that stops answering (commit `8aa9c8d`)
+
+- **Sections changed:** §16 (statement A21).
+- **What was approved, quoted:** A21: "When PostgreSQL cannot be reached during a page request, the response is only
+  the sentence `Database not available. Please try again later.` (with the error text before it when the debug
+  setting is on), status 200 as legacy's, and nothing else of the page."
+- **What is now:** the same, and a database that stops answering counts as one that cannot be reached. Opening a
+  connection has its 5 s limit (`server/db/pool.server.ts`, `connectionTimeoutMillis`), and each query on an open
+  connection has `QUERY_LIMIT_MS`, 10 s, longer than DR-06's 5 s lock wait (`server/db/pool.server.ts`). A query past
+  its limit counts as unreachable (`server/http/errors.server.ts`, `isDatabaseUnreachable`), and its connection is
+  discarded: `pool.query` releases it with the error, and `withTransaction` does the same, skipping the rollback that
+  would wait as long again. Tests: `test/integration/failures.test.ts` ("[A21] [QR-05] answers a page with the database
+  sentence once a query passes the limit, and keeps no stuck connection"; "[A33] a transaction whose query passes the
+  limit fails once, within the limit, and its connection is discarded"), each bite-checked.
+- **Why, and who found it:** the reviewer, on PR #162 (review 6218942203): the approved A21 had no case for a
+  database that accepts a connection and then stops answering, and every page waited without end.
+- **Reviewer's class:** `stronger` (schraj-agentic-reviewer, PR #164 review 6219685299: the clause adds protection
+  the approved A21 lacked, weakens nothing, and relates the query limit to DR-06's figure instead of repeating it).
+- **Second reviewer's class:** second reviewer unavailable: Codex usage limit (`docs/second-reviewer-log.md`).

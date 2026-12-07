@@ -1,66 +1,28 @@
-item: sem1-qtj
-stories: [S-04.01.02, S-04.01.04, S-04.03.01, S-04.03.02, S-04.03.06, S-04.03.07, S-04.03.08, S-04.03.09, S-04.03.10]
-title: W7 Every page and failure - database unavailable, other failures, not found, early 4xx, the site icon and QR-23
+item: sem1-6ha
+stories: [S-04.03.01]
+title: A database that stops answering on an open connection counts as unreachable after a query limit (A21)
 tier: standard
 tier_reason: >-
-  The failure answers of every page (database unavailable, any other failure, not found, a malformed address) and the
-  site icon. It writes no record and touches no migration; the rules are in one error module used by both layers
-  (Express and React Router). /health (A20, QR-21) is not in this item: its relay check is the mail transport's
-  verify() (DR-07), which W5 builds, so it follows W5 as its own item.
-design: [A18, A21, A22, A25, A30, A36]
+  The pool's one setting and the transaction's release, plus the unreachable test of A21: every page reads the
+  database through them. Found by the reviewer on #162: a database that stops answering on an already-open pooled
+  connection held every page request without end (the 5 s connect limit covers only opening a connection). No data,
+  migration or session change; A21's wording gains the case.
+design: [A21, A32, A33]
 criteria:
   - id: AC1
     text: >-
-      [A21] [QR-05] [S-04.03.01] When PostgreSQL cannot be reached during a page request, the response is only the
-      sentence "Database not available. Please try again later." with status 200, nothing else of the page, and with
-      the debug setting on the error text before it; the security headers are kept (A18).
+      [A21] [S-04.03.01] A query that gets no answer on an open connection within the pool's query limit (longer than
+      DR-06's lock wait) fails, and the page answers with the database sentence as for a database that cannot be
+      reached.
     tests:
       - kind: integration
-        plan: The app with its database address pointing at a closed port and at a missing database; debug off and on; a request with a session cookie (the session store fails first).
+        plan: A TCP proxy that stops forwarding after a first page; the next page answers the sentence within the limit.
     evidence: [test]
   - id: AC2
     text: >-
-      [A22] [QR-07] [S-04.03.02] Any other failure answers with status 500 and a complete page in the site's layout
-      saying the request could not be completed (B-19 fixed, D-13); the failure is logged.
+      [A32] [A33] A connection whose query failed is discarded, never handed back to the pool, both for single queries
+      and inside a transaction.
     tests:
       - kind: integration
-        plan: A query failure in a reachable database (a missing table) gives 500 and the full layout with the sentence; an error before React Router gives 500 and the same layout (stylesheet, header with the site name, or the shipped one when the settings cannot be read, sentence, footer).
+        plan: After the stalled page and a stalled transaction, the pool holds no connection.
     evidence: [test]
-  - id: AC3
-    text: >-
-      [A22] An error raised before the pages with a client-error status (a malformed address) keeps that status
-      instead of becoming 500 (sem1-8pv).
-    tests:
-      - kind: integration
-        plan: GET /%E0%A4%A answers 400 with the security headers.
-    evidence: [test]
-  - id: AC4
-    text: >-
-      [A25] [S-04.03.10] An address that is not a page answers 404 "Not found"; files that are not pages (schema,
-      README, include and configuration files, reset script, a folder) are not served (B-21 fixed, D-08).
-    tests:
-      - kind: integration
-        plan: The not-found page's status, title and layout; each legacy file address answers 404.
-      - kind: e2e
-        plan: F-04.03 [S-04.03.10] on both applications, the B-21 pin on legacy and its @new-only fix on the new one.
-    evidence: [test]
-  - id: AC5
-    text: >-
-      [A30] [QR-23] Every page's stylesheet and images load; every page names the one site icon, which answers at /favicon.ico.
-    tests:
-      - kind: integration
-        plan: Every page links the one icon at /favicon.ico; the built application serves it.
-      - kind: e2e
-        plan: F-04.03 [S-04.03.06] the site icon test (@new-only); the integration test of the icon link and file; the every-page stylesheet and image test waits in e2e/pending for the booking and cancel pages.
-    evidence: [test]
-  - id: AC6
-    text: >-
-      [A25] Pages already built keep legacy's wording, labels, titles and sample data: the F-04.01 and F-04.03 tests
-      that need no booking or cancel page move from e2e/pending to e2e/specs and pass on both applications.
-    tests:
-      - kind: e2e
-        plan: F-04.01 [S-04.01.02] (sign-in help), [S-04.01.04]; F-04.03 [S-04.03.06] list, [S-04.03.07] sign-in and list, [S-04.03.08], [S-04.03.09], [S-04.03.10].
-    evidence: [test]
-out_of_scope:
-  - /health (A20, QR-21, D-04), after W5's mail transport is on main.
-  - The F-04.01 and F-04.03 tests that open a booking form, a closed booking page or the cancel page (W5, W6).
