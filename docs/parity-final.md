@@ -53,12 +53,13 @@ parity tests of the redirects from legacy's page addresses (D-16, A38) were adde
 
 | Class | Stories |
 |---|---|
-| preserved | 11 |
-| not preserved: one or more criteria held on the new side only, or differing by an `approved-change` difference no page can show | 41 |
+| preserved | 10 |
+| not preserved: one or more criteria held on the new side only, or differing by an `approved-change` difference no page can show, or a criterion with no test | 42 |
 | not preserved: a criterion is a `regression` difference | 0 |
 | untested end to end: no test of the story's own runs in the comparison | 22 |
 
-No story is not preserved because a test failed: every story outside "preserved" is there because a criterion cannot
+No story is not preserved because a test failed. One, S-04.03.06, is not preserved because one criterion has no test
+(above). Every other story outside "preserved" is there because a criterion cannot
 be shown from legacy's pages (and so is held on the new side only, or by no test where the owner approved a
 difference that no page shows: D-16's cookie and form precedence, D-22). No story is held back by a `regression`
 difference any longer: D-16, D-17 and D-19, the operator-directed differences that kept four stories out at stage 10,
@@ -180,7 +181,7 @@ the statement and QR numbers lead to the tests in `docs/trace.md`.
 | S-04.03.03 | Page title format | N | AC3's booked and refused outcomes: the booking specs read no browser title there; `test/integration/booking.test.ts` (A25) |
 | S-04.03.04 | What every response carries | N | Headers and cookie flags are read by no page: the new-only header test (approved exception, D-02), `test/integration/headers.test.ts` (A18, QR-20), `test/integration/session.test.ts` (A6; D-14) |
 | S-04.03.05 | The application keeps no log | U | `test/integration/booking.test.ts`, `test/integration/cancel.test.ts` (QR-08, A19), `test/integration/housekeeping.test.ts` |
-| S-04.03.06 | Meaning is carried by words, not only colour | P | — (the site icon is the approved exception D-01) |
+| S-04.03.06 | Meaning is carried by words, not only colour | N | AC4's "the pages use no images" has no test: the every-page spec fails on an image that does not load (`e2e/drivers/web.ts`), not on an image that does; a page that gained a working image would pass. AC1–AC3 run on both; the site icon is the approved exception D-01. Counted P at stage 10; corrected after the reviewer's review of #212 |
 | S-04.03.07 | Accessibility as the pages have it | N | AC3 no page language, no live regions: not read by the page reader |
 | S-04.03.08 | Reset a test copy | N | AC2–AC4: the sample-data script, `test/integration/sample-data.test.ts` |
 | S-04.03.09 | What the sample data contains | N | Plain-text passwords, past seminars' rows, the cancelled booking, numbering, settings: `test/integration/sample-data.test.ts` |

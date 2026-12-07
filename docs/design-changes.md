@@ -529,9 +529,9 @@ On `main` as `ab32d0c` (the squash merge of PR #169); the commits named above ar
   summary changes).
 - **Second reviewer's class:** second reviewer unavailable: Codex usage limit (`docs/second-reviewer-log.md`).
 
-## 19. The evidence gate removed from the pipeline at handover (commit `2441cdf`)
+## 19. The evidence gate removed from the pipeline at handover (commits `2441cdf`, `9a6d841`)
 
-- **Sections changed:** §9 (build, CI and local run), the last item of the CI list.
+- **Sections changed:** §9 (build, CI and local run), the last item of the CI list (`2441cdf`); the change log at the end (`9a6d841`).
 - **What was approved, quoted:** "- The evidence gate, the design-change check (stage 9), the hourly schedule on
   `main`, and the red-main alarm."
 - **What is now:** the pipeline (`.github/workflows/ci.yml`) has no `evidence-gate` job, and `ci/merge-check.mjs` does
