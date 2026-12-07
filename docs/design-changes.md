@@ -289,5 +289,7 @@ On `main` as `ab32d0c` (the squash merge of PR #169); the commits named above ar
   changes.
 - **Why, and who found it:** the operator on #197, item 1 (https://github.com/schraj/sem-1-app/issues/197#issuecomment-7489817736):
   "**Design changes after approval (#183):** accepted, all twelve, and DR-14."
-- **Reviewer's class:** pending (the reviewer classes it on this PR)
+- **Reviewer's class:** `same` (schraj-agentic-reviewer, PR #198 review 6226583420: only the status lines of the design
+  and DR-14 and DR-14's change log change, recording the owner's acceptance; no statement, commitment, decision or
+  summary changes).
 - **Second reviewer's class:** second reviewer unavailable: Codex usage limit (`docs/second-reviewer-log.md`).
