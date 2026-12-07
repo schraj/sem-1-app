@@ -3,6 +3,7 @@
 import { fileURLToPath } from "node:url";
 import express from "express";
 import { config } from "./config/config.server";
+import { relayWarningAtStart } from "./mail/relayHealth.server";
 
 const cfg = config();
 
@@ -31,3 +32,6 @@ if (cfg.production) {
   });
   host.listen(cfg.port, () => console.log(`development server on port ${cfg.port}`));
 }
+
+// A24: say at start when the relay offers authentication and no credentials are configured.
+void relayWarningAtStart(cfg.smtp).then((warning) => warning && console.warn(warning));

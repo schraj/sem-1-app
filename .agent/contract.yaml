@@ -1,92 +1,54 @@
-item: sem1-88h
-stories: [S-03.03.01, S-03.03.02, S-03.03.03, S-03.03.04, S-03.03.05, S-03.03.06]
-title: W6 Cancelling from the link - openCancel, confirmCancel, the cancel page (A11, A12)
-tier: full
+item: sem1-03q
+stories: []
+title: W7b Health - /health reports the database and the mail relay; the start-time warning about relay authentication
+tier: standard
 tier_reason: >-
-  Data and access: a page anyone may open without signing in that shows a booking and cancels it, identified only by
-  the token from the mailed link (A11; B-08 fixed), refused when submitted from another site (A8; B-16 fixed), and a
-  write that marks the booking cancelled and frees the place without deleting it (A12). It reads and writes the
-  signups table and reads seminars. No migration: the table and the token hash came with W1 and W5.
-design: [A1, A8, A11, A12, A17, A19, A22, A25, A37]
-design_approval: "#141"
+  One read-only route (GET /health) outside React Router and the session, one relay check over the existing mail
+  transport's settings (DR-07), and one start-time log line. It writes nothing, touches no account, booking or
+  migration, and no page a member uses. Legacy has no health page (D-04), so nothing here is parity.
+design: [A20, A24, A18, A32]
 criteria:
   - id: AC1
     text: >-
-      [A11] [A25] [S-03.03.01] GET /cancel?token=<token> of an active booking whose seminar exists shows, under the
-      heading "Cancel a place" with the title "Cancel - <site name>", "Cancel the place for <name> at <title> on <long
-      date> at <start time>?" with the name recorded on the booking, a "Yes, cancel my place" button and "Back to the
-      list"; signed in or not, whoever holds the link (no ownership check, A1). Opening it changes nothing.
+      [A20] [QR-21] /health answers 200 when PostgreSQL answers a query and the mail relay can be reached, and 503 when
+      either cannot; the one-line JSON body names each check and its result. The database check, connect and query
+      together, has a limit of its own (5 s): past it the database counts as failing and the stuck connection is
+      destroyed, not returned to the pool.
     tests:
       - kind: integration
-        plan: The page for a booking signed out and signed in as another member; the booking's name, not the account's current one; nothing written by opening it.
-      - kind: e2e
-        plan: F-03.03 [S-03.03.01] on both applications, F-01.03 cancel tests.
+        plan: The app with a reachable test relay (200, both ok); with the database stopped (503, database failing); with the relay closed (503, relay failing); a proxy to PostgreSQL that stops answering on an open pooled connection (503 within the limit, no connection kept); a listener that accepts and never answers (503 within the limit).
     evidence: [test]
   - id: AC2
     text: >-
-      [A11] [S-03.03.03] [S-03.03.06] The token is matched by the SHA-256 of the whole value read from the address
-      (GET) or the submitted form only (POST); a value that matches no active booking whose seminar still exists (a
-      booking number, a guess, a token with letters added, a cancelled booking's token, nothing) shows "This booking
-      could not be found, or it has already been cancelled." with no button, opening and confirming alike. The
-      mailed link with its double slash still opens the booking. The cancel page gives its address to no other site
-      (referrer policy).
+      [A20] [A24] With credentials configured, the relay counts as reachable only if it accepts them; when the relay
+      offers authentication and no credentials are configured, health reports unhealthy and the application warns at
+      start.
     tests:
-      - kind: unit
-        plan: openCancel and confirmCancel - the lookup is by the hash of the whole value; empty and numeric values find nothing.
       - kind: integration
-        plan: GET and POST with a number, a guessed token, the token with letters added, an empty or missing token, a cancelled booking's token, a booking whose seminar was deleted by SQL; a token in the address of a POST is not read; Referrer-Policy on the page; the //cancel link redirects to /cancel with the token.
-      - kind: e2e
-        plan: F-03.03 [S-03.03.03], [S-03.03.06] double slash, the B-08 pins and the @new-only test.
+        plan: A relay that offers AUTH with no credentials configured (503, and the start-time warning text); a relay over TLS that refuses the configured credentials (failing) and one that accepts them (ok).
     evidence: [test]
   - id: AC3
     text: >-
-      [A12] [S-03.03.02] [S-03.03.04] [S-03.03.05] Confirming (POST /cancel) records the time of cancelling on the
-      booking, keeps the row, frees the place at once and shows "Your place at <title> has been cancelled. Thank you for
-      letting us know." with no button; nobody is mailed. A booking can be cancelled whatever the seminar's date
-      (closed, on the day, past). Confirming again finds nothing and changes nothing (the first cancel time stays). The
-      member may book again, with a new link; the old one stays not found.
+      [A20] [DR-07] The relay's result is reused for at most 30 seconds: probes within that time make no new
+      connection; a probe after it checks again.
     tests:
       - kind: integration
-        plan: The row after cancelling (cancelled_at set, row kept); the list's places; no mail; a past and a closed seminar's booking cancelled; a second POST gives not found and leaves cancelled_at; booking again gives a new token.
-      - kind: e2e
-        plan: F-03.03 [S-03.03.02], [S-03.03.05], F-03.01 and F-03.02 tests that cancel, on both applications.
+        plan: Count the relay's connections over probes inside and after the reuse time, with the application's clock moved.
     evidence: [test]
   - id: AC4
     text: >-
-      [A8] [S-03.03.02] A cancel submission carrying an Origin other than the site's or a Sec-Fetch-Site of cross-site or
-      same-site is refused with 403 and cancels nothing (B-16 fixed); with neither header it is accepted.
+      [A20] [A18] The answer carries the security headers, is not stored by caches, needs no session and sets no
+      cookie, and names no host, address, user or secret.
     tests:
       - kind: integration
-        plan: POST /cancel with a foreign Origin, Origin null, Sec-Fetch-Site cross-site and same-site - 403, booking still active; with neither header, cancelled.
-      - kind: e2e
-        plan: F-03.03 "a cancel form sent from another site cancels nothing @new-only"; F-03.01 booking pair (B-16).
+        plan: The headers of a /health answer; no Set-Cookie; the body holds no relay host, port, user, password or database address.
     evidence: [test]
   - id: AC5
     text: >-
-      [A19] [A22] [A17] No log line holds the token; a failure while cancelling gives the error page of A22 with
-      status 500 and leaves the booking active; the page's links are paths only.
-    tests:
-      - kind: integration
-        plan: The request log for GET and POST /cancel holds no token; a failing database write during the POST gives 500 and the booking stays active.
-    evidence: [test]
-  - id: AC6
-    text: >-
-      [A37] The cancel rules live in server/cancel (openCancel, confirmCancel) and the data access in server/db; the
-      route only reads the request, calls them and renders.
+      [A32] The database check goes through server/db, as every query does.
     tests:
       - kind: unit
-        plan: The project lint (A37) over the repository.
+        plan: The project lint (A32) over the repository.
     evidence: [test]
-rollback: >-
-  Nothing is deployed in this run. Revert the squashed commit; no migration is added. Bookings cancelled meanwhile
-  stay marked cancelled, which the earlier code reads as cancelled too.
-data_checks:
-  - Cancelling deletes no row - after the cancel integration tests every booking made is still stored, those
-    cancelled with their cancel time (A12).
-  - A booking already cancelled keeps its first cancel time; nothing marks an active booking cancelled except a
-    submitted token that matches it.
 out_of_scope:
-  - The F-04.x tests that open the cancel page (titles, words not colour) - W7.
-  - The two operator-directed regressions whose pins W5 left pending - F-03.01's reload of a confirmation (D-17) and
-    F-03.02's envelope sender (D-19). No allowed exception kind covers a regression; they stay pending for the
-    coordinator's decision.
+  - A parity spec: legacy has no health page (D-04); the checks are integration tests (COVERAGE.md).
