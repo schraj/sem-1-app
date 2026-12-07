@@ -2,11 +2,9 @@ contract: sem1-dun
 criteria:
 - id: AC1
   evidence:
-  - test: "e2e/specs/F-03.01-booking.spec.ts::reloading the confirmation sends the booking again: the duplicate message, and nothing more is booked (D-17 pinned) @legacy-only"
   - test: "e2e/specs/F-03.01-booking.spec.ts::reloading the confirmation shows the seminar list, and nothing more is booked @new-only"
 - id: AC2
   evidence:
-  - test: "e2e/specs/F-03.02-confirmation-mail.spec.ts::the envelope sender is the web server's own account, not the configured sender (D-19 pinned) @legacy-only"
   - test: "e2e/specs/F-03.02-confirmation-mail.spec.ts::the envelope sender is the address in the configured sender @new-only"
   - test: "test/unit/confirmation-mail.test.ts::[A29] the envelope sender is the address inside the sender setting, or none when it has no address"
 - id: AC3
