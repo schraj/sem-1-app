@@ -5,7 +5,7 @@ const { sarah } = accountsFor["F-04.03"];
 
 const { dataManagement, presenting, copyright, ethics, statistics, openAccess } = SEMINARS;
 
-test.describe("[S-04.03.03] Page title format", () => {
+test.describe("[S-04.03.03] Page title format", { tag: ["@A25", "@QR-12"] }, () => {
   test("titles each page '<page title> - <site name>': Seminars, Sign in, Sign up and Cancel", async ({ driver }) => {
     const titles: string[] = [];
     await driver.openSite();
@@ -45,7 +45,7 @@ test.describe("[S-04.03.06] Meaning is carried by words, not only colour", () =>
     for (const p of places) expect(p).toMatch(/^(Full|\d+ left)$/);
   });
 
-  test("the site icon answers at the browser's default icon address @new-only", async ({ driver }) => {
+  test("the site icon answers at the browser's default icon address @new-only", { tag: ["@A30", "@QR-23"] }, async ({ driver }) => {
     const icon = await driver.fetchAddress("/favicon.ico");
     expect(icon.status).toBe(200);
   });
@@ -65,7 +65,7 @@ test.describe("[S-04.03.06] Meaning is carried by words, not only colour", () =>
     expect((await driver.readPage()).blocks).toContain("This booking could not be found, or it has already been cancelled.");
   });
 
-  test("every page loads its stylesheets and images: the list, the sign-in form, the cancel page, a booking form and a closed booking page", async ({ driver }) => {
+  test("every page loads its stylesheets and images: the list, the sign-in form, the cancel page, a booking form and a closed booking page", { tag: ["@A30", "@QR-23"] }, async ({ driver }) => {
     const broken: Array<[string, string[]]> = [];
     await driver.openSite();
     broken.push(["the list, signed out", await driver.readBrokenStylesheetsAndImages()]);
@@ -84,7 +84,7 @@ test.describe("[S-04.03.06] Meaning is carried by words, not only colour", () =>
   });
 });
 
-test.describe("[S-04.03.07] Accessibility as the pages have it", () => {
+test.describe("[S-04.03.07] Accessibility as the pages have it", { tag: ["@A25", "@QR-12"] }, () => {
   test("labels the sign-in fields with visible text and the button with its action", async ({ driver }) => {
     await driver.openSite();
     await driver.startSignIn();

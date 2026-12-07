@@ -18,7 +18,8 @@
     "sample-data": "node --env-file-if-exists=.env --import tsx scripts/sample-data.ts",
     "set-password": "node --env-file-if-exists=.env --import tsx scripts/set-password.ts",
     "e2e:new": "playwright test --project=new",
-    "e2e:legacy": "playwright test --project=legacy"
+    "e2e:legacy": "playwright test --project=legacy",
+    "trace": "node scripts/trace.mjs"
   },
   "dependencies": {
     "@picocss/pico": "^2.1.1",

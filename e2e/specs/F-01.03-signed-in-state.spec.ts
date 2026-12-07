@@ -54,7 +54,7 @@ test.describe("[S-01.03.01] Every page shows who is signed in", () => {
   });
 });
 
-test.describe("[S-01.03.02] Booking requires sign-in and returns to the seminar", () => {
+test.describe("[S-01.03.02] Booking requires sign-in and returns to the seminar", { tag: ["@A1"] }, () => {
   test("the seminar list and the sign-in form open without sign-in", async ({ driver }) => {
     await driver.openSite();
     const list = await driver.readSeminarList();
@@ -123,7 +123,7 @@ test.describe("[S-01.03.02] Booking requires sign-in and returns to the seminar"
   });
 });
 
-test.describe("[S-01.03.03] A booking sent after the sign-in has ended loses the seminar", () => {
+test.describe("[S-01.03.03] A booking sent after the sign-in has ended loses the seminar", { tag: ["@A1"] }, () => {
   test("after signing in again the person arrives at the list, not the booking form, and nothing is booked", async ({ driver }) => {
     const since = await driver.markMailbox();
     try {

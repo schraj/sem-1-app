@@ -147,7 +147,7 @@ describe("[A20] the relay's result is reused for at most 30 seconds (DR-07)", ()
   });
 });
 
-describe("[A20] [A18] the health answer itself", () => {
+describe("[A20] [A18] [QR-20] the health answer itself", () => {
   it("[A20] [A18] carries the security headers, is not stored, sets no cookie, and names no host, address, user or secret", async () => {
     relay = await startRelay();
     t = await appWithRelayAt(relay.port, { SMTP_USER: "", SMTP_PASSWORD: "" });

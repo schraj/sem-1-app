@@ -36,7 +36,7 @@ test.describe("[S-04.01.01] Site name shown on every page", () => {
     expect(seen.map(([name, page]) => [name, page.siteName, page.siteNameLinksToList])).toEqual(seen.map(([name]) => [name, SITE_NAME, true]));
   });
 
-  test("ends every page's browser title with the site name", async ({ driver }) => {
+  test("ends every page's browser title with the site name", { tag: ["@A25", "@QR-12"] }, async ({ driver }) => {
     for (const [name, page] of await everyPage(driver)) expect(page.title.endsWith(` - ${SITE_NAME}`), `${name}: ${page.title}`).toBe(true);
   });
 });
@@ -56,7 +56,7 @@ test.describe("[S-04.01.02] Contact address shown in the footer and the sign-in 
   });
 });
 
-test.describe("[S-04.01.04] One site time zone governs every date", () => {
+test.describe("[S-04.01.04] One site time zone governs every date", { tag: ["@A26"] }, () => {
   test("counts today's seminar as today in Europe/London, the shipped time zone", async ({ driver }) => {
     await driver.openSite();
     const rows = (await driver.readSeminarList()).rows;

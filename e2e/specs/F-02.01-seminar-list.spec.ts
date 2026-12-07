@@ -20,7 +20,7 @@ const COMING = () => [
 ];
 
 test.describe("[S-02.01.01] See which seminars are coming up", () => {
-  test("lists every seminar dated today or later, and none dated before today, without signing in @smoke", async ({ driver }) => {
+  test("lists every seminar dated today or later, and none dated before today, without signing in @smoke", { tag: ["@A1", "@A26"] }, async ({ driver }) => {
     await driver.openSite();
     const list = await driver.readSeminarList();
     expect(list.heading).toBe("Upcoming seminars");
@@ -29,7 +29,7 @@ test.describe("[S-02.01.01] See which seminars are coming up", () => {
     expect(list.rows.map((r) => r.title)).not.toContain(spreadsheets.title);
   });
 
-  test("keeps today's seminar on the list although booking for it has closed", async ({ driver }) => {
+  test("keeps today's seminar on the list although booking for it has closed", { tag: ["@A26"] }, async ({ driver }) => {
     await driver.openSite();
     const list = await driver.readSeminarList();
     expect(list.rows.find((r) => r.title === dataManagement.title)?.date).toBe(listDate(0));
@@ -76,7 +76,7 @@ test.describe("[S-02.01.03] What the list shows for each seminar", () => {
     expect(seededRows(list.rows)).toEqual(COMING());
   });
 
-  test("heads the columns Date, Time, Seminar, Room and Places", async ({ driver }) => {
+  test("heads the columns Date, Time, Seminar, Room and Places", { tag: ["@A25", "@QR-12"] }, async ({ driver }) => {
     await driver.openSite();
     expect((await driver.readSeminarList()).columns).toEqual(["Date", "Time", "Seminar", "Room", "Places", ""]);
   });
@@ -126,7 +126,7 @@ test.describe("[S-02.01.05] Go from the list to booking a seminar", () => {
     expect(rows.map((r) => r.link)).toEqual(rows.map(() => "Sign up"));
   });
 
-  test("leads a visitor who is not signed in to the sign-in form first", async ({ driver }) => {
+  test("leads a visitor who is not signed in to the sign-in form first", { tag: ["@A1"] }, async ({ driver }) => {
     await driver.openSite();
     await driver.chooseSeminar(statistics.title);
     const page = await driver.readPage();

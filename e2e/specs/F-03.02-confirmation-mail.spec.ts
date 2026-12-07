@@ -94,7 +94,7 @@ test.describe("[S-03.02.02] Content of the confirmation mail", () => {
     }
   });
 
-  test("the body greets the member and gives the seminar, its date, time and room, the cancel link and the sign-off, line by line", async ({ driver }) => {
+  test("the body greets the member and gives the seminar, its date, time and room, the cancel link and the sign-off, line by line", { tag: ["@A29"] }, async ({ driver }) => {
     const since = await driver.markMailbox();
     try {
       const mail = one(await bookCopyright(driver, since));
@@ -132,7 +132,7 @@ test.describe("[S-03.02.02] Content of the confirmation mail", () => {
 });
 
 test.describe("[S-03.02.03] Cancel link in the confirmation mail", () => {
-  test("the link is the site's address with a second slash before the cancel page, and it opens this booking", async ({ driver }) => {
+  test("the link is the site's address with a second slash before the cancel page, and it opens this booking", { tag: ["@A11"] }, async ({ driver }) => {
     const since = await driver.markMailbox();
     try {
       const mail = one(await bookCopyright(driver, since));
@@ -146,7 +146,7 @@ test.describe("[S-03.02.03] Cancel link in the confirmation mail", () => {
     }
   });
 
-  test("each booking gets its own link, a booking made again after cancelling included", async ({ driver }) => {
+  test("each booking gets its own link, a booking made again after cancelling included", { tag: ["@A11"] }, async ({ driver }) => {
     const since = await driver.markMailbox();
     try {
       const first = one(await bookCopyright(driver, since));
@@ -169,7 +169,7 @@ test.describe("[S-03.02.03] Cancel link in the confirmation mail", () => {
   });
 });
 
-test.describe("[S-03.02.05] Form and headers of the confirmation mail", () => {
+test.describe("[S-03.02.05] Form and headers of the confirmation mail", { tag: ["@A29"] }, () => {
   test("the mail is plain text in UTF-8 and carries no Date, MIME-Version or Content-Transfer-Encoding header", async ({ driver }) => {
     const since = await driver.markMailbox();
     try {

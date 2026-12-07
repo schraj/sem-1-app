@@ -27,7 +27,7 @@ function expectSecurityHeaders(res: request.Response) {
   expect(res.headers["x-powered-by"]).toBeUndefined();
 }
 
-describe("[A18] security headers on responses the Express layer gives", () => {
+describe("[A18] [QR-20] security headers on responses the Express layer gives", () => {
   let app: express.Express;
   beforeAll(async () => {
     const dir = mkdtempSync(path.join(tmpdir(), "seminars-static-"));

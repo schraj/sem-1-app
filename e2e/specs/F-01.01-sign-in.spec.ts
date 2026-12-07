@@ -13,7 +13,7 @@ const { copyright } = SEMINARS;
 const unknownEmail = () => `${uniq("e01")}@example.org`;
 
 test.describe("[S-01.01.01] Sign in with email address and password", () => {
-  test("a matching email address and password go to the seminar list, signed in, with no message @smoke", async ({ driver }) => {
+  test("a matching email address and password go to the seminar list, signed in, with no message @smoke", { tag: ["@A2"] }, async ({ driver }) => {
     await driver.openSite();
     const before = await driver.readSeminarList();
     await driver.startSignIn();
@@ -24,7 +24,7 @@ test.describe("[S-01.01.01] Sign in with email address and password", () => {
     expect((await driver.readPage()).userBox).toBe(signedInAs(anna.name));
   });
 
-  test("spaces around the email address and its letter case are ignored", async ({ driver }) => {
+  test("spaces around the email address and its letter case are ignored", { tag: ["@A2"] }, async ({ driver }) => {
     await driver.openSite();
     await driver.startSignIn();
     await driver.submitSignIn(`  ${anna.email.replace("anna.berg", "Anna.Berg").replace("example.org", "Example.ORG")} `, anna.password);
@@ -33,7 +33,7 @@ test.describe("[S-01.01.01] Sign in with email address and password", () => {
     expect(page.userBox).toBe(signedInAs(anna.name));
   });
 
-  test("the password must match as typed: another letter case or added spaces fail", async ({ driver }) => {
+  test("the password must match as typed: another letter case or added spaces fail", { tag: ["@A2"] }, async ({ driver }) => {
     await driver.openSite();
     await driver.startSignIn();
     for (const wrong of [marek.password.toUpperCase(), ` ${marek.password}`, `${marek.password} `]) {
@@ -56,7 +56,7 @@ test.describe("[S-01.01.01] Sign in with email address and password", () => {
     expect((await driver.readPage()).userBox).toBe(signedInAs(anna.name));
   });
 
-  test("a sign-in form submitted from another site's page signs nobody in @new-only", async ({ driver }) => {
+  test("a sign-in form submitted from another site's page signs nobody in @new-only", { tag: ["@A8", "@QR-24"] }, async ({ driver }) => {
     await driver.openSite();
     await driver.startSignIn();
     await driver.sendFormFromAnotherSite({ "Email address": anna.email, Password: anna.password });
@@ -65,7 +65,7 @@ test.describe("[S-01.01.01] Sign in with email address and password", () => {
   });
 });
 
-test.describe("[S-01.01.02] One message for every failed sign-in", () => {
+test.describe("[S-01.01.02] One message for every failed sign-in", { tag: ["@A2"] }, () => {
   test("an email address that belongs to no account gets the one message and the form again, not signed in", async ({ driver }) => {
     await driver.openSite();
     await driver.startSignIn();
@@ -115,7 +115,7 @@ test.describe("[S-01.01.02] One message for every failed sign-in", () => {
   });
 });
 
-test.describe("[S-01.01.03] Go on to the page that asked for sign-in", () => {
+test.describe("[S-01.01.03] Go on to the page that asked for sign-in", { tag: ["@A7"] }, () => {
   test("signing in after being sent from a seminar's booking form arrives at that seminar's booking form", async ({ driver }) => {
     await driver.openSite();
     await driver.chooseSeminar(copyright.title);
@@ -148,7 +148,7 @@ test.describe("[S-01.01.03] Go on to the page that asked for sign-in", () => {
   });
 });
 
-test.describe("[S-01.01.04] An account is locked for 15 minutes after five wrong passwords", () => {
+test.describe("[S-01.01.04] An account is locked for 15 minutes after five wrong passwords", { tag: ["@A3"] }, () => {
   test("four wrong passwords followed by the right one sign in", async ({ driver }) => {
     await driver.openSite();
     await driver.startSignIn();
@@ -192,7 +192,7 @@ test.describe("[S-01.01.04] An account is locked for 15 minutes after five wrong
   });
 });
 
-test.describe("[S-01.01.05] Wrong passwords keep counting until a successful sign-in", () => {
+test.describe("[S-01.01.05] Wrong passwords keep counting until a successful sign-in", { tag: ["@A3"] }, () => {
   test("a successful sign-in clears the count: four wrong, the right one, four more wrong, and the right one still signs in", async ({ driver }) => {
     for (let round = 0; round < 2; round++) {
       await driver.openSite();
@@ -223,7 +223,7 @@ test.describe("[S-01.01.06] Attempts are limited only per existing account", () 
   });
 });
 
-test.describe("[S-01.01.07] Inactive accounts sign in like active ones", () => {
+test.describe("[S-01.01.07] Inactive accounts sign in like active ones", { tag: ["@A2"] }, () => {
   test("an account marked inactive signs in and is shown as signed in", async ({ driver }) => {
     await driver.signInAs(ruth);
     const page = await driver.readPage();
@@ -261,7 +261,7 @@ test.describe("[S-01.01.08] Signing in while already signed in", () => {
     expect(page.userBox).toBe(signedInAs(ruth.name));
   });
 
-  test("a failed attempt while signed in leaves the sign-in as it was", async ({ driver }) => {
+  test("a failed attempt while signed in leaves the sign-in as it was", { tag: ["@A2"] }, async ({ driver }) => {
     await driver.signInAs(anna);
     await driver.openSignInWithDestination("/");
     await driver.submitSignIn(unknownEmail(), "anything");
@@ -284,7 +284,7 @@ test.describe("[S-01.01.09] Help for a forgotten password", () => {
 });
 
 test.describe("[S-01.01.10] The sign-in form", () => {
-  test("is headed Sign in and asks for an email address and a hidden password @smoke", async ({ driver }) => {
+  test("is headed Sign in and asks for an email address and a hidden password @smoke", { tag: ["@A25", "@QR-12"] }, async ({ driver }) => {
     await driver.openSite();
     await driver.startSignIn();
     const page = await driver.readPage();
@@ -307,7 +307,7 @@ test.describe("[S-01.01.10] The sign-in form", () => {
     expect(page.blocks).toEqual([HELP]);
   });
 
-  test("text that is not an email address is accepted by the form and answered with the one message", async ({ driver }) => {
+  test("text that is not an email address is accepted by the form and answered with the one message", { tag: ["@A2"] }, async ({ driver }) => {
     await driver.openSite();
     await driver.startSignIn();
     await driver.submitSignIn("not an email address", "anything");
@@ -342,7 +342,7 @@ test.describe("[S-01.01.11] The destination after sign-in is not checked", () =>
     expect(await driver.readAddress()).toBe(elsewhere);
   });
 
-  test("a destination on another site, with or without its scheme or with a space before it, leads to the seminar list instead @new-only", async ({ driver }) => {
+  test("a destination on another site, with or without its scheme or with a space before it, leads to the seminar list instead @new-only", { tag: ["@A7"] }, async ({ driver }) => {
     const elsewhere = driver.addressOnAnotherSite();
     const schemeless = elsewhere.replace(/^https?:/, "");
     for (const destination of [elsewhere, schemeless, ` ${schemeless}`]) {
@@ -364,7 +364,7 @@ test.describe("[S-01.01.11] The destination after sign-in is not checked", () =>
     expect((await driver.readPage()).userBox).toBe(signedInAs(anna.name));
   });
 
-  test("a destination containing a line break leads to the seminar list, signed in @new-only", async ({ driver }) => {
+  test("a destination containing a line break leads to the seminar list, signed in @new-only", { tag: ["@A7"] }, async ({ driver }) => {
     await driver.openSignInWithDestination("/\nX: y");
     await driver.submitSignIn(anna.email, anna.password);
     const page = await driver.readPage();
@@ -372,7 +372,7 @@ test.describe("[S-01.01.11] The destination after sign-in is not checked", () =>
     expect(page.userBox).toBe(signedInAs(anna.name));
   });
 
-  test("an empty destination leaves the person signed in, on an empty page", async ({ driver }) => {
+  test("an empty destination leaves the person signed in, on an empty page", { tag: ["@A7"] }, async ({ driver }) => {
     await driver.openSignInWithDestination("");
     await driver.submitSignIn(anna.email, anna.password);
     const page = await driver.readPage();
@@ -382,7 +382,7 @@ test.describe("[S-01.01.11] The destination after sign-in is not checked", () =>
     expect((await driver.readPage()).userBox).toBe(signedInAs(anna.name));
   });
 
-  test("a destination sent as a list in the sign-in address is not carried by the form: the person is left signed in, on an empty page", async ({ driver }) => {
+  test("a destination sent as a list in the sign-in address is not carried by the form: the person is left signed in, on an empty page", { tag: ["@A7"] }, async ({ driver }) => {
     await driver.openSignInWithDestinationList("/");
     await driver.submitSignIn(anna.email, anna.password);
     const page = await driver.readPage();
@@ -392,7 +392,7 @@ test.describe("[S-01.01.11] The destination after sign-in is not checked", () =>
     expect((await driver.readPage()).userBox).toBe(signedInAs(anna.name));
   });
 
-  test("a destination from a cookie named next takes precedence over the one the form carries", async ({ driver }) => {
+  test("a destination from a cookie named next takes precedence over the one the form carries", { tag: ["@A7"] }, async ({ driver }) => {
     await driver.anotherSiteLeavesDestinationCookie("/");
     await driver.openSite();
     await driver.chooseSeminar(copyright.title);
