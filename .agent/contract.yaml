@@ -1,17 +1,130 @@
-item: sem1-9ei
-title: Merge check - an exception travels with its spec in the work item's pull request
-tier: light
+item: sem1-cpb
+stories: [S-01.01.01, S-01.01.02, S-01.01.03, S-01.01.04, S-01.01.05, S-01.01.06, S-01.01.07, S-01.01.08, S-01.01.09, S-01.01.10, S-01.01.11]
+title: W3 Sign in - signIn with the account lock, the per-address limit, the destination check and the cross-site check
+tier: full
 tier_reason: >-
-  One rule of ci/merge-check.mjs (a gate). Rule 6 ("a gate change changes nothing else") counted the exceptions file
-  as a gate, so a work item that moves a spec and its exception together could never merge; the brief has the
-  exception travel with its spec and needs only the reviewer's review for it (rule 5, kept).
+  Authentication: the sign-in rule, the account lock under concurrent attempts, a new per-address limit (DR-10), the
+  session issued at sign-in, the destination after sign-in (B-01, B-02 fixed) and the cross-site refusal of every form
+  submission (B-06, B-16 fixed). It writes accounts and the limiter table and decides who is signed in.
+design: [A2, A3, A4, A5, A7, A8, A17, A19, A25, A37]
+design_approval: "#141"
 criteria:
   - id: AC1
     text: >-
-      A pull request that changes the exceptions file needs an APPROVED review by the reviewer on its head (rule 5),
-      and may change application code and specs beside it; a pull request that changes a gate still changes nothing
-      else.
+      [A2] [S-01.01.01] A matching email address and password sign the person in and send them to the destination (the
+      list when none); the email is trimmed of legacy's characters and ASCII-lower-cased; an exact stored match is
+      preferred, else a match without regard to ASCII case (B-05 fixed), lowest id first; the password must match as
+      typed; success clears the account's count and records the time of sign-in.
     tests:
-      - kind: manual
-        plan: Run the check on a merged pull request with no gate change, and on the W3 pull request before and after the reviewer's approval.
-    evidence: [note]
+      - kind: e2e
+        plan: F-01.01 [S-01.01.01] on both applications.
+      - kind: integration
+        plan: Sign-in through the app with the stored address in other cases, duplicates, and the password in other cases.
+      - kind: unit
+        plan: Email normalisation.
+    evidence: [test]
+  - id: AC2
+    text: >-
+      [A2] [S-01.01.02] Every failure (unknown email, wrong password, locked account, empty fields, a stored value that
+      is not a hash, a blocked address) answers status 200 with the same page and the one message, the email offered
+      trimmed and lower-cased, the password empty and the destination kept; it leaves the session as it was. Every
+      failure of an address that is not blocked runs exactly one password verification; a blocked address runs none.
+    tests:
+      - kind: e2e
+        plan: F-01.01 [S-01.01.02] and [S-01.01.08] on both applications.
+      - kind: integration
+        plan: The page for each failure kind compared byte for byte, the email field and hidden destination.
+      - kind: unit
+        plan: signIn with the password and data modules mocked, counting verifications per outcome.
+    evidence: [test]
+  - id: AC3
+    text: >-
+      [A3] [S-01.01.04] [S-01.01.05] The fifth wrong password locks the account for the configured minutes from that
+      attempt; while locked every attempt fails, is not counted and does not move the time; the count is not cleared
+      when the lock ends, so one more wrong password locks again; only a success clears it. A burst of simultaneous
+      wrong attempts on one account never counts more attempts than were made and never verifies a password once the
+      count has reached the maximum.
+    tests:
+      - kind: e2e
+        plan: F-01.01 [S-01.01.04] first test on both applications (the rest wait for sign-out).
+      - kind: integration
+        plan: Lock arithmetic with the clock moved; re-lock after expiry; a burst of simultaneous wrong attempts.
+    evidence: [test]
+  - id: AC4
+    text: >-
+      [A4] [QR-14] Failed sign-ins are limited per client address (DR-10's figures from configuration): each attempt
+      takes one unit before any password is checked and a success gives it back; past the limit every attempt from
+      that address, the right password included, is refused with the failure page, without verification or any
+      account change, and one log line records the blocked address without the email; addresses are counted apart
+      (IPv4 by address, IPv6 by /64); a failure of the limiter's store answers the error page.
+    tests:
+      - kind: integration
+        plan: The limit at the figure, the point given back on success, two loopback addresses, the log line, a dead store.
+      - kind: unit
+        plan: The address key for IPv4, IPv4-mapped IPv6 and IPv6 /64.
+    evidence: [test]
+  - id: AC5
+    text: >-
+      [A5] [S-01.01.08] Every successful sign-in issues a new session identifier; the identifier held before is not
+      signed in; signing in as another account replaces the current one; a failed attempt leaves the session as it was.
+    tests:
+      - kind: integration
+        plan: Session cookie before and after sign-in; the old cookie is not signed in.
+      - kind: e2e
+        plan: F-01.01 [S-01.01.08] on both applications.
+    evidence: [test]
+  - id: AC6
+    text: >-
+      [A7] [S-01.01.11] The destination is read from a cookie named next, else the form, else the address; it is
+      followed as given only when it is a path beginning with one slash (not // or /\) or a relative path with no
+      backslash, scheme or colon before its first slash, with no control character; anything else goes to the list.
+      An empty destination still redirects to the empty address; a list redirects to "Array".
+    tests:
+      - kind: unit
+        plan: Every class of destination.
+      - kind: integration
+        plan: Cookie over form over address; empty and list destinations; the Location header.
+      - kind: e2e
+        plan: F-01.01 [S-01.01.11] on both applications (pins on legacy, @new-only on the new application).
+    evidence: [test]
+  - id: AC7
+    text: >-
+      [A8] [QR-24] A form submission (any method but GET, HEAD and OPTIONS), as a page or a data request, whose Origin
+      is present and not exactly the configured site origin (null included), or whose Sec-Fetch-Site is cross-site or
+      same-site, is refused with 403 and one line of plain text before any page code runs, and changes nothing; with
+      neither header it is accepted.
+    tests:
+      - kind: integration
+        plan: Each header case on the sign-in form, its data request and an unknown address.
+      - kind: e2e
+        plan: F-01.01 [S-01.01.01] cross-site tests (pin on legacy, @new-only on the new application).
+    evidence: [test]
+  - id: AC8
+    text: >-
+      [A25] [S-01.01.09] [S-01.01.10] The sign-in page is titled "Sign in - <site name>", headed "Sign in", asks for
+      "Email address" and a hidden "Password", has one Sign in button and the help line "Forgotten your password? Please
+      email <contact>."; opening it changes nothing.
+    tests:
+      - kind: e2e
+        plan: F-01.01 [S-01.01.09] and [S-01.01.10] on both applications.
+    evidence: [test]
+  - id: AC9
+    text: >-
+      [A17] [A19] [A37] Redirects after sign-in name a path only and never use a request header; no log line holds the
+      password or the email; the sign-in rule and its data access live in server/ (signIn), the route only calls it.
+    tests:
+      - kind: integration
+        plan: The Location header with a forged Host; the log written during failed and successful attempts.
+      - kind: unit
+        plan: The project lint (A37) over the repository.
+    evidence: [test]
+out_of_scope:
+  - The F-01.01 tests that also open a booking page or sign out (S-01.01.03, S-01.01.04's second, S-01.01.05,
+    S-01.01.07's second, S-01.01.11's cookie test); they move with W4 and W5.
+  - Sign-out and the header's link (W4).
+rollback: >-
+  Nothing is deployed in this run. Revert the merge commit; the limiter rows expire by themselves and no migration is
+  added by this item.
+data_checks:
+  - After the integration suite, no account's failed_logins exceeds the number of wrong attempts the tests made on it.
+  - No row of sign_in_limits outlives its window (expire set on every row).

@@ -82,3 +82,11 @@ check requires a passing legacy job on every pull request. Found by the reviewer
 wiring in `package.json`, the work item's contract, and (beside the exceptions file) the spec files the entries
 name. The first pipeline is exempt (item 5). A scheduled run that failed only on infrastructure no longer blocks
 merging; the run before it decides.
+
+## 8. An exception travels with its spec; the merge check's rule 6 does not count the exceptions file as a gate
+
+`ci/merge-check.mjs` (PR #153): a pull request that changes `e2e/parity-exceptions.yaml` needs the reviewer's approving
+review on its head (rule 5), and may carry the work item's code and specs beside it. Item 7's rule 6 had counted the
+exceptions file as a gate, so a work item that moves a spec into the suite with its exception could never merge,
+although the brief has the exception travel with the spec it names. The gate paths of rule 6 are
+`.github/workflows/`, `ci/`, `.agentic/` and `e2e/lint/`. Found when W3 (sign-in) was ready to merge.

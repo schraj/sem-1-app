@@ -46,4 +46,4 @@ export default function handleRequest(
 }
 
 // The Express host uses these key objects (see app/context.ts).
-export { sessionContext, nonceContext } from "./context";
+export { sessionContext, nonceContext, clientAddressContext, redirectLocationContext } from "./context";
