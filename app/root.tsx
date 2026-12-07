@@ -3,6 +3,7 @@ import type { LinksFunction } from "react-router";
 import pico from "@picocss/pico/css/pico.classless.min.css?url";
 import { databaseUnavailableResponse, isDatabaseUnreachable } from "../server/http/errors.server";
 import { REQUEST_FAILED } from "./failure";
+import { Frame } from "./frame";
 import { loadSettings } from "../server/settings/settings.server";
 import { sessionContext, settingsContext } from "./context";
 import { useNonce } from "./nonce";
@@ -52,30 +53,9 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <Links nonce={nonce} />
       </head>
       <body>
-        <header>
-          <nav>
-            <ul>
-              <li>
-                <a href="/">{data?.siteName}</a>
-              </li>
-            </ul>
-            <ul>
-              {data?.signedInAs != null ? (
-                <li>
-                  Signed in as {data.signedInAs} | <a href="/sign-out">Sign out</a>
-                </li>
-              ) : (
-                <li>
-                  <a href="/sign-in">Sign in</a>
-                </li>
-              )}
-            </ul>
-          </nav>
-        </header>
-        <main>{children}</main>
-        <footer>
-          <small>Questions about a seminar? Contact {data?.contactEmail}</small>
-        </footer>
+        <Frame siteName={data?.siteName ?? ""} contactEmail={data?.contactEmail ?? ""} signedInAs={data?.signedInAs ?? null}>
+          {children}
+        </Frame>
         <ScrollRestoration nonce={nonce} />
         <Scripts nonce={nonce} />
       </body>

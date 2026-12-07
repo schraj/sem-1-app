@@ -2,6 +2,7 @@
 // an address that is no page (A25, S-04.03.10), a malformed address (A22), and the site icon (A30). Each answer keeps
 // the security headers (A18).
 import { createHmac } from "node:crypto";
+import { createServer, type Server } from "node:net";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import request from "supertest";
@@ -17,6 +18,18 @@ const SECRET = testEnv("").SESSION_SECRET!;
 function signedSessionCookie(sid: string) {
   const sig = createHmac("sha256", SECRET).update(sid).digest("base64").replace(/=+$/, "");
   return `sid=${encodeURIComponent(`s:${sid}.${sig}`)}`;
+}
+
+/** The failure page before the pages (A22): a whole document in the site's layout, with its stylesheet and icon. */
+function expectFailurePageInLayout(html: string, siteName: string, contact: string) {
+  expect(html).toMatch(/^<!DOCTYPE html><html lang="en">/);
+  expect(html).toMatch(/<\/html>$/);
+  expect(html).toContain(`<title>Error - ${siteName}</title>`);
+  expect(html).toMatch(/<link rel="stylesheet" href="[^"]*pico\.classless[^"]*\.css"\/>/);
+  expect(html).toContain('<link rel="icon" href="/favicon.ico" type="image/x-icon"/>');
+  expect(html).toContain(`<body><header><nav><ul><li><a href="/">${siteName}</a></li></ul><ul></ul></nav></header>`);
+  expect(html).toContain(`<main><h1>Error</h1><p>${FAILED}</p></main>`);
+  expect(html).toContain(`<footer><small>Questions about a seminar? Contact ${contact}</small></footer></body>`);
 }
 
 function expectSecurityHeaders(res: request.Response) {
@@ -63,6 +76,30 @@ describe("[A21] [QR-05] [S-04.03.01] the database cannot be reached", () => {
     expect(res.text).toBe(SENTENCE);
   }, 60_000);
 
+  it("[A21] [S-04.01.09] the error text is shown as text: markup in it is escaped, never run", async () => {
+    const t = await start({ DATABASE_URL: `${DB_SERVER_URL.replace(/\/[^/]*$/, "")}/${encodeURIComponent("sem_1_w7_<b>x")}`, DEBUG: "true" });
+    const res = await request(t.app).get("/");
+    expect(res.status).toBe(200);
+    expect(res.text).toContain("sem_1_w7_&lt;b&gt;x");
+    expect(res.text).not.toContain("<b>");
+  }, 60_000);
+
+  it("[A21] a database that takes the connection and never answers gives the sentence after the connect timeout", async () => {
+    const silent: Server = createServer(() => undefined);
+    await new Promise<void>((done) => silent.listen(0, "127.0.0.1", done));
+    try {
+      const port = (silent.address() as { port: number }).port;
+      const t = await start({ DATABASE_URL: `postgres://seminars:nobody@127.0.0.1:${port}/seminars`, DEBUG: "false" });
+      const began = Date.now();
+      const res = await request(t.app).get("/");
+      expect(res.status).toBe(200);
+      expect(res.text).toBe(SENTENCE);
+      expect(Date.now() - began).toBeLessThan(15_000);
+    } finally {
+      silent.close();
+    }
+  }, 60_000);
+
   it("[A21] [S-04.01.09] with the debug setting on, the error text comes first, as text", async () => {
     const t = await start({ DATABASE_URL: missingDb, DEBUG: "true" });
     const res = await request(t.app).get("/");
@@ -105,10 +142,23 @@ describe("[A22] [QR-07] [S-04.03.02] any other failure", () => {
     try {
       const res = await request(t.app).get("/").set("Cookie", signedSessionCookie("sem-1-w7-session-id"));
       expect(res.status).toBe(500);
-      expect(res.text).toMatch(/^<!DOCTYPE html>.*<h1>Error<\/h1><p>Sorry, the request could not be completed\.<\/p>.*<\/html>$/s);
+      expectFailurePageInLayout(res.text, "sem-1-w7 Site", "sem-1-w7@example.org");
       expect(res.text).not.toContain(SENTENCE);
       expectSecurityHeaders(res);
     } finally {
+      await t.db.sql.query("ALTER TABLE session_sem_1_w7_gone RENAME TO session");
+    }
+  });
+
+  it("[A22] [QR-07] a failure before the pages when the settings cannot be read either shows the shipped name and contact", async () => {
+    await t.db.sql.query("ALTER TABLE session RENAME TO session_sem_1_w7_gone");
+    await t.db.sql.query("ALTER TABLE settings RENAME TO settings_sem_1_w7_gone");
+    try {
+      const res = await request(t.app).get("/").set("Cookie", signedSessionCookie("sem-1-w7-session-id"));
+      expect(res.status).toBe(500);
+      expectFailurePageInLayout(res.text, "Staff Development Seminars", "staffdev@example.org");
+    } finally {
+      await t.db.sql.query("ALTER TABLE settings_sem_1_w7_gone RENAME TO settings");
       await t.db.sql.query("ALTER TABLE session_sem_1_w7_gone RENAME TO session");
     }
   });

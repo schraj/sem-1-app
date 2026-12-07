@@ -3,12 +3,12 @@
 //   - The database cannot be reached: only legacy's sentence, status 200 (A21, QR-05, includes/common.php:10-13).
 //   - An error raised before the pages with a client-error status (a malformed address): that status, not 500.
 //   - A missing static file: a plain 404 that never reaches the session or the pages.
-//   - Anything else before the pages: 500 and a whole page saying the request could not be completed (A22). Failures
-//     inside the pages are React Router's, rendered by the root ErrorBoundary with the same words.
+//   - Anything else before the pages: 500 and a whole page in the site's layout saying the request could not be
+//     completed (A22), drawn by the page the caller gives (app/failurePage.tsx, from server/app.ts). Failures inside the
+//     pages are React Router's, rendered by the root ErrorBoundary with the same layout and words.
 import type { ErrorRequestHandler, RequestHandler } from "express";
-import { REQUEST_FAILED } from "../../app/failure";
 import { config } from "../config/config.server";
-import { isDatabaseUnreachable } from "../db/pool.server";
+import { loadSettings, SHIPPED_SETTINGS } from "../settings/settings.server";
 
 export const DATABASE_UNAVAILABLE = "Database not available. Please try again later.";
 
@@ -31,7 +31,22 @@ export function databaseUnavailableResponse(err: unknown): Response {
   return new Response(databaseUnavailableBody(err), { status: 200, headers: { "Content-Type": "text/html; charset=utf-8" } });
 }
 
-export { isDatabaseUnreachable };
+// The network errors of a server that cannot be reached, and PostgreSQL's own refusals of a connection: class 08
+// (connection exception), class 28 (authorization), a server shutting down or starting (57P01-57P03), and a database
+// that does not exist (3D000). Any other error is a failure of the request, not of the database's availability.
+const UNREACHABLE_NET = new Set(["ECONNREFUSED", "ENOTFOUND", "EAI_AGAIN", "ETIMEDOUT", "EHOSTUNREACH", "ENETUNREACH", "ECONNRESET", "EPIPE"]);
+const UNREACHABLE_SQLSTATE = /^(08|28)|^(57P01|57P02|57P03|3D000)$/;
+const UNREACHABLE_MESSAGE = /timeout exceeded when trying to connect|Connection terminated/;
+
+/** Whether this error means PostgreSQL could not be reached or would not take a connection (A21). */
+export function isDatabaseUnreachable(err: unknown): boolean {
+  if (!(err instanceof Error)) return false;
+  const code = (err as { code?: unknown }).code;
+  if (typeof code === "string" && (UNREACHABLE_NET.has(code) || UNREACHABLE_SQLSTATE.test(code))) return true;
+  if (UNREACHABLE_MESSAGE.test(err.message)) return true;
+  // Connecting to a name with several addresses fails with one error per address.
+  return err instanceof AggregateError && err.errors.some(isDatabaseUnreachable);
+}
 
 /** The status of an error that is the client's (Express and its router mark them, a bad percent-encoding is 400). */
 function clientErrorStatus(err: unknown): number | undefined {
@@ -39,8 +54,18 @@ function clientErrorStatus(err: unknown): number | undefined {
   return typeof status === "number" && status >= 400 && status < 500 ? status : undefined;
 }
 
-/** A whole page for a failure before the pages: React's layout and the settings may be what failed, so it is plain. */
-const failurePage = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Error</title></head><body><main><h1>Error</h1><p>${REQUEST_FAILED}</p></main></body></html>`;
+/** Draws the failure page with the site's name and contact. */
+export type FailurePage = (site: { siteName: string; contactEmail: string }) => string;
+
+/** The settings' name and contact when they can still be read, the shipped values otherwise. */
+async function siteForFailurePage(): Promise<{ siteName: string; contactEmail: string }> {
+  try {
+    const s = await loadSettings();
+    return { siteName: s.siteName, contactEmail: s.contactEmail };
+  } catch {
+    return { siteName: SHIPPED_SETTINGS.site_name!, contactEmail: SHIPPED_SETTINGS.contact_email! };
+  }
+}
 
 export function assetNotFound(): RequestHandler {
   return (_req, res) => {
@@ -48,8 +73,8 @@ export function assetNotFound(): RequestHandler {
   };
 }
 
-export function errorHandler(): ErrorRequestHandler {
-  return (err: unknown, _req, res, next) => {
+export function errorHandler(failurePage: FailurePage): ErrorRequestHandler {
+  return async (err: unknown, _req, res, next) => {
     if (res.headersSent) return next(err);
     if (isDatabaseUnreachable(err)) {
       console.error(`database not available: ${errorText(err)}`);
@@ -62,6 +87,8 @@ export function errorHandler(): ErrorRequestHandler {
       return;
     }
     console.error(`request failed before the pages: ${err instanceof Error ? err.stack : String(err)}`);
-    res.status(500).type("text/html; charset=utf-8").send(failurePage);
+    const page = failurePage(await siteForFailurePage());
+    if (res.headersSent) return next(err);
+    res.status(500).type("text/html; charset=utf-8").send(page);
   };
 }

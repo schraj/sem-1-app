@@ -4,6 +4,7 @@ import path from "node:path";
 import express from "express";
 import { createRequestHandler } from "@react-router/express";
 import { RouterContextProvider } from "react-router";
+import { renderFailurePage } from "../app/failurePage";
 import { clientAddressContext, nonceContext, redirectLocationContext, sessionContext } from "../app/context";
 import { config } from "./config/config.server";
 import { crossSiteCheck } from "./http/crossSite.server";
@@ -46,6 +47,6 @@ export function createApp(opts: { staticDir?: string; devServerConnect?: string 
         ),
     }),
   );
-  app.use(errorHandler());
+  app.use(errorHandler(renderFailurePage));
   return app;
 }

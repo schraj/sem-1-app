@@ -7,6 +7,7 @@ import path from "node:path";
 import express from "express";
 import request from "supertest";
 import { beforeAll, describe, expect, it } from "vitest";
+import { renderFailurePage } from "../../app/failurePage";
 import { errorHandler } from "../../server/http/errors.server";
 import { securityHeaders } from "../../server/http/headers.server";
 
@@ -69,7 +70,7 @@ describe("[A18] security headers on responses the Express layer gives", () => {
     bare.use(() => {
       throw new Error("the session store is unreachable");
     });
-    bare.use(errorHandler());
+    bare.use(errorHandler(renderFailurePage));
     const res = await request(bare).get("/");
     expect(res.status).toBe(500);
     expect(res.text).toMatch(/^<!DOCTYPE html>.*<p>Sorry, the request could not be completed\.<\/p>.*<\/html>$/s);
