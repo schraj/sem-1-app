@@ -61,12 +61,12 @@ criteria:
   - test: test/unit/sign-in-rules.test.ts::[A7] reads the destination from the cookie named next, else the form, else the address, else the list
   - test: test/unit/sign-in-rules.test.ts::[A7] [S-01.01.11] reads a destination sent as a list as Array when signing in, and as nothing on the form
   - test: test/integration/sign-in.test.ts::[A7] follows a path inside the application exactly as given
-  - test: 'test/integration/sign-in.test.ts::[A7] [S-01.01.11] sends another site''s address, a scheme-less one, javascript: or a line break to the list (B-01, B-02 fixed)'
+  - test: 'test/integration/sign-in.test.ts::[A7] [S-01.01.11] sends another site''s address, a scheme-less one, javascript:, a line break or a leading space to the list (B-01, B-02 fixed)'
   - test: test/integration/sign-in.test.ts::[A7] [S-01.01.11] redirects an empty destination to the empty address, with an empty body
   - test: test/integration/sign-in.test.ts::[A7] [S-01.01.11] redirects a destination sent as a list to Array, unresolved
   - test: test/integration/sign-in.test.ts::[A7] [S-01.01.11] takes the cookie named next over the form, and the form over the address
   - test: test/integration/sign-in.test.ts::[A7] [S-01.01.10] the form carries the destination from the cookie or the address, the list by default, nothing for a list
-  - test: e2e/specs/F-01.01-sign-in.spec.ts::a destination on another site, with or without its scheme, leads to the seminar list instead @new-only
+  - test: e2e/specs/F-01.01-sign-in.spec.ts::a destination on another site, with or without its scheme or with a space before it, leads to the seminar list instead @new-only
   - test: e2e/specs/F-01.01-sign-in.spec.ts::a destination containing a line break leads to the seminar list, signed in @new-only
   - test: e2e/specs/F-01.01-sign-in.spec.ts::an empty destination leaves the person signed in, on an empty page
   - test: 'e2e/specs/F-01.01-sign-in.spec.ts::a destination sent as a list in the sign-in address is not carried by the form: the person is left signed in, on an empty page'
