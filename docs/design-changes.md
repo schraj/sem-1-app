@@ -136,5 +136,5 @@ Status-line updates that change no statement (PR #142) are not design changes an
   are as approved.
 - **Why, and who found it:** the reviewer's economy and fidelity review, finding 6.7 (the middleware is built but §4
   does not list it); the start-up messages are the fix for the audit's departures D4 (A6) and D5 (A8).
-- **Reviewer's class:** (to be given by the reviewer)
+- **Reviewer's class:** `same` (schraj-agentic-reviewer, PR #167 review 6220342784: the entry adds to §4 two mechanisms already built for A6, A7 and A8; no statement, commitment or decision record changes, and nothing protected or tested is lost).
 - **Second reviewer's class:** second reviewer unavailable: Codex usage limit (`docs/second-reviewer-log.md`).
