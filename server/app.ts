@@ -12,6 +12,7 @@ import { bodyLimit } from "./http/bodyLimit.server";
 import { crossSiteCheck } from "./http/crossSite.server";
 import { assetNotFound, errorHandler } from "./http/errors.server";
 import { health } from "./http/health.server";
+import { legacyPageRedirects } from "./http/legacyAddresses.server";
 import { securityHeaders } from "./http/headers.server";
 import { redirectLocation, type RedirectLocation } from "./http/redirectLocation.server";
 import { slashRedirect } from "./http/slashes.server";
@@ -29,6 +30,8 @@ export function createApp(opts: { staticDir?: string; devServerConnect?: string 
   app.use(crossSiteCheck(config().siteOrigin));
   // Health needs no session and sets no cookie, so it comes before the session (A20).
   app.get("/health", health());
+  // Bookmarks of legacy's three pages, before the session so a redirect sets no cookie (DR-15).
+  app.use(legacyPageRedirects());
   if (opts.staticDir) {
     app.use("/assets", express.static(path.join(opts.staticDir, "assets"), { immutable: true, maxAge: "1y" }));
     // A missing asset is a 404 here, not a page request: it never reaches the session or React Router.

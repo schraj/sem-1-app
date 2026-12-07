@@ -93,6 +93,7 @@ export class WebDriver implements Driver {
   }
   openBookingPageByNumber(number: string) { return this.act(() => this.page.goto(this.site.bookingAddress(number))); }
   openAddress(address: string) { return this.act(() => this.page.goto(address)); }
+  openOldBookmark(path: string) { return this.act(() => this.page.goto(path)); }
   followLink(text: string) { return this.act(() => this.main.getByRole("link", { name: text, exact: true }).click()); }
   reloadPage() { return this.act(() => this.page.reload()); }
   async openAddressInAnotherTab(address: string) {
