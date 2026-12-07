@@ -28,6 +28,8 @@ Status-line updates that change no statement (PR #142) are not design changes an
 
 ## 2. The reference-data script's environment variables (commit `2eb54df`)
 
+On `main` as `fb53e17` (the squash merge of PR #150); the commits named above are that pull request's own.
+
 - **Sections changed:** 6.3 ("Configuration (environment)"), one row added.
 - **What was approved, quoted:** §5: "`npm run reference-data`: inserts the settings rows with the shipped values (or
   values given in the environment) where absent; nothing else (A28)." §6.3 listed no variable for those values.
@@ -43,6 +45,8 @@ Status-line updates that change no statement (PR #142) are not design changes an
 - **Second reviewer's class:** second reviewer unavailable: Codex usage limit (`docs/second-reviewer-log.md`).
 
 ## 3. A7: a destination with a space at either end (commit `aa80ef0`)
+
+On `main` as `93c75f4` (the squash merge of PR #156); the commits named above are that pull request's own.
 
 - **Sections changed:** §16 (statement A7); also D-05 in `docs/differences.md`.
 - **What was approved, quoted:** A7: "It is followed as given only when it is either a path that begins with a single
@@ -62,6 +66,8 @@ Status-line updates that change no statement (PR #142) are not design changes an
 - **Second reviewer's class:** second reviewer unavailable: Codex usage limit (`docs/second-reviewer-log.md`).
 
 ## 4. The seminar number: legacy's `(int)` reading (commit `9d84bfa`)
+
+On `main` as `1d06abe` (the squash merge of PR #159); the commits named above are that pull request's own.
 
 - **Sections changed:** §6 ("Interfaces", the reading of the seminar number) and §16 (statement A36).
 - **What was approved, quoted:** §6: "The seminar number is read from the path on the booking page and from the form
@@ -83,6 +89,8 @@ Status-line updates that change no statement (PR #142) are not design changes an
 
 ## 5. DR-13's appendix: where the site icon is served (commit `f6f0357`)
 
+On `main` as `53ad96d` (the squash merge of PR #158); the commits named above are that pull request's own.
+
 - **Sections changed:** DR-13 (Appendix C, finding F14; and its change log). No statement and no part of the decision
   or summary changes.
 - **What was approved, quoted:** DR-13, Appendix C: "**Design attack F14 (reviewer): adopted.** One small site icon,
@@ -100,6 +108,8 @@ Status-line updates that change no statement (PR #142) are not design changes an
 - **Second reviewer's class:** second reviewer unavailable: Codex usage limit (`docs/second-reviewer-log.md`).
 
 ## 6. A21: a database that stops answering (commit `8aa9c8d`)
+
+On `main` as `fc32d23` (the squash merge of PR #164); the commits named above are that pull request's own.
 
 - **Sections changed:** §16 (statement A21).
 - **What was approved, quoted:** A21: "When PostgreSQL cannot be reached during a page request, the response is only
@@ -121,6 +131,8 @@ Status-line updates that change no statement (PR #142) are not design changes an
 
 ## 7. Section 4: the redirect Location and the start-up messages (commit `e6ba8c5`)
 
+On `main` as `a9bbbed` (the squash merge of PR #167); the commits named above are that pull request's own.
+
 - **Sections changed:** §4 (the `config/` and `http/` lines of the layout, and the boundary "Express does what is the
   same for every request").
 - **What was approved, quoted:** §4: "`config/` reads and validates the environment once at start (the only reader of
@@ -139,6 +151,8 @@ Status-line updates that change no statement (PR #142) are not design changes an
 - **Reviewer's class:** `same` (schraj-agentic-reviewer, PR #167 review 6220342784: the entry adds to §4 two mechanisms already built for A6, A7 and A8; no statement, commitment or decision record changes, and nothing protected or tested is lost).
 
 ## 8. Sign-out without a domain function; proxy ranges; the limiter's clean-up (commits `4c533a7`, `579c45b`, `69e16d7`)
+
+On `main` as `5072554` (the squash merge of PR #168); the commits named above are that pull request's own.
 
 - **Sections changed:** §4 (Boundaries: the list of domain functions), §6.3 (`TRUST_PROXY` row), DR-10 (change log
   only).
@@ -169,6 +183,8 @@ Status-line updates that change no statement (PR #142) are not design changes an
 - **Second reviewer's class:** second reviewer unavailable: Codex usage limit (`docs/second-reviewer-log.md`).
 
 ## 9. No test-only routes: DR-14 replaces DR-12's routes (commits `df6bb06`, `91cfdf3`, `d2ad21f`)
+
+On `main` as `ab32d0c` (the squash merge of PR #169); the commits named above are that pull request's own.
 
 - **Sections changed:** §3 (decisions table: DR-12's row, DR-14 added), §4 (the `testSupport/` line, Express's list,
   the e2e suite's boundary), §6.1 (the `/__test/…` row), §6.3 (the `TEST_ROUTES` row removed), §6.4, §8 (the
@@ -207,6 +223,8 @@ Status-line updates that change no statement (PR #142) are not design changes an
 
 ## 10. Route components held by integration tests of the rendered HTML (commit `df6bb06`)
 
+On `main` as `ab32d0c` (the squash merge of PR #169); the commits named above are that pull request's own.
+
 - **Sections changed:** §9 (`frontend`), §10 (the Integration row).
 - **What was approved, quoted:** §9: "`frontend`: the React Router production build, and render tests of the route
   components."
@@ -220,6 +238,8 @@ Status-line updates that change no statement (PR #142) are not design changes an
 - **Second reviewer's class:** second reviewer unavailable: Codex usage limit (`docs/second-reviewer-log.md`).
 
 ## 11. A31's browser check runs on both applications (commit `df6bb06`)
+
+On `main` as `ab32d0c` (the squash merge of PR #169); the commits named above are that pull request's own.
 
 - **Sections changed:** §10 (the Parity E2E and New-only E2E rows).
 - **What was approved, quoted:** §10: "| New-only E2E | Playwright | page titles and headings (QR-12), no failed
@@ -239,6 +259,8 @@ Status-line updates that change no statement (PR #142) are not design changes an
 - **Second reviewer's class:** second reviewer unavailable: Codex usage limit (`docs/second-reviewer-log.md`).
 
 ## 12. Section 6.1: the plain-text answers given before the pages (commit `eef460b`)
+
+On `main` as `ab32d0c` (the squash merge of PR #169); the commits named above are that pull request's own.
 
 - **Sections changed:** §6.1 (two rows added to the table of addresses).
 - **What was approved, quoted:** §6.1: "| `/assets/…`, `/favicon.ico` | no | React Router's scripts, the stylesheet and the
