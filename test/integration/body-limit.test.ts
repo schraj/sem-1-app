@@ -50,18 +50,38 @@ function post(path: string, body: Buffer, declareLength: boolean): Promise<{ sta
 const big = Buffer.alloc(9 * 1024 * 1024, "a");
 
 describe("request bodies have a bound", () => {
-  for (const path of ["/sign-in", "/cancel", "/bookings"]) {
-    it(`refuses a body declared larger than the limit on ${path}, with 413 and no session`, async () => {
-      const res = await post(path, Buffer.concat([Buffer.from("email="), big]), true);
-      expect(res.status).toBe(413);
-      expect(res.sessionCookie).toBe(false);
-    }, 30_000);
+  it("refuses a body declared larger than the limit on /sign-in, with 413 and no session", async () => {
+    const res = await post("/sign-in", Buffer.concat([Buffer.from("email="), big]), true);
+    expect(res.status).toBe(413);
+    expect(res.sessionCookie).toBe(false);
+  }, 30_000);
 
-    it(`refuses a body sent without a declared length on ${path}, with 411`, async () => {
-      const res = await post(path, Buffer.from("email=a&password=b"), false);
-      expect(res.status).toBe(411);
-    }, 30_000);
-  }
+  it("refuses a body sent without a declared length on /sign-in, with 411", async () => {
+    const res = await post("/sign-in", Buffer.from("email=a&password=b"), false);
+    expect(res.status).toBe(411);
+  }, 30_000);
+
+  it("refuses a body declared larger than the limit on /cancel, with 413 and no session", async () => {
+    const res = await post("/cancel", Buffer.concat([Buffer.from("email="), big]), true);
+    expect(res.status).toBe(413);
+    expect(res.sessionCookie).toBe(false);
+  }, 30_000);
+
+  it("refuses a body sent without a declared length on /cancel, with 411", async () => {
+    const res = await post("/cancel", Buffer.from("email=a&password=b"), false);
+    expect(res.status).toBe(411);
+  }, 30_000);
+
+  it("refuses a body declared larger than the limit on /bookings, with 413 and no session", async () => {
+    const res = await post("/bookings", Buffer.concat([Buffer.from("email="), big]), true);
+    expect(res.status).toBe(413);
+    expect(res.sessionCookie).toBe(false);
+  }, 30_000);
+
+  it("refuses a body sent without a declared length on /bookings, with 411", async () => {
+    const res = await post("/bookings", Buffer.from("email=a&password=b"), false);
+    expect(res.status).toBe(411);
+  }, 30_000);
 
   it("still reads an ordinary form", async () => {
     const res = await post("/sign-in", Buffer.from("email=nobody%40example.org&password=x"), true);
