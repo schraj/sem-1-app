@@ -55,3 +55,5 @@ Review by `schraj` on PR #141, state "Changes requested", review body empty. Fiv
 
 Before the revision was pushed, a subagent that wrote none of it checked it for consistency (20 findings, all
 handled in the same commit).
+
+Also during round 1, the operator commented "agreed" on the assumption items #133, #138, #139 and #140. They are recorded as confirmed in section 15 of the design and closed.
