@@ -138,7 +138,7 @@ Status-line updates that change no statement (PR #142) are not design changes an
   does not list it); the start-up messages are the fix for the audit's departures D4 (A6) and D5 (A8).
 - **Reviewer's class:** `same` (schraj-agentic-reviewer, PR #167 review 6220342784: the entry adds to §4 two mechanisms already built for A6, A7 and A8; no statement, commitment or decision record changes, and nothing protected or tested is lost).
 
-## 8. Sign-out without a domain function; proxy ranges; the limiter's clean-up (commit `4c533a7`)
+## 8. Sign-out without a domain function; proxy ranges; the limiter's clean-up (commits `4c533a7`, `579c45b`, `69e16d7`)
 
 - **Sections changed:** §4 (Boundaries: the list of domain functions), §6.3 (`TRUST_PROXY` row), DR-10 (change log
   only).
@@ -164,5 +164,6 @@ Status-line updates that change no statement (PR #142) are not design changes an
     `test/integration/sign-in-limit.test.ts` ("[A19] what the limit keeps").
 - **Why, and who found it:** the reviewer's audit at `fc32d23` (`docs/design-audit-claude.md`, D3, D7, D11) and the
   economy review (`docs/economy-fidelity-claude.md`, 4.1; ledger sem1-7gf).
+- **Commits:** `4c533a7` makes the change; `579c45b` merges main, whose entry 7 also changed §4, keeping both changes (the list of domain functions here, the redirect-Location sentence there); `69e16d7` points DR-10's change-log line at this entry's number.
 - **Reviewer's class:** `stronger` (schraj-agentic-reviewer, PR #168 review 6220388202: §4 only changes the list of domain functions with A5 and A37 holding; §6.3 refuses strictly more TRUST_PROXY settings; DR-10's library clean-up is replaced by a deletion that removes everything the library's did and more).
 - **Second reviewer's class:** second reviewer unavailable: Codex usage limit (`docs/second-reviewer-log.md`).
