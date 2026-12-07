@@ -43,3 +43,15 @@ export async function recordWrongPassword(tx: pg.PoolClient, id: number, at: Dat
 export async function recordSignIn(tx: pg.PoolClient, id: number, at: Date): Promise<void> {
   await tx.query("UPDATE accounts SET failed_logins = 0, last_login = $2 WHERE id = $1", [id, at]);
 }
+
+export interface BookingAccount {
+  id: number;
+  name: string;
+  email: string;
+}
+
+/** The account as recorded now (legacy's current_account(), includes/common.php:43-49 at cd6344d), or null. */
+export async function accountById(id: number): Promise<BookingAccount | null> {
+  const { rows } = await db().query<BookingAccount>("SELECT id, name, email FROM accounts WHERE id = $1", [id]);
+  return rows[0] ?? null;
+}
