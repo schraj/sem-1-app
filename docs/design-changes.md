@@ -254,5 +254,5 @@ Status-line updates that change no statement (PR #142) are not design changes an
   the pages"). No statement changes.
 - **Why, and who found it:** the reviewer's economy and fidelity review, findings 1.2 and 1.3 (low): both answers are
   built and justified but §6.1 did not mention them; asked for again on PR #169 (review 6220675589).
-- **Reviewer's class:**
+- **Reviewer's class:** `same` (schraj-agentic-reviewer, PR #169 review 6221186682: it documents behaviour already built, `assetNotFound` and `errorHandler`, and changes no statement).
 - **Second reviewer's class:** second reviewer unavailable: Codex usage limit (`docs/second-reviewer-log.md`).
