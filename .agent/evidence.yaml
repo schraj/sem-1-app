@@ -8,7 +8,7 @@ criteria:
   - test: "test/integration/booking.test.ts::[A10] does not count cancelled bookings"
   - test: "e2e/specs/F-03.01-booking.spec.ts::a seminar the list shows as Full refuses a booking with the full message, shows the form again and sends no mail @new-only"
   - note: >-
-      The four rewritten integration tests failed on the unchanged code (5 failed, 38 passed in
+      Five of the rewritten integration tests failed on the unchanged code (5 failed, 38 passed in
       test/integration/booking.test.ts with the base 8ba5ef0 code) and pass after the change. Legacy's capacity + 1 stays pinned by
       the @legacy-only specs, proved on legacy three times (sem-1-runlog/legacy-runs.log 2026-12-07T17:51:13Z,
       17:52:31Z, 17:53:42Z at 2abf035, 64 passed each).
