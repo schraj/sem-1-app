@@ -4,8 +4,6 @@ import type { AddressInfo } from "node:net";
 import request from "supertest";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { startApp, type TestApp } from "../support/app";
-import { SIGN_IN_LIMIT_PRUNE_SECONDS } from "../../server/auth/addressLimit.server";
-import { SESSION_PRUNE_SECONDS } from "../../server/session/session.server";
 import { addAccount, attempt, FAILED } from "../support/signIn";
 
 let t: TestApp;
@@ -137,10 +135,5 @@ describe("[A19] what the limit keeps", () => {
     const { pruneSignInLimits } = await t.load<typeof import("../../server/auth/addressLimit.server")>("./server/auth/addressLimit.server.ts");
     await pruneSignInLimits();
     expect((await rows()).map((r) => r.key)).toEqual([expect.stringMatching(/127\.0\.0\.1$/)]);
-  });
-
-  it("[A19] prunes ended counts and ended sessions every minute", () => {
-    expect(SIGN_IN_LIMIT_PRUNE_SECONDS).toBeLessThanOrEqual(60);
-    expect(SESSION_PRUNE_SECONDS).toBeLessThanOrEqual(60);
   });
 });

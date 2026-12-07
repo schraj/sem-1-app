@@ -4,7 +4,7 @@ criteria:
   evidence:
   - test: 'test/integration/booking.test.ts::[A1] refuses the data requests alike, with the page''s own address as the destination'
   - test: 'test/unit/sign-in-rules.test.ts::[A1] reads a page''s data request as the page''s own address'
-  - note: "The integration test failed first on fc32d23 with next=%2Fseminars%2F1.data (the whole target is now compared, not a prefix)."
+  - note: "The integration test failed first on fc32d23 with next=%2Fseminars%2F1.data (the whole target is now compared, not a prefix). After review 6220388202 it also covers /seminars/1/_.data (next=/seminars/1/, failed first with /seminars/1/_) and /seminars/1.data?%zz=1 (a redirect, not the 500 the first fix gave); the unit test has /_.data in place of /_root.data."
 - id: AC2
   evidence:
   - test: 'test/unit/password.test.ts::[A2] takes one full verification for an unreadable stored value, as for an unknown address'
@@ -23,7 +23,9 @@ criteria:
   evidence:
   - test: 'test/integration/sign-in-limit.test.ts::[A19] keeps nothing for an address whose sign-ins succeed'
   - test: 'test/integration/sign-in-limit.test.ts::[A19] removes a count once its window or block has ended, and keeps the counts still running'
-  - test: 'test/integration/sign-in-limit.test.ts::[A19] prunes ended counts and ended sessions every minute'
+  - test: 'test/integration/housekeeping.test.ts::[A19] deletes the failed-sign-in counts whose window has ended, every minute from the start'
+  - test: 'test/integration/housekeeping.test.ts::[A19] deletes ended sessions every minute once sessions are in use'
+  - note: "The housekeeping tests fail with startSignInLimitPrune() removed from server/app.ts, and with pruneSessionInterval removed or left randomised (each tried locally); the constants-only test they replace is removed."
 - id: AC6
   evidence:
   - test: 'test/unit/sign-in-rules.test.ts::[A1] sends a visitor without a session to sign in, back to the address asked for, before anything else'
@@ -33,4 +35,4 @@ criteria:
   - test: 'test/integration/booking.test.ts::[A1] sends a visitor who opens any booking page to sign in, with that page as the destination'
   - test: 'test/integration/sign-out.test.ts::[A5] [S-01.02.01] deletes the session row and goes to the list with no message'
   - test: 'e2e/specs/F-01.02-sign-out.spec.ts::after signing out, the booking form asks for sign-in again'
-  - note: "Whole new-target suite run locally on the branch: 145 passed (reports/junit-e2e-g1.xml, not committed); unit and integration 302 passed; lint and typecheck clean."
+  - note: "Whole new-target suite run locally on the branch: 145 passed (reports/junit-e2e-g1.xml, not committed); unit and integration 310 passed; lint and typecheck clean."

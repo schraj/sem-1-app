@@ -111,6 +111,8 @@ describe("[A1] [S-03.01.01] booking needs a signed-in member of staff", () => {
       ["get", "/seminars/1.data?_routes=routes%2Fseminar", "/seminars/1"],
       ["post", "/bookings.data", "/bookings"],
       ["post", "/bookings.data?_routes=routes%2Fbookings", "/bookings"],
+      ["get", "/seminars/1/_.data", "/seminars/1/"],
+      ["get", "/seminars/1.data?%zz=1", "/seminars/1?%25zz=1"],
     ] as const) {
       const res = await request(t.app)[method](path).type("form").send({ seminar: "1" });
       expect(res.status, path).not.toBe(200);

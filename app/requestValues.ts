@@ -2,15 +2,19 @@
 import { parseCookie } from "cookie";
 
 /**
- * The address a request asked for: its path and query as sent. A page's data request (`/seminars/1.data`,
- * `/_root.data`, with React Router's `_routes` parameter) is read as the page's own address (A1).
+ * The address a request asked for: its path and query as sent. A page's data request is read as React Router reads it
+ * (react-router 8.5.3, lib/server-runtime/urls.ts getNormalizedPath), as the page's own address (A1):
+ * `/seminars/1.data` is `/seminars/1`, `/seminars/1/_.data` is `/seminars/1/`, `/_.data` is `/`, and its `_routes`
+ * parameter is dropped.
  */
 export function pageAddress(request: Request): string {
   const { pathname, search } = new URL(request.url);
   if (!pathname.endsWith(".data")) return pathname + search;
-  const path = pathname === "/_root.data" ? "/" : pathname.slice(0, -".data".length);
-  const kept = search.slice(1).split("&").filter((part) => part !== "" && decodeURIComponent(part.split("=")[0]!.replace(/\+/g, " ")) !== "_routes");
-  return kept.length ? `${path}?${kept.join("&")}` : path;
+  const path = pathname.endsWith("/_.data") ? pathname.slice(0, -"_.data".length) : pathname.slice(0, -".data".length);
+  const query = new URLSearchParams(search);
+  query.delete("_routes");
+  const kept = query.toString();
+  return kept ? `${path}?${kept}` : path;
 }
 
 /** The value of the cookie named `next`, which legacy reads before the form and the address (A7). */

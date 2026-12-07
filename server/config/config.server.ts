@@ -102,16 +102,20 @@ function trustProxy(raw: string | undefined): false | number | string[] {
 
 /** An address or `address/prefix` as the range of addresses it names; an IPv4-mapped range as its IPv4 range. */
 function proxyRange(entry: string): { kind: "ipv4" | "ipv6"; prefix: number; first: bigint; last: bigint } | null {
-  const [text, prefixText, ...rest] = entry.split("/");
-  if (rest.length > 0 || !text || !isIP(text) || (prefixText !== undefined && !/^\d{1,3}$/.test(prefixText))) return null;
-  let address: ipaddr.IPv4 | ipaddr.IPv6 = ipaddr.parse(text);
-  let prefix = prefixText === undefined ? (address.kind() === "ipv4" ? 32 : 128) : Number(prefixText);
+  const text = entry.split("/")[0]!;
+  if (!isIP(text)) return null; // only an address as written: no hex, octal or shortened IPv4 forms
+  let address: ipaddr.IPv4 | ipaddr.IPv6;
+  let prefix: number;
+  try {
+    [address, prefix] = entry.includes("/") ? ipaddr.parseCIDR(entry) : [ipaddr.parse(text), text.includes(":") ? 128 : 32];
+  } catch {
+    return null; // a prefix that is not a number in range (a netmask, too)
+  }
   if (address.kind() === "ipv6" && (address as ipaddr.IPv6).isIPv4MappedAddress() && prefix >= 96) {
     address = (address as ipaddr.IPv6).toIPv4Address();
     prefix -= 96;
   }
   const bits = address.kind() === "ipv4" ? 32 : 128;
-  if (prefix > bits) return null;
   const value = address.toByteArray().reduce((v, byte) => (v << 8n) | BigInt(byte), 0n);
   const size = 1n << BigInt(bits - prefix);
   const first = value - (value % size);

@@ -35,8 +35,18 @@ export interface SessionApi {
 
 export function sessionMiddleware(): RequestHandler {
   const PgStore = connectPgSimple(session);
+  // Ended sessions are deleted every SESSION_PRUNE_SECONDS exactly; the store would otherwise pick 50-150% of it at
+  // random (connect-pg-simple's pruneSessionRandomizedInterval, which its type definitions do not list).
+  const storeOptions = {
+    pool: db(),
+    tableName: "session",
+    createTableIfMissing: false,
+    ttl: SESSION_IDLE_SECONDS,
+    pruneSessionInterval: SESSION_PRUNE_SECONDS,
+    pruneSessionRandomizedInterval: false,
+  };
   return session({
-    store: new PgStore({ pool: db(), tableName: "session", createTableIfMissing: false, ttl: SESSION_IDLE_SECONDS, pruneSessionInterval: SESSION_PRUNE_SECONDS }),
+    store: new PgStore(storeOptions),
     name: SESSION_COOKIE,
     secret: config().sessionSecret,
     resave: false,

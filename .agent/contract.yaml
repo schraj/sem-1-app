@@ -56,7 +56,7 @@ criteria:
       session ends.
     tests:
       - kind: integration
-        plan: A success leaves no sign_in_limits row; a row past its expiry is removed by the prune and a live one kept; the session store prunes every 60 s.
+        plan: A success leaves no sign_in_limits row; a row past its expiry is removed by the prune and a live one kept; the running application schedules the count prune and the session prune at 60 s, and each scheduled callback deletes an ended row and keeps a live one.
     evidence: [test]
   - id: AC6
     text: >-

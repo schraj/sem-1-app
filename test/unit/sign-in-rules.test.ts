@@ -101,7 +101,11 @@ describe("[A1] [A37] who may ask for booking", () => {
     expect(at("/seminars/1.data")).toBe("/seminars/1");
     expect(at("/seminars/1.data?_routes=routes%2Fseminar")).toBe("/seminars/1");
     expect(at("/seminars/1.data?a=1&_routes=routes%2Fseminar&b=%2F")).toBe("/seminars/1?a=1&b=%2F");
-    expect(at("/_root.data")).toBe("/");
+    expect(at("/_.data")).toBe("/");
+    expect(at("/_.data?_routes=root")).toBe("/");
+    expect(at("/seminars/1/_.data")).toBe("/seminars/1/");
+    expect(at("/seminars/1.data?%zz=1")).toBe("/seminars/1?%25zz=1"); // a malformed escape is read, not refused
+    expect(at("/seminars/1.data?%zz=1&_routes=x")).toBe("/seminars/1?%25zz=1");
     expect(at("/bookings.data")).toBe("/bookings");
     expect(at("/seminars/1?_routes=x&a=b+c")).toBe("/seminars/1?_routes=x&a=b+c"); // a page request is read as sent
   });
