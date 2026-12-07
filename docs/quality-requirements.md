@@ -27,10 +27,11 @@ says to fix (listed in `docs/differences.md`); **floor** = the operator's floor 
 
 ## Limits and data kept
 
-- **QR-02 Dietary note limit (legacy limit, fix of its unit).** The dietary note is trimmed and kept to at most 200
-  characters; longer text is cut silently, as legacy cuts it. Legacy cuts at 200 *bytes* and can store half a
-  character (`signup.php:20-21@cd6344d`, B-14); the new application counts characters. Test: unit test of the cut
-  (ASCII, multi-byte characters at the boundary); integration test of a stored booking.
+- **QR-02 Dietary note limit (legacy limit, fix of a split character).** The dietary note is trimmed and kept to at
+  most 200 bytes of UTF-8; longer text is cut silently, as legacy cuts it. Legacy can cut in the middle of a character
+  and store half of it (`signup.php:20-21@cd6344d`, B-14); the new application cuts back to the last whole character
+  within the 200 bytes. Test: unit test of the cut (ASCII, multi-byte characters at the boundary); integration test of a
+  stored booking.
 - **QR-03 Cancelled bookings are kept (legacy).** Cancelling marks the booking with the time it was cancelled; no
   booking is ever deleted by the application. Observed: `cancel.php:12@cd6344d`, `README.txt:82`; R-151 item 4 (a new
   booking after a cancel gets a new number, the old one stays "not found"). Test: integration test that a cancelled
@@ -58,7 +59,8 @@ says to fix (listed in `docs/differences.md`); **floor** = the operator's floor 
 - **QR-08 Operational log only (legacy has none).** Legacy writes no log of its own (`cross-cutting/conventions.md`,
   whole-repository search). The new application writes one line per request and one per error (including a mail that
   could not be sent) to standard output, and **never writes a password, a session identifier, a cancel link token or a
-  dietary note** to it. Nothing else is kept beyond the records the pages create. Test: integration test that signs in,
+  dietary note** to it. Nothing else is kept beyond the records the pages create, except the session of each browser
+  (until it ends, QR-11) and the count of failed sign-ins per client address (until its window ends, QR-14). Test: integration test that signs in,
   books and cancels and searches the captured log for those values.
 
 ## Concurrency
@@ -129,8 +131,11 @@ so the floor's limit applies to sign-in only.
   pages. Test: unit test of hashing and verification; integration test that no stored value equals the password.
 - **QR-23 Stylesheets and images load (floor, appearance).** No request for a stylesheet or image on any page fails.
   Test: an E2E test that visits every page and fails on any failed stylesheet or image request.
-- **QR-24 Another site cannot act for a signed-in member (fix).** A page on another site cannot make a signed-in
-  member's browser book a place, cancel a booking, sign in or sign out. Legacy has no protection: no token on any form,
+- **QR-24 Another site cannot act for a signed-in member (fix).** A page on another site cannot make a member's
+  browser book a place, cancel a booking or sign in. (Signing out from another site stays possible, as in legacy: it
+  loses, corrupts or exposes nothing, so the defects rule keeps it; S-01.02.01.) Legacy has no protection: no token on any form,
   sign-out by a plain link, a session cookie without `SameSite` (B-06, B-16; `cross-cutting/auth-model.md`). Booking
-  for someone without their knowledge creates a record and a mail they did not ask for. Test: integration tests that
-  send each state-changing request as another site would (no same-site cookie, a foreign `Origin`) and are refused.
+  for someone without their knowledge creates a record and a mail they did not ask for; cancelling for them loses their
+  place; signing them in to another person's account makes what they then book, and their dietary note, visible to
+  that person. Test: integration tests that
+  send each of these requests as another site would (no same-site cookie, a foreign `Origin`) and are refused.
