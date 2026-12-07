@@ -279,16 +279,19 @@ On `main` as `ab32d0c` (the squash merge of PR #169); the commits named above ar
 - **Reviewer's class:** `same` (schraj-agentic-reviewer, PR #169 review 6221186682: it documents behaviour already built, `assetNotFound` and `errorHandler`, and changes no statement).
 - **Second reviewer's class:** second reviewer unavailable: Codex usage limit (`docs/second-reviewer-log.md`).
 
-## 15. Redirects from legacy's three page addresses: DR-15 replaces DR-11 in part (commit `2da96d9`)
+## 15. Redirects from legacy's three page addresses: DR-15 replaces DR-11 in part (commits `2da96d9`, `42f2c07`)
 
 - **Sections changed:** §1, §3 (the decisions table: DR-15 added), §6.1 (the opening paragraph; three rows added; the
-  "anything else" row), §14 (the new addresses), §17 (A38, DR-15), statements A17 and A38 (new); new record DR-15;
+  "anything else" row), §14 (the new addresses, now under their own paragraph: directed by the operator and approved
+  by the owner on #197, an `approved-change`, no longer among the regressions), §17 (A38, DR-15), statements A17 and A38 (new); new record DR-15;
   DR-11's status line and change log.
 - **What was approved, quoted:**
   - DR-11's decision: "Legacy's addresses are not answered."
   - §6.1: "| anything else, legacy's `.php` addresses included | no | `404` with a not-found page in the site's layout
     | | S-04.03.10 |".
-  - §14: "the new addresses: legacy's `.php` addresses answer \"not found\"".
+  - §14: "Directed by the operator in the design review (PR #141), each listed in `docs/differences.md` as a regression
+    with the operator's direction quoted and taken to the owner decisions, because no allowed kind covers them: - the
+    new addresses: legacy's `.php` addresses answer \"not found\"".
   - A17: "A redirect within the application (after sign-in, after sign-out, for repeated slashes, to the list) names a
     path only."
 - **What is now:** a GET or HEAD of `/index.php`, `/login.php` or `/signup.php` answers 301 to `/`, to `/sign-in` with
@@ -304,5 +307,5 @@ On `main` as `ab32d0c` (the squash merge of PR #169); the commits named above ar
 - **Why, and who found it:** the owner on #197 (item 4, #196;
   https://github.com/schraj/sem-1-app/issues/197#issuecomment-7489817736): "yes, permanent redirects from the three
   page addresses (list, sign-in, booking page). Old cancel links: leave as they are."
-- **Reviewer's class:** pending (the reviewer classes it on this PR)
+- **Reviewer's class:** `stronger` (schraj-agentic-reviewer, PR #201 review 6226981836: decided by the owner on #197; it adds commitment A38, held by integration and parity tests, and extends A17 to the redirects, while everything an earlier commitment protected or tested stays protected and tested).
 - **Second reviewer's class:** second reviewer unavailable: Codex usage limit (`docs/second-reviewer-log.md`).
