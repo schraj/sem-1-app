@@ -118,3 +118,23 @@ Status-line updates that change no statement (PR #142) are not design changes an
 - **Reviewer's class:** `stronger` (schraj-agentic-reviewer, PR #164 review 6219685299: the clause adds protection
   the approved A21 lacked, weakens nothing, and relates the query limit to DR-06's figure instead of repeating it).
 - **Second reviewer's class:** second reviewer unavailable: Codex usage limit (`docs/second-reviewer-log.md`).
+
+## 7. Section 4: the redirect Location and the start-up messages (commit `PENDING`)
+
+- **Sections changed:** §4 (the `config/` and `http/` lines of the layout, and the boundary "Express does what is the
+  same for every request").
+- **What was approved, quoted:** §4: "`config/` reads and validates the environment once at start (the only reader of
+  process.env)"; "`http/` Express middleware: security headers and the per-request nonce, slash redirect, request
+  log, cross-site check of every form submission (before React Router's own origin check), session (express-session)
+  and the session API handed to React Router, static files, health"; "Express does what is the same for every
+  request (DR-04): headers, nonce, slash redirect, request log, cross-site check, session, static files, health and
+  test routes."
+- **What is now:** §4 also names the middleware that sends a redirect's Location exactly as given
+  (`server/http/redirectLocation.server.ts:1-4`, mounted in `server/app.ts`), built for A7 and S-01.01.11 in W3, and
+  the start-up messages in `config/` (`server/config/startup.server.ts`, printed by both branches of
+  `server/main.ts`): the origin A8 says is logged, and the warning A6 asks for. No statement changes; A6, A7 and A8
+  are as approved.
+- **Why, and who found it:** the reviewer's economy and fidelity review, finding 6.7 (the middleware is built but §4
+  does not list it); the start-up messages are the fix for the audit's departures D4 (A6) and D5 (A8).
+- **Reviewer's class:** (to be given by the reviewer)
+- **Second reviewer's class:** second reviewer unavailable: Codex usage limit (`docs/second-reviewer-log.md`).
