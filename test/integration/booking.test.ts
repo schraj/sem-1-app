@@ -63,7 +63,7 @@ const rows = async () => (await t.db.sql.query("SELECT * FROM signups ORDER BY i
 const mainText = (html: string) =>
   (/<main>([\s\S]*)<\/main>/.exec(html)?.[1] ?? "").replace(/<!-- -->/g, "").replace(/<br\/?>|<\/(p|h1|label)>/g, "\n").replace(/<[^>]+>/g, " ").replace(/&#x27;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&").replace(/[ \t]+/g, " ").replace(/ *\n */g, "\n").trim();
 const booked = (email: string) => `Thank you, your place is booked. A confirmation has been sent to ${email}.`;
-/** The page when the relay did not take the confirmation (the owner on #197, D-21). */
+/** The page when the relay did not take the confirmation (the owner's decision, D-21). */
 const notSent = (email: string) => `Thank you, your place is booked. The confirmation could not be sent to ${email}.`;
 const DUPLICATE = "You already have a place on this seminar.";
 const FULL = "Sorry, this seminar is full.";

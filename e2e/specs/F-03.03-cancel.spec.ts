@@ -249,7 +249,7 @@ test.describe("[S-03.03.03] Booking not found or already cancelled", { tag: ["@A
   });
 
   // On the new application the reload of a hydrated result asks for the page again instead of re-sending the form
-  // (operator-directed difference, docs/system-design.md section 14); the message is the same.
+  // (difference D-17 in docs/differences.md); the message is the same.
   test("confirming a second time, by reloading after cancelling, gives the message and changes nothing", async ({ driver }) => {
     const since = await driver.markMailbox();
     try {

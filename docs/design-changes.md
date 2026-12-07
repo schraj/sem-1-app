@@ -176,8 +176,9 @@ On `main` as `5072554` (the squash merge of PR #168); the commits named above ar
   - Tests: `test/unit/config.test.ts` ("[A15] [A4] refuses proxy ranges that would trust any forwarded address, alone
     or together"), `test/unit/sign-in-rules.test.ts` ("[A1] [A37] who may ask for booking"),
     `test/integration/sign-in-limit.test.ts` ("[A19] what the limit keeps").
-- **Why, and who found it:** the reviewer's audit at `fc32d23` (`docs/design-audit-claude.md`, D3, D7, D11) and the
-  economy review (`docs/economy-fidelity-claude.md`, 4.1; ledger sem1-7gf).
+- **Why, and who found it:** the reviewer's audit at `fc32d23` (`design-audit-claude.md` in the knowledge base's
+  `process-archive/app-main-9715217/docs/`, D3, D7, D11) and the
+  economy review (`economy-fidelity-claude.md`, same place, 4.1; ledger sem1-7gf).
 - **Commits:** `4c533a7` makes the change; `579c45b` merges main, whose entry 7 also changed §4, keeping both changes (the list of domain functions here, the redirect-Location sentence there); `69e16d7` points DR-10's change-log line at this entry's number.
 - **Reviewer's class:** `stronger` (schraj-agentic-reviewer, PR #168 review 6220388202: §4 only changes the list of domain functions with A5 and A37 holding; §6.3 refuses strictly more TRUST_PROXY settings; DR-10's library clean-up is replaced by a deletion that removes everything the library's did and more).
 - **Second reviewer's class:** second reviewer unavailable: Codex usage limit (`docs/second-reviewer-log.md`).

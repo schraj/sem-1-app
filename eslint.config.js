@@ -38,7 +38,7 @@ const envSyntax = [
 ];
 
 export default tseslint.config(
-  { ignores: ["build/", ".react-router/", "node_modules/", "reports/", "test-results/", "e2e/lint/fixtures/", ".agentic/", ".claude/"] },
+  { ignores: ["build/", ".react-router/", "node_modules/", "reports/", "test-results/", "e2e/lint/fixtures/", ".agentic/"] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   { languageOptions: { globals: { ...globals.node } } },

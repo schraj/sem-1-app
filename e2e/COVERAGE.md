@@ -2,18 +2,18 @@
 
 One row per story of the build scope: the spec file and tests that hold its acceptance criteria on both
 applications, or, for a criterion no spec can show on legacy, the test level that holds it instead and why.
-Kept by the stage-7 spec writers and the work items; `docs/parity-final.md` is computed from the runs, not from this
+Kept up to date with the specs; `docs/parity-final.md` is computed from the runs, not from this
 file.
 
 Spec files (one per feature, in `e2e/specs/`; every feature is built, so `e2e/pending/` is empty): F-01.01 sign in (with
-the scaffold's smoke test), F-01.02 sign out, F-01.03 signed-in state, F-02.01 seminar list, F-03.01 booking, F-03.02
+the smoke test), F-01.02 sign out, F-01.03 signed-in state, F-02.01 seminar list, F-03.01 booking, F-03.02
 confirmation mail, F-03.03 cancel, F-04.01 settings, F-04.03 every page. F-04.02 has no spec file: every criterion is
 an administrator's SQL, which specs may not run on legacy.
 
 Tests are named by their describe (the story) and their title. Words used below:
 
 - **pin**: legacy's behaviour of a defect the design fixes; it fails on the new application and is listed as an
-  exception of kind `legacy-bug` (`docs/differences.md`) by the work item that builds the fix, or of kind
+  exception of kind `legacy-bug` (`docs/differences.md`) with the fix, or of kind
   `approved-change` where the owner decided the fix (B-09, D-23).
 - **@new-only**: the corrected behaviour, run on the new application only.
 - **approved-change pin**: legacy's behaviour where the owner approved the new application's difference on #197
@@ -80,7 +80,7 @@ not-found messages, the notes, labels, buttons, titles and footer.
 | S-04.01.07 | none end to end here | the sign-in lock specs of F-01.01 (the shipped 5 and 15) | Configuration on the server: unit/integration tests of configuration (MAX_LOGIN_ATTEMPTS, LOCKOUT_MINUTES) |
 | S-04.01.08 | AC2 (the note, shipped 17) | F-04.01 `[S-04.01.08]`; also F-04.03 `[S-04.03.06]` | AC1 (configuration file), AC2's "9:00" with another value: unit test of the note and integration test of configuration |
 | S-04.01.09 | AC1, AC2, AC3 | none | Needs the database to fail to open: integration test with `DEBUG` on and off (QR-05) |
-| S-04.01.10 | AC1-AC4 | none | Server set-up and prerequisites: no page shows them; held by the README run in stage 11 and integration tests of configuration (the new app's prerequisites differ by design) |
+| S-04.01.10 | AC1-AC4 | none | Server set-up and prerequisites: no page shows them; held by the README's set-up steps and integration tests of configuration (the new app's prerequisites differ by design) |
 | S-04.02.01 | AC1-AC5 | none | Administrator's SQL (insert a seminar): integration test on the new app; specs may not change legacy's seminars (#134, #138) |
 | S-04.02.02 | AC1-AC3 | none | Administrator's SQL: integration tests on the new app |
 | S-04.02.03 | AC1-AC5 | none | Administrator's SQL (insert an account): integration tests; AC3 (trimmed, lower-cased address) is shown by F-01.01's sign-in specs |
@@ -94,10 +94,10 @@ not-found messages, the notes, labels, buttons, titles and footer.
 | S-04.03.04 | AC1-AC4 | none on both applications | Response headers and cookie flags are not what a person reads; no honest page reader shows them. Legacy's values are pinned in `records/R-001` and curl output (2026-12-07: `Cache-Control: no-store, no-cache, must-revalidate`, `Set-Cookie: PHPSESSID=…; path=/` with no flags, no CSP/X-Frame-Options/X-Content-Type-Options, `Server` and `X-Powered-By` with versions). New side: integration tests (QR-20, A18 headers; A6 cookie flags) and the new-only header E2E check (F-04.03 `[S-04.03.04]` "every page carries a content security policy and forbids framing and content sniffing…"); differences: headers `approved-change`, cookie flags `unobservable-fix` (B-20) |
 | S-04.03.05 | AC1-AC4 | none | Logging and storage: integration tests (QR-08, A19) |
 | S-04.03.06 | AC1, AC2 (closed, not found), AC3 (notes in words) | F-04.03 `[S-04.03.06]` (3 tests); also F-02.01 `[S-02.01.04]` | AC2's error and confirmation wording on booking and cancelling: the specs of F-03.01 to F-03.03 assert them word for word. AC4 (no images): QR-23 "every page loads its stylesheets and images…" on both (the driver reads the failed stylesheet and image requests of the page shown); the new app has one site icon, part of the new look (D-01): "the site icon answers at the browser's default icon address @new-only" |
-| S-04.03.07 | AC1, AC2, AC4 (sign-in and booking buttons) | F-04.03 `[S-04.03.07]` (3 tests) | AC4's "Yes, cancel my place": F-03.03's cancel specs (need a booking). AC3 (no page language, no live regions) is not read by the page reader; the new app's document may declare a language (React Router's document): to be listed by the work item if so. AC1's "encloses" is read as "tied to its field" (the reader accepts enclosing or `for`), which is what assistive technology uses |
+| S-04.03.07 | AC1, AC2, AC4 (sign-in and booking buttons) | F-04.03 `[S-04.03.07]` (3 tests) | AC4's "Yes, cancel my place": F-03.03's cancel specs (need a booking). AC3 (no page language, no live regions) is not read by the page reader; the new app's document may declare a language (React Router's document): a difference to list if so. AC1's "encloses" is read as "tied to its field" (the reader accepts enclosing or `for`), which is what assistive technology uses |
 | S-04.03.08 | AC1 ("changes nothing") | F-04.03 `[S-04.03.08]`; legacy's words "Run from the command line." pinned in F-04.03 `[S-04.03.10]` (legacy pin of B-21) | AC2-AC4: the sample-data script on the new app: integration test (ALLOW_SAMPLE_DATA). On the new side the address answers not found (B-21 fix) |
 | S-04.03.09 | AC1 (site name, contact), AC2 (a sample account signs in), AC3 (the programme from today, one full) | F-04.03 `[S-04.03.09]`; dates and places in F-02.01 | Plain-text passwords, past seminars' rows, the cancelled booking, numbering, the sender and zone settings: integration test of the sample-data script; the sender is read in F-03.02's mail specs |
-| S-04.03.10 | AC1 (404 for an unknown address; a folder is refused), AC2, AC3 (config shows no values; include file), AC4 | F-04.03 `[S-04.03.10]`: 3 tests on both; legacy pin "hands the database schema, the README and the page parts to anyone (legacy pin of B-21) @legacy-only"; fix "answers Not Found for the schema, the README, the page parts and the reset script @new-only" | `legacy-bug` B-21: the pin and the @new-only test go to `parity-exceptions.yaml` with the work item that builds the fix. These read the server's answer (`fetchAddress`), because a .sql file is a download, not a page. A folder: legacy 403, new 404 (the test asserts refused and unlisted) |
+| S-04.03.10 | AC1 (404 for an unknown address; a folder is refused), AC2, AC3 (config shows no values; include file), AC4 | F-04.03 `[S-04.03.10]`: 3 tests on both; legacy pin "hands the database schema, the README and the page parts to anyone (legacy pin of B-21) @legacy-only"; fix "answers Not Found for the schema, the README, the page parts and the reset script @new-only" | `legacy-bug` B-21: the pin and the @new-only test are listed in `parity-exceptions.yaml`. These read the server's answer (`fetchAddress`), because a .sql file is a download, not a page. A folder: legacy 403, new 404 (the test asserts refused and unlisted) |
 | S-04.03.11 | AC1-AC3 | none | Needs an account removed by SQL during a sign-in: integration test on the new app |
 
 Not a story: **health** (`/health`; QR-21, A20, A24; D-04). Legacy has no health page, so there is nothing for a spec to

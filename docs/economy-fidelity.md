@@ -1,6 +1,6 @@
 # Economy and fidelity (stage 9.6)
 
-- **The reviewer:** `docs/economy-fidelity-claude.md`, at commit `fc32d232b2fa6c5aca0542e615b5f76f1af38118`.
+- **The reviewer:** `economy-fidelity-claude.md` (in the knowledge base's `process-archive/app-main-9715217/docs/`), at commit `fc32d232b2fa6c5aca0542e615b5f76f1af38118`.
 - **Astra:** second reviewer unavailable: usage limit (`docs/second-reviewer-log.md`). This review had one reviewer.
 
 Each finding is fixed or justified through an ordinary pull request; the outcome is recorded below as each merges.

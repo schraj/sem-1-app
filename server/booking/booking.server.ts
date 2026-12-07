@@ -16,7 +16,7 @@ export const FULL = "Sorry, this seminar is full.";
 
 /**
  * A seminar is full once its active bookings have reached its capacity: the list then says "Full" and a booking is
- * refused (the owner's answer on #197; legacy refused only past the capacity, B-09, D-23).
+ * refused (the owner's decision; legacy refused only past the capacity, B-09, D-23).
  */
 export const isFull = (activeBookings: number, capacity: number): boolean => activeBookings >= capacity;
 
@@ -89,7 +89,7 @@ export type BookingResult =
   | { kind: "unknown" }
   | { kind: "closed"; seminar: SeminarDetails }
   | { kind: "refused"; seminar: SeminarDetails; name: string; closeHour: number; message: string }
-  /** `mailSent` is false when the relay did not take the confirmation (A23; the owner on #197, D-21). */
+  /** `mailSent` is false when the relay did not take the confirmation (A23; the owner's decision, D-21). */
   | { kind: "booked"; seminar: SeminarDetails; email: string; mailSent: boolean };
 
 type Decision =

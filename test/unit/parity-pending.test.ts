@@ -1,5 +1,5 @@
-// The comparison (.agentic/skills/parity-e2e/scripts/parity.py compare) and the specs waiting in e2e/pending/
-// (finding #187): a test only legacy ran, under pending/, passes the comparison only when the reviewer-approved
+// The comparison (.agentic/skills/parity-e2e/scripts/parity.py compare) and the specs waiting in e2e/pending/:
+// a test only legacy ran, under pending/, passes the comparison only when the reviewer-approved
 // allow-list names it. Each case writes a pair of JUnit reports and runs the comparison on them.
 import { spawnSync } from "node:child_process";
 import { mkdtempSync, writeFileSync } from "node:fs";

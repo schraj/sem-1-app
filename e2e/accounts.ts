@@ -2,8 +2,8 @@ import type { Account } from "./drivers/driver";
 
 /**
  * The sample accounts both applications load (legacy's setup/reset.php at cd6344d; the new application's sample-data
- * script loads the same). Test data only. Legacy has no page that creates an account, so specs sign in as these
- * (#134). Each spec file uses only the accounts given to it here, so no two files share an account's bookings, mails
+ * script loads the same). Test data only. Legacy has no page that creates an account, so specs sign in as these.
+ * Each spec file uses only the accounts given to it here, so no two files share an account's bookings, mails
  * or wrong-password count.
  */
 const seeded = {

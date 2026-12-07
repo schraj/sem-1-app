@@ -10,7 +10,7 @@
 // `tag` option on the test or an enclosing describe (e2e specs, whose titles the exceptions file names and so never
 // change). Only the specs under e2e/specs count: e2e/pending is outside the suite.
 //
-// The bite column comes from docs/bite-checks.yaml (stage 9.3) when it exists: a list of entries, each a block of
+// The bite column comes from docs/bite-checks.yaml (the record of bite checks) when it exists: a list of entries, each a block of
 // `key: value` lines starting with `- `, values on one line (quoted or plain):
 //
 //   - number: A9

@@ -1,7 +1,7 @@
 # Design audit (stage 9.2), both reviewers' marks
 
 - **Commit audited:** `fc32d232b2fa6c5aca0542e615b5f76f1af38118` (`main`).
-- **The reviewer:** `docs/design-audit-claude.md` (schraj-agentic-reviewer, on the session's model, wrote none of the code).
+- **The reviewer:** `design-audit-claude.md`, in the knowledge base's `process-archive/app-main-9715217/docs/` (schraj-agentic-reviewer, on the session's model, wrote none of the code).
 - **Astra:** second reviewer unavailable: usage limit (see `docs/second-reviewer-log.md`, 2026-12-07, stage 9). No Astra mark exists; this audit had one reviewer.
 - **Prompt parts that need the legacy source:** none. The audit compares the design with the new code only; the prompt Astra would have had is the reviewer's prompt unchanged.
 - **Rule:** a departure found by either reviewer is a departure; where the marks differ the weaker stands. With one reviewer, the mark is the reviewer's.

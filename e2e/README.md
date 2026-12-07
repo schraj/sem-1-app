@@ -40,8 +40,8 @@ e2e/
 3. **Assert what the story fixes.** Exact wording where the story quotes it (the new application keeps legacy's words);
    the meaning otherwise. Pin today's behavior, odd or not. A defect the design fixes (section 14 of
    `docs/system-design.md`) gets two tests: the pin of legacy's behavior, and the corrected behavior tagged
-   ` @new-only`; both are listed in `parity-exceptions.yaml` by the work item that builds the fix.
-4. **Only seeded data on legacy.** Legacy has no page that creates an account or a seminar (#134): sign in as the
+   ` @new-only`; both are listed in `parity-exceptions.yaml` by the pull request that builds the fix.
+4. **Only seeded data on legacy.** Legacy has no page that creates an account or a seminar: sign in as the
    accounts `accountsFor["F-xx.yy"]` gives your file, and book the seeded seminars below. Every booking a test makes
    carries a `uniq("<file>")` prefix in its dietary note (the only free text) and is cancelled again through its own
    mailed link before the test ends, so the places shown stay as seeded for the next test.
