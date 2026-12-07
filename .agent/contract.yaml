@@ -1,12 +1,25 @@
-item: sem1-veo
-title: Spec lint follow-up - no option overrides or environment reads in specs, no kept test-route answers
+item: sem1-7sp
+title: Stage 7 - parity specs for the build scope, proven on legacy, waiting in e2e/pending
 tier: light
 tier_reason: >-
-  A tightening of an existing gate over test code (the reviewer's follow-ups on #145); no application code.
+  Test code only: specs, the driver and its two site descriptions, shared spec helpers, the coverage table and the proof
+  record. No application code changes; the new application runs none of the pending specs until their work items.
 criteria:
   - id: AC1
-    text: The spec lint refuses test.use, process.env and .constructor in specs, baseURL or launchOptions set outside playwright.config.ts, and a setup action that keeps what a test-only route answers; the clean suite and this repository still pass.
+    text: Every story of the build scope (74) has a coverage row naming the tests that hold its criteria, or the test level that holds a criterion no spec can show on legacy, and why.
+    tests:
+      - kind: manual
+        plan: A script compares the story ids of requirements/requirements.json with the rows of e2e/COVERAGE.md.
+    evidence: [artifact]
+  - id: AC2
+    text: Every spec passes on legacy three times running at the commit that wrote it, and the whole suite passes on legacy in this pull request's CI.
+    tests:
+      - kind: e2e
+        plan: Local legacy runs recorded in docs/parity-proofs.md; the parity-legacy job of this pull request runs the whole suite with E2E_PENDING=1.
+    evidence: [artifact]
+  - id: AC3
+    text: The specs and drivers keep the spec lint's rules.
     tests:
       - kind: unit
-        plan: One fixture per new case, each failing on its rule alone.
+        plan: The spec lint over this repository.
     evidence: [test]

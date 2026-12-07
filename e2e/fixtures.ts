@@ -1,8 +1,8 @@
 import { test as base, expect } from "@playwright/test";
-import type { Account, Driver } from "./drivers/driver";
+import type { Driver } from "./drivers/driver";
 import { drivers } from "./drivers";
 
-type Meta = { driver: string; accounts: Record<string, Account>; mailURL: string };
+type Meta = { driver: string; mailURL: string };
 
 export const test = base.extend<{ driver: Driver; onlyOwnHosts: void }>({
   // Fails the test if any page of the test's browser context (popups and new tabs included) asks any host other than
@@ -25,7 +25,7 @@ export const test = base.extend<{ driver: Driver; onlyOwnHosts: void }>({
     const meta = testInfo.project.metadata as Meta;
     const Impl = drivers[meta.driver];
     if (!Impl) throw new Error(`no driver "${meta.driver}" in e2e/drivers/index.ts`);
-    await use(new Impl(page, meta.accounts, meta.mailURL));
+    await use(new Impl(page, meta.mailURL));
   },
 });
 export { expect };
@@ -37,3 +37,8 @@ let n = 0;
  */
 export const uniq = (prefix: string) =>
   `sem-1-${prefix}-${Date.now().toString(36)}${(n++).toString(36)}${Math.random().toString(36).slice(2, 7)}`;
+
+/** The seeded accounts each spec file may use (e2e/accounts.ts). Specs import everything from this file. */
+export { accountsFor } from "./accounts";
+/** The seeded seminars, dates as the pages write them, and the helpers specs share (e2e/support.ts). */
+export * from "./support";
