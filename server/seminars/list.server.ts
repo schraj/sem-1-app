@@ -1,6 +1,7 @@
 // The list of upcoming seminars (F-02.01).
 import { upcomingSeminars } from "../db/seminars.server";
-import { listDate, today } from "../time/time.server";
+import type { Settings } from "../settings/settings.server";
+import { listDate, siteZone, today } from "../time/time.server";
 
 export interface ListedSeminar {
   number: number;
@@ -16,8 +17,8 @@ export interface ListedSeminar {
 }
 
 /** Every seminar dated today or later in the site zone (A26), in legacy's order. */
-export async function listSeminars(zone: string): Promise<ListedSeminar[]> {
-  const rows = await upcomingSeminars(today(zone));
+export async function listSeminars(settings: Settings): Promise<ListedSeminar[]> {
+  const rows = await upcomingSeminars(today(siteZone(settings.timezone)));
   return rows.map((r) => ({
     number: r.id,
     date: listDate(r.seminar_date),

@@ -1,4 +1,4 @@
-// What pages read from a request, read one way (A36): the address asked for and the `next` cookie.
+// What pages read from a request, read one way (A36): the address asked for, the `next` cookie and form fields.
 import { parseCookie } from "cookie";
 
 /**
@@ -21,4 +21,13 @@ export function pageAddress(request: Request): string {
 export function nextCookie(request: Request): string | undefined {
   const header = request.headers.get("cookie");
   return header ? parseCookie(header).next : undefined;
+}
+
+/**
+ * A form field's text: empty when the field is missing or was sent as a file, as PHP's `$_POST` never holds a file
+ * (legacy reads `$_POST[...] ?? ''`).
+ */
+export function formText(form: FormData, name: string): string {
+  const value = form.get(name);
+  return typeof value === "string" ? value : "";
 }

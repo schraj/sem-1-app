@@ -1,21 +1,20 @@
-contract: sem1-69j
+contract: sem1-5bn
 criteria:
 - id: AC1
   evidence:
-  - test: "test/integration/test-routes.test.ts::[A16] [QR-16] every /__test/ address, read or sent, answers exactly as an unknown address"
-  - test: "test/unit/config.test.ts::[A16] [QR-16] has no setting that switches test-only routes on: there are none (DR-14)"
+  - test: "test/unit/request-values.test.ts::[A36] [A37] gives a text field's value, empty text for a missing field and for a field sent as a file"
+  - test: "test/integration/sign-in.test.ts::[A36] [A37] an address sent as a file in a multipart form reads as empty: the form again with an empty address field"
+  - note: Both failed first on main (formText missing; the form showed "[object file]"); the page tests of booking and cancel stay green.
 - id: AC2
   evidence:
-  - test: "e2e/specs/F-04.03-every-page.spec.ts::every page carries a content security policy and forbids framing and content sniffing: the list, the sign-in form, a booking form, the cancel page and an unknown address @new-only"
+  - test: "test/integration/list.test.ts::[A26] [A37] listSeminars takes the settings and finds today in their zone, so no page derives the zone"
+  - test: "test/integration/list.test.ts::[A26] [QR-01] lists from today in the site zone: just after midnight in London (still yesterday in UTC), yesterday's seminar is gone"
+  - note: The first failed first on main (a zone was expected, the settings were given).
 - id: AC3
   evidence:
-  - test: "e2e/specs/F-04.03-every-page.spec.ts::no page shows a script error or a refused resource, and no page's script asks the server for anything: the list, the sign-in form, a failed sign-in, a booking form, a closed booking page, the cancel page and an unknown address"
+  - test: "test/integration/failures.test.ts::[A22] [A36] the failure page before the pages and the one inside them show the same title and main part"
+  - test: "test/integration/failures.test.ts::[A25] [S-04.03.10] an address that is no page answers 404 with a whole page in the layout"
+  - test: "test/integration/failures.test.ts::[A30] every page names the one site icon, at the browser's default icon address"
 - id: AC4
   evidence:
-  - artifact: docs/decisions/DR-14-no-test-only-routes.md
-  - artifact: docs/design-changes.md
-- id: AC5
-  evidence:
-  - test: "e2e/specs/F-04.03-every-page.spec.ts::the site icon answers at the browser's default icon address @new-only"
-  - test: "e2e/specs/F-04.03-every-page.spec.ts::answers Not Found for an address that is not a page"
-  - artifact: docs/parity-proofs.md
+  - test: "test/integration/failures.test.ts::[A21] [S-04.01.09] the error text is shown as text: markup in it is escaped, never run"

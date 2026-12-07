@@ -1,5 +1,6 @@
 import { Form } from "react-router";
 import { confirmCancel, openCancel, type CancelPage } from "../../server/cancel/cancel.server";
+import { formText } from "../requestValues";
 import { pageTitle } from "../title";
 import type { Route } from "./+types/cancel";
 
@@ -14,8 +15,7 @@ export async function loader({ request }: Route.LoaderArgs) {
 
 /** Confirming: the token is read from the submitted form only; the response is the result page itself (A25). */
 export async function action({ request }: Route.ActionArgs) {
-  const token = (await request.formData()).get("token");
-  return confirmCancel(typeof token === "string" ? token : "");
+  return confirmCancel(formText(await request.formData(), "token"));
 }
 
 function CancelState({ page }: { page: CancelPage }) {
