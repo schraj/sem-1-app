@@ -6,9 +6,12 @@ import { createServer, type Server } from "node:net";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import request from "supertest";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import { startApp, type TestApp } from "../support/app";
-import { DB_SERVER_URL, testEnv } from "../support/db";
+import { DB_SERVER_URL, freshDb, testEnv, type TestDb } from "../support/db";
+import { stallableProxyTo } from "../support/stallProxy";
+
+type Pool = typeof import("../../server/db/pool.server");
 
 const SENTENCE = "Database not available. Please try again later.";
 const FAILED = "Sorry, the request could not be completed.";
@@ -212,3 +215,56 @@ describe("[A30] [QR-23] the site icon", () => {
     expectSecurityHeaders(res);
   });
 });
+
+describe("[A21] [S-04.03.01] a database that stops answering on an open connection", () => {
+  let t: TestApp | undefined;
+  let own: TestDb | undefined;
+  let proxy: Awaited<ReturnType<typeof stallableProxyTo>> | undefined;
+  afterEach(async () => {
+    await t?.close();
+    await proxy?.close();
+    await own?.drop();
+    t = proxy = own = undefined;
+  });
+
+  /** The application on its own database through a proxy that can stop answering, after one page has been served. */
+  async function servedOnePage() {
+    own = await freshDb();
+    const url = new URL(own.url);
+    proxy = await stallableProxyTo({ host: url.hostname, port: Number(url.port) });
+    url.hostname = "127.0.0.1";
+    url.port = String(proxy.port);
+    t = await startApp({ DATABASE_URL: url.toString(), DEBUG: "false" });
+    const pool = await t.load<Pool>("./server/db/pool.server.ts");
+    expect((await request(t.app).get("/")).status).toBe(200);
+    expect(pool.db().idleCount).toBeGreaterThan(0);
+    return pool;
+  }
+
+  it("[A21] [QR-05] answers a page with the database sentence once a query passes the limit, and keeps no stuck connection", async () => {
+    const pool = await servedOnePage();
+    expect(pool.QUERY_LIMIT_MS).toBe(10_000);
+    proxy!.stall();
+    const started = performance.now();
+    const res = await request(t!.app).get("/");
+    const took = performance.now() - started;
+    expect(res.status).toBe(200);
+    expect(res.text).toBe(SENTENCE);
+    expect(took).toBeGreaterThanOrEqual(pool.QUERY_LIMIT_MS - 50);
+    // A first visit's session is saved too (A6): on a database that stops answering, that save waits for the 5 s
+    // limit on opening a connection, so the page ends within the two limits together.
+    expect(took).toBeLessThan(pool.QUERY_LIMIT_MS + 5_000 + 2_000);
+    expect(pool.db().totalCount).toBe(0);
+  }, 30_000);
+
+  it("[A33] a transaction whose query passes the limit fails once, within the limit, and its connection is discarded", async () => {
+    const pool = await servedOnePage();
+    proxy!.stall();
+    const started = performance.now();
+    await expect(pool.withTransaction((tx) => tx.query("SELECT 1"))).rejects.toThrow("Query read timeout");
+    const took = performance.now() - started;
+    expect(took).toBeLessThan(pool.QUERY_LIMIT_MS + 2_000);
+    expect(pool.db().totalCount).toBe(0);
+  }, 30_000);
+});
+

@@ -6,6 +6,7 @@ import request from "supertest";
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import { startApp, type TestApp } from "../support/app";
 import { freshDb, type TestDb } from "../support/db";
+import { stallableProxyTo } from "../support/stallProxy";
 import { startRelay, testCertificate, type TestRelay } from "../support/smtp";
 import { verifyRelay } from "../../server/mail/transport.server";
 import { relayWarningAtStart } from "../../server/mail/relayHealth.server";
@@ -169,35 +170,6 @@ describe("[A20] [A18] the health answer itself", () => {
     expect((await request(t.app).get("/health?x=1")).status).toBe(200);
   });
 });
-
-/**
- * A TCP proxy to PostgreSQL that can stop answering: once stalled it keeps every connection open and forwards nothing
- * in either direction, as a database (or the network to it) that hangs without closing anything.
- */
-async function stallableProxyTo(target: { host: string; port: number }) {
-  let stalled = false;
-  const sockets = new Set<net.Socket>();
-  const server = net.createServer((client) => {
-    const upstream = net.connect(target.port, target.host);
-    for (const s of [client, upstream]) {
-      sockets.add(s);
-      s.on("error", () => undefined);
-    }
-    client.on("data", (d) => void (stalled || upstream.write(d)));
-    upstream.on("data", (d) => void (stalled || client.write(d)));
-    client.on("close", () => upstream.destroy());
-    upstream.on("close", () => client.destroy());
-  });
-  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
-  return {
-    port: (server.address() as AddressInfo).port,
-    stall: () => void (stalled = true),
-    close: () => {
-      for (const s of sockets) s.destroy();
-      return new Promise<void>((resolve) => server.close(() => resolve()));
-    },
-  };
-}
 
 describe("[A20] [QR-21] a database that stops answering on an open connection", () => {
   let proxy: Awaited<ReturnType<typeof stallableProxyTo>> | undefined;
