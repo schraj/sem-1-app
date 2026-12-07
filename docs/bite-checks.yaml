@@ -1,7 +1,8 @@
 # Stage 9.3: does each check bite? One entry per statement or quality requirement and break: the rule broken in one
 # place in the application (never in a test), the check run, and whether at least one test went red. Breaks were
 # made on scratch copies and never committed. Results computed on main at b9d1f71 unless the ref says otherwise.
-# A15, A16, A18, A31, QR-16 and QR-20 are recorded from the reviewer's checks on PR #169 when it merges.
+# A16, A18, A31, QR-16 and QR-20 are recorded from the reviewer's checks on PR #169 (merged; code unchanged since);
+# A15's breaks were made on main at 40ef84f.
 # Logs: the knowledge base's run records (sem-1-runlog/bite/<key>.log).
 
 - number: A1
@@ -489,3 +490,75 @@
   check: "test/integration/booking.test.ts test/integration/cancel.test.ts test/integration/cross-site.test.ts test/unit/startup.test.ts (4 failed)"
   result: bit
   ref: "scratch at b9d1f71 (A8-origin)"
+
+- number: A15
+  broke: "a proxy range wider than /8 (IPv4) or /32 (IPv6) accepted"
+  check: "test/unit/config.test.ts (1 failed)"
+  result: bit
+  ref: "scratch at 40ef84f (A15-prefix)"
+
+- number: A15
+  broke: "ranges that together cover every address accepted"
+  check: "test/unit/config.test.ts (1 failed)"
+  result: bit
+  ref: "scratch at 40ef84f (A15-covers)"
+
+- number: A15
+  broke: "the mail transport's default changed to send without TLS"
+  check: "test/unit/config.test.ts (1 failed)"
+  result: bit
+  ref: "scratch at 40ef84f (A15-tls-default)"
+
+- number: A16
+  broke: "a POST route under /__test/ mounted behind TEST_ROUTES"
+  check: "test/integration/test-routes.test.ts (failed)"
+  result: bit
+  ref: "the reviewer, PR #169 at 58ea964, review 6220675589"
+
+- number: A16
+  broke: "a GET route under /__test/ mounted behind TEST_ROUTES"
+  check: "test/integration/test-routes.test.ts (failed)"
+  result: bit
+  ref: "the reviewer, PR #169 at 58ea964, review 6220675589"
+
+- number: A16
+  broke: "a POST route under /__test/ that writes a seminar and answers as an unknown address"
+  check: "test/integration/test-routes.test.ts (failed)"
+  result: bit
+  ref: "the reviewer, PR #169 at 015aa03, review 6221186682"
+
+- number: QR-16
+  broke: "a POST route under /__test/ mounted behind TEST_ROUTES"
+  check: "test/integration/test-routes.test.ts (failed)"
+  result: bit
+  ref: "the reviewer, PR #169 at 58ea964, review 6220675589"
+
+- number: QR-16
+  broke: "a POST route under /__test/ that writes a seminar and answers as an unknown address"
+  check: "test/integration/test-routes.test.ts (failed)"
+  result: bit
+  ref: "the reviewer, PR #169 at 015aa03, review 6221186682"
+
+- number: A18
+  broke: "the X-Frame-Options header removed"
+  check: "e2e/specs/F-04.03-every-page.spec.ts, the @new-only security-header test (failed)"
+  result: bit
+  ref: "the reviewer, PR #169 at 58ea964, review 6220675589"
+
+- number: QR-20
+  broke: "the X-Frame-Options header removed"
+  check: "e2e/specs/F-04.03-every-page.spec.ts, the @new-only security-header test (failed)"
+  result: bit
+  ref: "the reviewer, PR #169 at 58ea964, review 6220675589"
+
+- number: A31
+  broke: "a wrong script nonce (the browser refuses the page's script)"
+  check: "e2e/fixtures.ts end-of-test check (CSP refusal; failed)"
+  result: bit
+  ref: "the reviewer, PR #169 at 58ea964, review 6220675589"
+
+- number: A31
+  broke: "the sign-in form without whole-page sending (a .data request)"
+  check: "e2e/fixtures.ts end-of-test check (data request; failed)"
+  result: bit
+  ref: "the reviewer, PR #169 at 58ea964, review 6220675589"
