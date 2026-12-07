@@ -1,10 +1,29 @@
-contract: sem1-69z
+contract: sem1-uzt
 criteria:
 - id: AC1
   evidence:
-  - artifact: docs/trace.md
-  - artifact: scripts/trace.mjs
+  - test: "test/unit/startup.test.ts::[A6] warns that the cookie may not be set when the site address is https and no proxy is trusted"
+  - test: "test/unit/startup.test.ts::[A6] gives no cookie warning for an http site address or a trusted proxy"
 - id: AC2
   evidence:
-  - artifact: docs/trace.md
-  - note: "npx playwright test --list --project=new gave the same 147 lines before and after the tags (compared with diff)."
+  - test: "test/unit/startup.test.ts::[A8] names the configured origin at start, in production and in development"
+- id: AC3
+  evidence:
+  - test: "test/integration/session.test.ts::[A6] [QR-11] [S-01.03.04] every first visit sets it: HttpOnly, SameSite=Lax, path /, no expiry, not Secure on an http site"
+  - test: "test/integration/session.test.ts::[A6] is Secure when the site address is https, behind a trusted proxy that ends TLS"
+- id: AC4
+  evidence:
+  - test: "test/integration/session.test.ts::[A6] [QR-11] the session expires DR-05's idle period after the last page, each page restarts it, and past it the member is signed out"
+- id: AC5
+  evidence:
+  - test: "test/integration/administration.test.ts::[A4] the address named in the blocked-address log line, put into the README's line, can sign in again"
+  - note: >-
+      README.md has the warning to reach the application only at SITE_URL (a form from another origin gets 403) and the
+      SQL that clears a blocked address (run as written by the administration test); docs/system-design.md section 4
+      names the redirect-Location middleware and the start-up messages, logged as design change 7 in
+      docs/design-changes.md; `node ci/design-change-check.mjs --base origin/main --head HEAD` passes.
+- id: AC6
+  evidence:
+  - test: "e2e/specs/F-01.02-sign-out.spec.ts::signing out from the seminar list ends the sign-in and shows the list, with no message @smoke"
+  - test: "e2e/specs/F-03.02-confirmation-mail.spec.ts::an accepted booking sends exactly one mail, to the member's address, from the configured sender @smoke"
+  - test: "e2e/specs/F-03.03-cancel.spec.ts::a member whose place was cancelled can book again: a new booking, a new mail and a new link"

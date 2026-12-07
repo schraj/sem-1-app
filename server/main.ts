@@ -3,15 +3,21 @@
 import { fileURLToPath } from "node:url";
 import express from "express";
 import { config } from "./config/config.server";
+import { startupMessages } from "./config/startup.server";
 import { relayWarningAtStart } from "./mail/relayHealth.server";
 
 const cfg = config();
+const messages = startupMessages(cfg);
+const announce = () => {
+  for (const line of messages.info) console.log(line);
+  for (const line of messages.warnings) console.warn(line);
+};
 
 if (cfg.production) {
   const build = new URL("../build/", import.meta.url);
   const { createApp } = (await import(new URL("server/index.js", build).href)) as typeof import("./app");
   const app = createApp({ staticDir: fileURLToPath(new URL("client/", build)) });
-  app.listen(cfg.port, () => console.log(`listening on port ${cfg.port}; site address origin ${cfg.siteOrigin}`));
+  app.listen(cfg.port, announce);
 } else {
   const HMR_PORT = 24678;
   const vite = await import("vite");
@@ -30,7 +36,7 @@ if (cfg.production) {
       next(err);
     }
   });
-  host.listen(cfg.port, () => console.log(`development server on port ${cfg.port}`));
+  host.listen(cfg.port, announce);
 }
 
 // A24: say at start when the relay offers authentication and no credentials are configured.

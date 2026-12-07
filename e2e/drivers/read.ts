@@ -2,7 +2,7 @@ import type { APIRequestContext, Page } from "@playwright/test";
 import type { Mail, MailMark, PageView, SeminarList } from "./driver";
 
 /** Where each part of a page is, on one application. */
-export type Regions = { header: string; userBox: string; siteName: string; main: string; footer: string };
+export type Regions = { userBox: string; siteName: string; main: string; footer: string };
 
 /** Reads a whole page in one call. */
 export async function readPage(page: Page, regions: Regions): Promise<PageView> {
@@ -115,7 +115,6 @@ export async function readMailsTo(api: APIRequestContext, mailURL: string, email
       body,
       headerNames: headers.map(([n]) => n),
       raw,
-      received: m.Created,
     });
   }
   return mails;
