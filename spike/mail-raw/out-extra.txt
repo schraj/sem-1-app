@@ -1,0 +1,7 @@
+A sent tail: "\n\r\nStaff Development\r\n\r\n" 
+  recv tail: "\n\r\nStaff Development\r\n\r\n" 
+  verbatim: true  Text tail: "\n\r\nStaff Development\r\n\r\n"
+B LF-only input -> received has CRLF: true bare LF present: false tail: "\n\r\nStaff Development\r\n\r\n"
+C dot line preserved: true
+D no-8BITMIME server: accepted 250 OK: message queued | MAIL FROM args: false | bytes identical: true
+D2 normal API on no-8BITMIME server, MAIL FROM args: false CTE: quoted-printable

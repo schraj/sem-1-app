@@ -1,0 +1,246 @@
+--- raw as sent ---
+To: sem-1-spike@example.org\r\n
+Subject: Booking confirmed: Café culture – ünïcode\r\n
+From: seminars@example.org\r\n
+Content-Type: text/plain; charset=utf-8\r\n
+\r\n
+Hello Spike Person,\r\n
+\r\n
+your place on "Café culture – ünïcode" is booked.\r\n
+\r\n
+To cancel, open http://localhost:8080/cancel?token=abcd…\r\n
+\r\n
+Staff Development\r\n
+
+verify(): true 18.4 ms
+verify() 2nd: 1.8 ms
+
+===== 1-3 raw string =====
+envelope: {"from":"seminars@example.org","to":["sem-1-spike@example.org"]} response: 250 2.0.0 Ok: queued as 3PcJwqgDX758pDhzAg2fAx
+SMTP: 250-fc7fe7fbbe28 greets <client-host>
+250-SIZE 52428800
+250-ENHANCEDSTATUSCODES
+250-8BITMIME
+250 SMTPUTF8
+     MAIL FROM:<seminars@example.org>
+     RCPT TO:<sem-1-spike@example.org>
+--- raw as received ---
+Message-ID: <4XdAxodYVMNNI7X61adnev@mailpit>\r\n
+Return-Path: <seminars@example.org>\r\n
+Received: from <client-host> (unknown [172.17.0.1])\r\n
+        by fc7fe7fbbe28 (Mailpit) with SMTP\r\n
+        for <sem-1-spike@example.org>; Mon, 7 Dec 2026 04:43:44 +0000 (UTC)\r\n
+To: sem-1-spike@example.org\r\n
+Subject: Booking confirmed: Café culture – ünïcode\r\n
+From: seminars@example.org\r\n
+Content-Type: text/plain; charset=utf-8\r\n
+\r\n
+Hello Spike Person,\r\n
+\r\n
+your place on "Café culture – ünïcode" is booked.\r\n
+\r\n
+To cancel, open http://localhost:8080/cancel?token=abcd…\r\n
+\r\n
+Staff Development\r\n
+
+--- headers received: Message-ID, Return-Path, Received, To, Subject, From, Content-Type
+--- Mailpit decoded Subject: "Booking confirmed: Café culture – ünïcode" From: {"Name":"","Address":"seminars@example.org"} ReturnPath: "seminars@example.org"
+--- Text ends with: "89\r\n\r\nStaff Development\r\n"
+--- sent bytes found verbatim in received: true prefix added by receiver: "Message-ID: <4XdAxodYVMNNI7X61adnev@mailpit>\r\nReturn-Path: <seminars@example.org>\r\nReceived: from <client-host> (unknown [172.17.0.1])\r\n        by fc7fe7fbbe28 (Mailpit) with SMTP\r\n        for <sem-1-spike@example.org>; Mon, 7 Dec 2026 04:43:44 +0000 (UTC)\r\n" suffix: ""
+
+===== 1-3 raw Buffer =====
+envelope: {"from":"seminars@example.org","to":["sem-1-spike@example.org"]} response: 250 2.0.0 Ok: queued as 3nGftEIAKu335tGAdCFCRL
+SMTP: 250-fc7fe7fbbe28 greets <client-host>
+250-SIZE 52428800
+250-ENHANCEDSTATUSCODES
+250-8BITMIME
+250 SMTPUTF8
+     MAIL FROM:<seminars@example.org>
+     RCPT TO:<sem-1-spike@example.org>
+--- raw as received ---
+Message-ID: <0uIzgDVFBXqGsS4w1vI3uC@mailpit>\r\n
+Return-Path: <seminars@example.org>\r\n
+Received: from <client-host> (unknown [172.17.0.1])\r\n
+        by fc7fe7fbbe28 (Mailpit) with SMTP\r\n
+        for <sem-1-spike@example.org>; Mon, 7 Dec 2026 04:43:44 +0000 (UTC)\r\n
+To: sem-1-spike@example.org\r\n
+Subject: Booking confirmed: Café culture – ünïcode\r\n
+From: seminars@example.org\r\n
+Content-Type: text/plain; charset=utf-8\r\n
+\r\n
+Hello Spike Person,\r\n
+\r\n
+your place on "Café culture – ünïcode" is booked.\r\n
+\r\n
+To cancel, open http://localhost:8080/cancel?token=abcd…\r\n
+\r\n
+Staff Development\r\n
+
+--- headers received: Message-ID, Return-Path, Received, To, Subject, From, Content-Type
+--- Mailpit decoded Subject: "Booking confirmed: Café culture – ünïcode" From: {"Name":"","Address":"seminars@example.org"} ReturnPath: "seminars@example.org"
+--- Text ends with: "89\r\n\r\nStaff Development\r\n"
+--- sent bytes found verbatim in received: true prefix added by receiver: "Message-ID: <0uIzgDVFBXqGsS4w1vI3uC@mailpit>\r\nReturn-Path: <seminars@example.org>\r\nReceived: from <client-host> (unknown [172.17.0.1])\r\n        by fc7fe7fbbe28 (Mailpit) with SMTP\r\n        for <sem-1-spike@example.org>; Mon, 7 Dec 2026 04:43:44 +0000 (UTC)\r\n" suffix: ""
+
+===== 4 empty From, envelope.from '' =====
+envelope: {"from":"","to":["sem-1-spike@example.org"]} response: 250 2.0.0 Ok: queued as 1saUKq46l5WEjSgewpVloK
+SMTP: 250-fc7fe7fbbe28 greets <client-host>
+250-SIZE 52428800
+250-ENHANCEDSTATUSCODES
+250-8BITMIME
+250 SMTPUTF8
+     MAIL FROM:<>
+     RCPT TO:<sem-1-spike@example.org>
+--- raw as received ---
+Message-ID: <7KUq5mWeGL37oELiwNvvTS@mailpit>\r\n
+Received: from <client-host> (unknown [172.17.0.1])\r\n
+        by fc7fe7fbbe28 (Mailpit) with SMTP\r\n
+        for <sem-1-spike@example.org>; Mon, 7 Dec 2026 04:43:44 +0000 (UTC)\r\n
+To: sem-1-spike@example.org\r\n
+Subject: Booking confirmed: Café culture – ünïcode\r\n
+From: \r\n
+Content-Type: text/plain; charset=utf-8\r\n
+\r\n
+Hello Spike Person,\r\n
+\r\n
+your place on "Café culture – ünïcode" is booked.\r\n
+\r\n
+To cancel, open http://localhost:8080/cancel?token=abcd…\r\n
+\r\n
+Staff Development\r\n
+
+--- headers received: Message-ID, Received, To, Subject, From, Content-Type
+--- Mailpit decoded Subject: "Booking confirmed: Café culture – ünïcode" From: {"Name":"","Address":""} ReturnPath: ""
+--- Text ends with: "89\r\n\r\nStaff Development\r\n"
+--- sent bytes found verbatim in received: true prefix added by receiver: "Message-ID: <7KUq5mWeGL37oELiwNvvTS@mailpit>\r\nReceived: from <client-host> (unknown [172.17.0.1])\r\n        by fc7fe7fbbe28 (Mailpit) with SMTP\r\n        for <sem-1-spike@example.org>; Mon, 7 Dec 2026 04:43:44 +0000 (UTC)\r\n" suffix: ""
+
+===== 4 empty From, envelope.from null =====
+envelope: {"from":"","to":["sem-1-spike@example.org"]} response: 250 2.0.0 Ok: queued as 5jvqfcJhYqTOVTJYYXlWsA
+SMTP: 250-fc7fe7fbbe28 greets <client-host>
+250-SIZE 52428800
+250-ENHANCEDSTATUSCODES
+250-8BITMIME
+250 SMTPUTF8
+     MAIL FROM:<>
+     RCPT TO:<sem-1-spike@example.org>
+--- raw as received ---
+Message-ID: <5rSLudLPiqS8hVs0ePfnnR@mailpit>\r\n
+Received: from <client-host> (unknown [172.17.0.1])\r\n
+        by fc7fe7fbbe28 (Mailpit) with SMTP\r\n
+        for <sem-1-spike@example.org>; Mon, 7 Dec 2026 04:43:44 +0000 (UTC)\r\n
+To: sem-1-spike@example.org\r\n
+Subject: Booking confirmed: Café culture – ünïcode\r\n
+From: \r\n
+Content-Type: text/plain; charset=utf-8\r\n
+\r\n
+Hello Spike Person,\r\n
+\r\n
+your place on "Café culture – ünïcode" is booked.\r\n
+\r\n
+To cancel, open http://localhost:8080/cancel?token=abcd…\r\n
+\r\n
+Staff Development\r\n
+
+--- headers received: Message-ID, Received, To, Subject, From, Content-Type
+--- Mailpit decoded Subject: "Booking confirmed: Café culture – ünïcode" From: {"Name":"","Address":""} ReturnPath: ""
+--- Text ends with: "89\r\n\r\nStaff Development\r\n"
+--- sent bytes found verbatim in received: true prefix added by receiver: "Message-ID: <5rSLudLPiqS8hVs0ePfnnR@mailpit>\r\nReceived: from <client-host> (unknown [172.17.0.1])\r\n        by fc7fe7fbbe28 (Mailpit) with SMTP\r\n        for <sem-1-spike@example.org>; Mon, 7 Dec 2026 04:43:44 +0000 (UTC)\r\n" suffix: ""
+
+===== 4 empty From, envelope without from =====
+envelope: {"from":"","to":["sem-1-spike@example.org"]} response: 250 2.0.0 Ok: queued as 0gIVcDzVR8UAq84PjhvCJl
+SMTP: 250-fc7fe7fbbe28 greets <client-host>
+250-SIZE 52428800
+250-ENHANCEDSTATUSCODES
+250-8BITMIME
+250 SMTPUTF8
+     MAIL FROM:<>
+     RCPT TO:<sem-1-spike@example.org>
+--- raw as received ---
+Message-ID: <5ZZP4F98DnzsYyJGX14jBg@mailpit>\r\n
+Received: from <client-host> (unknown [172.17.0.1])\r\n
+        by fc7fe7fbbe28 (Mailpit) with SMTP\r\n
+        for <sem-1-spike@example.org>; Mon, 7 Dec 2026 04:43:44 +0000 (UTC)\r\n
+To: sem-1-spike@example.org\r\n
+Subject: Booking confirmed: Café culture – ünïcode\r\n
+From: \r\n
+Content-Type: text/plain; charset=utf-8\r\n
+\r\n
+Hello Spike Person,\r\n
+\r\n
+your place on "Café culture – ünïcode" is booked.\r\n
+\r\n
+To cancel, open http://localhost:8080/cancel?token=abcd…\r\n
+\r\n
+Staff Development\r\n
+
+--- headers received: Message-ID, Received, To, Subject, From, Content-Type
+--- Mailpit decoded Subject: "Booking confirmed: Café culture – ünïcode" From: {"Name":"","Address":""} ReturnPath: ""
+--- Text ends with: "89\r\n\r\nStaff Development\r\n"
+--- sent bytes found verbatim in received: true prefix added by receiver: "Message-ID: <5ZZP4F98DnzsYyJGX14jBg@mailpit>\r\nReceived: from <client-host> (unknown [172.17.0.1])\r\n        by fc7fe7fbbe28 (Mailpit) with SMTP\r\n        for <sem-1-spike@example.org>; Mon, 7 Dec 2026 04:43:44 +0000 (UTC)\r\n" suffix: ""
+
+===== 5 normal API =====
+envelope: {"from":"seminars@example.org","to":["sem-1-spike@example.org"]} response: 250 2.0.0 Ok: queued as 2d1HMxuKYyk6cxNb0XZRIG
+SMTP: 250-fc7fe7fbbe28 greets <client-host>
+250-SIZE 52428800
+250-ENHANCEDSTATUSCODES
+250-8BITMIME
+250 SMTPUTF8
+     MAIL FROM:<seminars@example.org>
+     RCPT TO:<sem-1-spike@example.org>
+--- raw as received ---
+Return-Path: <seminars@example.org>\r\n
+Received: from <client-host> (unknown [172.17.0.1])\r\n
+        by fc7fe7fbbe28 (Mailpit) with SMTP\r\n
+        for <sem-1-spike@example.org>; Mon, 7 Dec 2026 04:43:44 +0000 (UTC)\r\n
+From: seminars@example.org\r\n
+To: sem-1-spike@example.org\r\n
+Subject: =?UTF-8?Q?Booking_confirmed=3A_Caf=C3=A9_culture_?=\r\n
+ =?UTF-8?Q?=E2=80=93_=C3=BCn=C3=AFcode?=\r\n
+Message-ID: <6f55a0b2-c60e-d3d2-a6c3-c6a14ea8f0bb@example.org>\r\n
+Content-Transfer-Encoding: quoted-printable\r\n
+Date: Mon, 07 Dec 2026 04:43:44 +0000\r\n
+MIME-Version: 1.0\r\n
+Content-Type: text/plain; charset=utf-8\r\n
+\r\n
+Hello Spike Person,\r\n
+\r\n
+your place on "Caf=C3=A9 culture =E2=80=93 =C3=BCn=C3=AFcode" is booked.\r\n
+\r\n
+To cancel, open http://localhost:8080/cancel?token=abcd…Dabcdef0123456789abcdef=\r\n
+0123456789\r\n
+\r\n
+Staff Development\r\n
+
+--- headers received: Return-Path, Received, From, To, Subject, Message-ID, Content-Transfer-Encoding, Date, MIME-Version, Content-Type
+--- Mailpit decoded Subject: "Booking confirmed: Café culture – ünïcode" From: {"Name":"","Address":"seminars@example.org"} ReturnPath: "seminars@example.org"
+--- Text ends with: "89\r\n\r\nStaff Development\r\n"
+
+===== 5b normal API, ASCII text =====
+envelope: {"from":"seminars@example.org","to":["sem-1-spike@example.org"]} response: 250 2.0.0 Ok: queued as 4S8Z0PO1RP7NgbuwZTK3ov
+SMTP: 250-fc7fe7fbbe28 greets <client-host>
+250-SIZE 52428800
+250-ENHANCEDSTATUSCODES
+250-8BITMIME
+250 SMTPUTF8
+     MAIL FROM:<seminars@example.org>
+     RCPT TO:<sem-1-spike@example.org>
+--- raw as received ---
+Return-Path: <seminars@example.org>\r\n
+Received: from <client-host> (unknown [172.17.0.1])\r\n
+        by fc7fe7fbbe28 (Mailpit) with SMTP\r\n
+        for <sem-1-spike@example.org>; Mon, 7 Dec 2026 04:43:44 +0000 (UTC)\r\n
+From: seminars@example.org\r\n
+To: sem-1-spike@example.org\r\n
+Subject: Booking confirmed: Plain\r\n
+Message-ID: <b1b26f48-36ac-5c42-b59d-5be3d4775f54@example.org>\r\n
+Content-Transfer-Encoding: 7bit\r\n
+Date: Mon, 07 Dec 2026 04:43:44 +0000\r\n
+MIME-Version: 1.0\r\n
+Content-Type: text/plain; charset=utf-8\r\n
+\r\n
+Hello\r\n
+\r\n
+Staff Development\r\n
+
+--- headers received: Return-Path, Received, From, To, Subject, Message-ID, Content-Transfer-Encoding, Date, MIME-Version, Content-Type
+--- Mailpit decoded Subject: "Booking confirmed: Plain" From: {"Name":"","Address":"seminars@example.org"} ReturnPath: "seminars@example.org"
+--- Text ends with: "lo\r\n\r\nStaff Development\r\n"

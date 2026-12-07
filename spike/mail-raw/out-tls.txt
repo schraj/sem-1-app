@@ -1,0 +1,18 @@
+7a STARTTLS + AUTH, tls.ca = test cert: OK 250 OK: message queued
+   server saw: connect secure=false | STARTTLS upgraded | AUTH PLAIN user=spike secure=true | MAIL FROM secure=true user=spike | body identical: true
+7a2 same + requireTLS:true: OK 250 OK: message queued
+   server saw: connect secure=false | STARTTLS upgraded | AUTH PLAIN user=spike secure=true | MAIL FROM secure=true user=spike | body identical: true
+7b no ca (default verification): FAIL code=ESOCKET self-signed certificate; if the root CA is installed locally, try running Node.js with --use-system-ca
+   server saw: connect secure=false 
+7c wrong password: FAIL code=EAUTH Invalid login: 535 Invalid username or password
+   server saw: connect secure=false | STARTTLS upgraded | AUTH PLAIN user=spike secure=true 
+7d ignoreTLS:true + auth (plain-text auth): FAIL code=EAUTH Invalid login: 538 Error: Must issue a STARTTLS command first
+   server saw: connect secure=false 
+7e LF-only raw to this server: OK 250 OK: message queued
+   server saw: connect secure=false | STARTTLS upgraded | AUTH PLAIN user=spike secure=true | MAIL FROM secure=true user=spike | body identical: true
+7f verify() with STARTTLS+AUTH: true 111.2 ms | server saw: connect secure=false | STARTTLS upgraded | AUTH PLAIN user=spike secure=true | MAIL FROM secure=true user=spike | connect secure=false | STARTTLS upgraded | AUTH PLAIN user=spike secure=true
+7g requireTLS:true vs Mailpit (no STARTTLS): FAIL code=ETLS Error upgrading connection with STARTTLS: 502 5.5.1 Command not implemented
+   server saw: (nothing) 
+7h verify() requireTLS vs Mailpit: FAIL code=ETLS Error upgrading connection with STARTTLS: 502 5.5.1 Command not implemented
+7i auth set, no requireTLS, vs Mailpit (no AUTH, no TLS): OK 250 2.0.0 Ok: queued as 2XFt0axiZ9YvxMubhxDurQ
+   server saw: (nothing) 
