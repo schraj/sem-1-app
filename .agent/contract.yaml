@@ -1,58 +1,18 @@
-item: sem1-69j
-stories: [S-04.03.04, S-04.03.06]
-title: Part review fix group G3 - no test-only routes (DR-14 replaces DR-12's routes), the E2E header check, the E2E script and data-request check, render tests by HTML
-tier: standard
+item: sem1-j0c
+stories: []
+title: Gate - the E2E start no longer sets TEST_ROUTES, which nothing reads since DR-14
+tier: light
 tier_reason: >-
-  Stage 9 findings 6.1, 1.1, 6.5 and 6.6 of the economy and fidelity review. Removes a configuration flag that
-  switched nothing on and records the decision that there are no test-only routes (a new decision record replacing
-  DR-12's route part, status not reviewed by the operator, with design-change entries for the reviewer to class).
-  Adds E2E checks: the security headers on page responses (new only), and on both applications that no page logs a
-  script error or CSP violation and that page scripts request nothing (A31). No page, route, migration or record
-  changes; the only application code touched is the configuration module (one field removed).
-design: [A15, A16, A18, A31]
+  A gate pull request that removes one unread environment export and one comment phrase from ci/start-app.sh, left
+  over after PR #169 (DR-14: there are no test-only routes). Nothing in the application reads TEST_ROUTES; the E2E
+  start is otherwise unchanged.
+design: [A16]
 criteria:
   - id: AC1
     text: >-
-      [A16] [QR-16] The application has no test-only routes: every `/__test/…` address, read or sent, answers exactly
-      as an unknown address (404, the not-found page, the security headers), with `TEST_ROUTES=on` in the environment
-      or without it. No configuration field reads `TEST_ROUTES`.
+      [A16] [QR-16] The E2E start sets no TEST_ROUTES; every /__test/ address still answers as an unknown address, with
+      the variable absent; the whole E2E suite still starts and passes on the started application.
     tests:
       - kind: integration
-        plan: GET and POST to /__test/accounts, /__test/seminars, /__test/bookings and /__test/x with the variable set to on and absent, compared with an unknown address.
-    evidence: [test]
-  - id: AC2
-    text: >-
-      [A18] [QR-20] On the new application, every page response a person opens (the list, the sign-in form, a booking
-      form, the cancel page, a not-found page) carries a content security policy, forbids framing and forbids content
-      sniffing.
-    tests:
-      - kind: e2e
-        plan: A @new-only test in the S-04.03.04 describe of F-04.03 reads the headers of each page the browser opened.
-    evidence: [test]
-  - id: AC3
-    text: >-
-      [A31] On both applications, no page a test opens logs a script error, an uncaught exception or a content security
-      policy violation, and no page's script asks the server for anything (no fetch, XHR, event source or web socket).
-      Every test checks this when it ends; one test walks every page and reads it.
-    tests:
-      - kind: e2e
-        plan: The driver fixture reads the problems of the test's page when the test ends; a test in F-04.03 walks the pages and asserts none.
-    evidence: [test]
-  - id: AC4
-    text: >-
-      The design says what is built: DR-14 records that there are no test-only routes (replacing DR-12's route part);
-      the design document's sections 4, 6.1, 6.3, 6.4, 8, 9 and 10 and statements A15 and A16 agree with it and with
-      render tests being integration tests of the rendered HTML; each change has an entry in docs/design-changes.md in
-      the same commit; e2e/COVERAGE.md names the tests that hold S-03.01.03 AC2 and S-03.03.04.
-    tests:
-      - kind: manual
-        plan: Read the diff; the design-change check passes in CI.
-    evidence: [artifact]
-  - id: AC5
-    text: >-
-      Regression: every existing unit, integration and E2E test still passes on the new application, and every changed
-      or added spec that runs on legacy passes there three times.
-    tests:
-      - kind: e2e
-        plan: The whole new suite locally; the changed spec files on legacy three times through the lock.
+        plan: the existing A16 test with the variable absent; the e2e jobs of this pull request start the app through ci/start-app.sh.
     evidence: [test]
