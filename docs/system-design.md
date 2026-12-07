@@ -179,8 +179,8 @@ Scripts (section 14 lists what is not built):
 Addresses are the new application's own, with no `.php` (DR-11, directed by the operator). A path with repeated
 slashes is redirected (308) to the same path with single slashes, so the mailed link `<site address>//cancel?token=…`
 that legacy's shipped site address produces still opens the cancel page. The seminar number is read from the path on the booking
-page and from the form body only on a booking submission, by its leading digits as legacy reads a number (`8abc` is 8;
-no digits is 0); legacy's cookie `id` and the form-over-address precedence no longer apply (section 14). The
+page and from the form body only on a booking submission, as legacy's `(int)` reads a number: the leading number, with
+any fraction or exponent, cut toward zero (`8abc` is 8, `1e1` is 10; no leading number is 0); legacy's cookie `id` and the form-over-address precedence no longer apply (section 14). The
 destination `next` is read as legacy reads it: from a cookie of that name, else the submitted form, else the address.
 
 | Method and address | Sign-in | What it does | Legacy page | Stories |
@@ -681,7 +681,7 @@ kind of test that will hold it; the trace names the tests. **[commitment]** mark
 - **A35 Configuration is read in one place.** One part of the server reads the environment; the scripts use it too.
   Check: lint.
 - **A36 One way per problem.** Pages are rendered one way, errors are handled in one place, and request values are read
-  one way (the cookie-form-address order for `next`, and leading digits for a seminar number). Check: review, lint
+  one way (the cookie-form-address order for `next`, and legacy's `(int)` reading for a seminar number). Check: review, lint
   where possible.
 - **A37 [commitment] Domain logic is apart from page logic (the operator's direction).** The rules of signing in, booking, cancelling and listing, and every
   read or write of data, sit in server-only domain functions that take plain values and know nothing of pages,

@@ -17,15 +17,15 @@ export const FULL = "Sorry, this seminar is full.";
 const MAX_ID = 2_147_483_647;
 
 /**
- * A seminar number as legacy reads one (`(int)` in signup.php:5): optional leading white space and sign, then the
- * leading digits; "8abc" is 8, and text without leading digits is 0.
+ * A seminar number as legacy reads one (`(int)` in signup.php:5, PHP 7.4): optional leading white space, then the
+ * longest leading number PHP recognises, with a sign, a fraction and an exponent ("8abc" is 8, "8.9" is 8, "1e1" is 10,
+ * "0.8e1" is 8), cut toward zero. Text without a leading number is 0; so is a number no seminar's id can hold.
  */
 export function seminarNumber(text: string): number {
-  const m = /^[ \t\n\r\v\f]*([+-]?)(\d+)/.exec(text);
+  const m = /^[ \t\n\r\v\f]*([+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?)/.exec(text);
   if (!m) return 0;
-  const n = Number(m[2]);
-  if (m[1] === "-" || n > MAX_ID) return 0;
-  return n;
+  const n = Math.trunc(Number(m[1]));
+  return Number.isFinite(n) && n > 0 && n <= MAX_ID ? n : 0;
 }
 
 // eslint-disable-next-line no-control-regex

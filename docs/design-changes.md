@@ -61,7 +61,27 @@ Status-line updates that change no statement (PR #142) are not design changes an
   paths going to the list, is stated here and in D-05).
 - **Second reviewer's class:** second reviewer unavailable: Codex usage limit (`docs/second-reviewer-log.md`).
 
-## 4. DR-13's appendix: where the site icon is served (commit `f6f0357`)
+## 4. The seminar number: legacy's `(int)` reading (commit `9d84bfa`)
+
+- **Sections changed:** §6 ("Interfaces", the reading of the seminar number) and §16 (statement A36).
+- **What was approved, quoted:** §6: "The seminar number is read from the path on the booking page and from the form
+  body only on a booking submission, by its leading digits as legacy reads a number (`8abc` is 8; no digits is 0)";
+  A36: "request values are read one way (the cookie-form-address order for `next`, and leading digits for a seminar
+  number)".
+- **What is now:** the number is read as legacy's `(int)` reads it (`signup.php:5`, PHP 7.4): the leading number,
+  with any fraction or exponent, cut toward zero (`8abc` is 8, `1e1` is 10, `0.8e1` is 8; no leading number is 0)
+  (`server/booking/booking.server.ts`, `seminarNumber`). Tests: `test/unit/booking-rules.test.ts` ("is read as PHP's
+  (int) reads it…") and F-03.01 [S-03.01.02] "a number with a fraction or an exponent is read as a whole number…",
+  proven on legacy three times (2026-12-07T09:37:55Z, 09:37:56Z, 09:37:58Z, `sem-1-runlog/legacy-runs.log`) and
+  failing on the new application without the fix.
+- **Why, and who found it:** the reviewer, on PR #157 (review 6218663765): the approved wording ("leading digits")
+  described legacy's reading too narrowly; built to it, `/seminars/1e1` opened seminar 1 where legacy's `1e1` names
+  seminar 10. DR-11's decision ("as legacy reads it") is unchanged.
+- **Reviewer's class:** `stronger` (schraj-agentic-reviewer, PR #159 review 6218807952: the approved wording described
+  legacy's reading too narrowly; A36 still asks for one way, a typed `/seminars/1e1` now opens what legacy opens, and a
+  parity spec holds it; nothing a commitment protected is lost).
+
+## 5. DR-13's appendix: where the site icon is served (commit `f6f0357`)
 
 - **Sections changed:** DR-13 (Appendix C, finding F14; and its change log). No statement and no part of the decision
   or summary changes.
@@ -75,5 +95,6 @@ Status-line updates that change no statement (PR #142) are not design changes an
   `@new-only` spec "the site icon answers at the browser's default icon address".
 - **Why, and who found it:** the reviewer, on PR #158 (review 6218707612, finding 2): the appendix said `/assets/` as
   well, which W7 did not build; a second copy under `/assets/` would protect nothing A30 does not.
-- **Reviewer's class:** pending.
+- **Reviewer's class:** `same` (schraj-agentic-reviewer, PR #158 review 6218874561: A30 and DR-13's decision
+  already name `/favicon.ico` only; the appendix now agrees with them).
 - **Second reviewer's class:** second reviewer unavailable: Codex usage limit (`docs/second-reviewer-log.md`).
