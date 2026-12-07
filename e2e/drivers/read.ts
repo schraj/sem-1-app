@@ -77,7 +77,7 @@ export async function readMailsTo(api: APIRequestContext, mailURL: string, email
   const list = await api.get(`${mailURL}/api/v1/search`, { params: { query: `to:"${email}"`, limit: "100" } });
   if (!list.ok()) throw new Error(`setup: the mail catcher at ${mailURL} answered ${list.status()}`);
   const found = ((await list.json()) as { messages: Array<{ ID: string; Created: string }> }).messages
-    .filter((m) => new Date(m.Created).getTime() >= since.getTime() - 1000)
+    .filter((m) => new Date(m.Created).getTime() >= since.getTime())
     .sort((a, b) => a.Created.localeCompare(b.Created));
   const mails: Mail[] = [];
   for (const m of found) {

@@ -50,13 +50,17 @@ test.describe("[S-01.01.01] Sign in with email address and password", () => {
   });
 
   test("a sign-in form submitted from another site's page signs the person in (B-06 pinned)", async ({ driver }) => {
-    await driver.signInFromAnotherSite(anna.email, anna.password);
+    await driver.openSite();
+    await driver.startSignIn();
+    await driver.sendFormFromAnotherSite({ "Email address": anna.email, Password: anna.password });
     await driver.openSite();
     expect((await driver.readPage()).userBox).toBe(signedInAs(anna.name));
   });
 
   test("a sign-in form submitted from another site's page signs nobody in @new-only", async ({ driver }) => {
-    await driver.signInFromAnotherSite(anna.email, anna.password);
+    await driver.openSite();
+    await driver.startSignIn();
+    await driver.sendFormFromAnotherSite({ "Email address": anna.email, Password: anna.password });
     await driver.openSite();
     expect((await driver.readPage()).userBox).toBe("Sign in");
   });

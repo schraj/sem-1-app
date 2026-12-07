@@ -120,11 +120,6 @@ export interface Driver {
   readAddress(): Promise<string>;
   /** Opens the sign-in form at its address carrying a destination sent as a list of one item, as a crafted link would. */
   openSignInWithDestinationList(destination: string): Promise<void>;
-  /**
-   * Another site's page holds a copy of this site's sign-in form (as reached from "Sign in" at the top of the page) and
-   * submits it with this email address and password; the browser goes wherever the site answers.
-   */
-  signInFromAnotherSite(email: string, password: string): Promise<void>;
   /** Another site's page holds a link to this site's "Sign out" (as shown at the top of the page now); the person follows it. */
   signOutFromAnotherSite(): Promise<void>;
   /**
@@ -132,6 +127,14 @@ export interface Driver {
    * (cookies do not keep ports apart); the browser stays on that page.
    */
   anotherSiteLeavesDestinationCookie(destination: string): Promise<void>;
+  // --- added for e03 ---
+  /**
+   * Another site, open in the same browser, sends a copy of the form now shown in the main part of the page (the
+   * booking form or the cancel form) with the same fields and values, these texts typed into the fields with these
+   * labels first, as a forged page would; the person presses its button and the browser shows what the site answers.
+   * The other site is addressOnAnotherSite().
+   */
+  sendFormFromAnotherSite(texts?: Record<string, string>): Promise<void>;
 }
 
 /** What the server answered for one address asked for directly: its status and the text of the answer. */

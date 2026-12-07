@@ -98,22 +98,6 @@ export class WebDriver implements Driver {
   openSignInWithDestinationList(destination: string) {
     return this.act(() => this.page.goto(this.site.signInAddressWithDestinationList(destination)));
   }
-  async signInFromAnotherSite(email: string, password: string) {
-    await this.openSite();
-    await this.startSignIn();
-    const form = await this.main.locator("form").first().evaluate((f: HTMLFormElement) => ({ action: f.action, html: f.innerHTML }));
-    await this.act(() => this.page.goto(this.addressOnAnotherSite()));
-    await this.page.evaluate(({ action, html }) => {
-      const copy = document.createElement("form");
-      copy.method = "post";
-      copy.action = action;
-      copy.innerHTML = html;
-      document.body.replaceChildren(copy);
-    }, form);
-    await this.page.getByLabel("Email address").fill(email);
-    await this.page.getByLabel("Password").fill(password);
-    await this.act(() => this.page.getByRole("button", { name: "Sign in", exact: true }).click());
-  }
   async signOutFromAnotherSite() {
     const href = await this.page.locator(this.site.regions.userBox).getByRole("link", { name: "Sign out", exact: true })
       .evaluate((a: HTMLAnchorElement) => a.href);
@@ -129,5 +113,36 @@ export class WebDriver implements Driver {
   async anotherSiteLeavesDestinationCookie(destination: string) {
     await this.act(() => this.page.goto(this.addressOnAnotherSite()));
     await this.page.evaluate((d) => { document.cookie = `next=${encodeURIComponent(d)}; path=/`; }, destination);
+  }
+
+  // --- added for e03 ---
+  async sendFormFromAnotherSite(texts: Record<string, string> = {}) {
+    for (const [label, text] of Object.entries(texts)) await this.main.getByLabel(label).fill(text);
+    // The form as the browser would send it: its absolute address, its method and its fields with their values.
+    const form = await this.main.locator("form").first().evaluate((f: HTMLFormElement) => ({
+      action: f.action,
+      method: f.method,
+      fields: Array.from(new FormData(f).entries()).map(([name, value]) => [name, String(value)] as [string, string]),
+    }));
+    // A page of another site (a plain answer of the mail catcher) is given a copy of the form and a button.
+    await this.act(() => this.page.goto(this.addressOnAnotherSite()));
+    await this.page.evaluate((copy) => {
+      const f = document.createElement("form");
+      f.method = copy.method;
+      f.action = copy.action;
+      for (const [name, value] of copy.fields) {
+        const input = document.createElement("input");
+        input.type = "hidden";
+        input.name = name;
+        input.value = value;
+        f.appendChild(input);
+      }
+      const button = document.createElement("button");
+      button.type = "submit";
+      button.textContent = "Send";
+      f.appendChild(button);
+      document.body.replaceChildren(f);
+    }, form);
+    await this.act(() => this.page.getByRole("button", { name: "Send", exact: true }).click());
   }
 }
