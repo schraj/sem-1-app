@@ -388,3 +388,9 @@ difference kinds (CLAUDE.md "Legacy defects"). The attacker wrote none of the al
 
 - Created in the design pull request.
 - After approval: status line updated to record the operator's approval.
+- After approval (answers round, the owner on #197 item 7, https://github.com/schraj/sem-1-app/issues/197#issuecomment-7489817736):
+  the capacity condition this record quotes from legacy ("refuse only when active bookings already exceed capacity,
+  B-09 kept" in the summary; "over capacity" in Appendix C, b4) no longer holds: the booking is refused once the active
+  bookings have reached the capacity (`docs/system-design.md` A10, `docs/differences.md` D-23, entry 17 of
+  `docs/design-changes.md`). The decision itself (the lock, the order of the checks, the index, the lock wait) is
+  unchanged, so no new record replaces this one; the summary is left as approved.
