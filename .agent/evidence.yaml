@@ -1,11 +1,9 @@
-contract: sem1-7sp
+contract: sem1-ik5
 criteria:
   - id: AC1
     evidence:
-      - artifact: e2e/COVERAGE.md
+      - note: The e2e-smoke job of this pull request runs ci/start-app.sh, which now loads the sample data (its log line "sample data loaded" is in the job's reports/app-*.log.migrate); the list's smoke spec that reads the seeded seminars comes with W2, the next pull request.
   - id: AC2
     evidence:
-      - artifact: docs/parity-proofs.md
-  - id: AC3
-    evidence:
-      - test: test/unit/spec-lint.test.ts::passes the suite in this repository
+      - test: "test/unit/config.test.ts::[A15] [A16] defaults to the safe values"
+      - test: "test/unit/config.test.ts::[A15] the example configuration a live install copies weakens nothing"
