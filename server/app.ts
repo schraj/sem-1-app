@@ -4,10 +4,12 @@ import path from "node:path";
 import express from "express";
 import { createRequestHandler } from "@react-router/express";
 import { RouterContextProvider } from "react-router";
-import { nonceContext, sessionContext } from "../app/context";
+import { clientAddressContext, nonceContext, redirectLocationContext, sessionContext } from "../app/context";
 import { config } from "./config/config.server";
+import { crossSiteCheck } from "./http/crossSite.server";
 import { assetNotFound, errorHandler } from "./http/errors.server";
 import { securityHeaders } from "./http/headers.server";
+import { redirectLocation, type RedirectLocation } from "./http/redirectLocation.server";
 import { slashRedirect } from "./http/slashes.server";
 import { requestLog } from "./http/requestLog.server";
 import { sessionApi, sessionMiddleware } from "./session/session.server";
@@ -19,6 +21,7 @@ export function createApp(opts: { staticDir?: string; devServerConnect?: string 
   app.use(securityHeaders({ devServerConnect: opts.devServerConnect }));
   app.use(requestLog());
   app.use(slashRedirect());
+  app.use(crossSiteCheck(config().siteOrigin));
   if (opts.staticDir) {
     app.use("/assets", express.static(path.join(opts.staticDir, "assets"), { immutable: true, maxAge: "1y" }));
     // A missing asset is a 404 here, not a page request: it never reaches the session or React Router.
@@ -26,6 +29,7 @@ export function createApp(opts: { staticDir?: string; devServerConnect?: string 
     app.use(express.static(opts.staticDir, { maxAge: "1h", index: false }));
   }
   app.use(sessionMiddleware());
+  app.use(redirectLocation());
   // React Router last. Express parses no body: React Router reads the request stream itself.
   app.all(
     "/{*path}",
@@ -36,6 +40,8 @@ export function createApp(opts: { staticDir?: string; devServerConnect?: string 
           new Map<unknown, unknown>([
             [sessionContext, sessionApi(req, res)],
             [nonceContext, res.locals.cspNonce as string],
+            [clientAddressContext, req.ip ?? ""],
+            [redirectLocationContext, res.locals.redirectLocation as RedirectLocation],
           ]) as never,
         ),
     }),
