@@ -149,8 +149,9 @@ function main() {
     "Each numbered statement of `docs/system-design.md` (section 16) and each quality requirement of",
     "`docs/quality-requirements.md`, against the tests that carry its number (`[A12]` in a test's or its describe's",
     "title, or `@A12` in an e2e spec's Playwright tag). An e2e spec runs on both applications unless it is marked",
-    "`@new-only` or `@legacy-only`. The bite column comes from `docs/bite-checks.yaml` (stage 9.3): what was broken, the",
-    "check that failed, and where; a row with no such record reads `not shown to bite`.",
+    "`@new-only` or `@legacy-only`. The bite column comes from the bite checks (`docs/bite-checks.yaml`; the parity",
+    "suite's are in `docs/bite-checks-e2e.md`): what was broken, the check that failed, and where; a row with no such",
+    "record reads `not shown to bite`.",
     "",
   ];
   const summary = { rows: reqs.length, withTests: 0, bit: 0 };
