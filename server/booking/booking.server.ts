@@ -35,10 +35,12 @@ export const DIETARY_LIMIT_BYTES = 200;
 
 /**
  * The dietary note as stored (A13): trimmed of the characters PHP's trim() removes, then cut without a message to
- * DIETARY_LIMIT_BYTES, back to the last whole character (legacy's substr() could keep half of one, B-14).
+ * DIETARY_LIMIT_BYTES, back to the last whole character (legacy's substr() could keep half of one, B-14). A NUL
+ * character inside the note is dropped: legacy stores it, but PostgreSQL text cannot hold one, and the booking must
+ * still be made as legacy makes it. The note is shown nowhere, so nobody sees the difference.
  */
 export function dietaryNote(typed: string): string {
-  const bytes = Buffer.from(typed.replace(TRIMMED, ""), "utf8");
+  const bytes = Buffer.from(typed.replace(TRIMMED, "").replaceAll("\0", ""), "utf8");
   if (bytes.length <= DIETARY_LIMIT_BYTES) return bytes.toString("utf8");
   let end = DIETARY_LIMIT_BYTES;
   while (end > 0 && (bytes[end]! & 0xc0) === 0x80) end--;

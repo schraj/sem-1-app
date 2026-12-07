@@ -9,6 +9,7 @@ import request from "supertest";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import { startApp, type TestApp } from "../support/app";
 import { DB_SERVER_URL, freshDb, testEnv, type TestDb } from "../support/db";
+import { addAccount, attempt } from "../support/signIn";
 import { stallableProxyTo } from "../support/stallProxy";
 
 type Pool = typeof import("../../server/db/pool.server");
@@ -166,6 +167,27 @@ describe("[A22] [QR-07] [S-04.03.02] any other failure", () => {
     }
   });
 
+  it("[A22] [A36] the failure page before the pages and the one inside them show the same title and main part", async () => {
+    const part = (html: string) => [/<title>[^<]*<\/title>/.exec(html)?.[0], /<main>.*<\/main>/s.exec(html)?.[0]];
+    await t.db.sql.query("ALTER TABLE seminars RENAME TO seminars_sem_1_g2_gone");
+    let inside: request.Response;
+    try {
+      inside = await request(t.app).get("/");
+    } finally {
+      await t.db.sql.query("ALTER TABLE seminars_sem_1_g2_gone RENAME TO seminars");
+    }
+    await t.db.sql.query("ALTER TABLE session RENAME TO session_sem_1_g2_gone");
+    let before: request.Response;
+    try {
+      before = await request(t.app).get("/").set("Cookie", signedSessionCookie("sem-1-g2-session-id"));
+    } finally {
+      await t.db.sql.query("ALTER TABLE session_sem_1_g2_gone RENAME TO session");
+    }
+    expect([inside.status, before.status]).toEqual([500, 500]);
+    expect(part(inside.text)).toEqual(["<title>Error - sem-1-w7 Site</title>", `<main><h1>Error</h1><p>${FAILED}</p></main>`]);
+    expect(part(before.text)).toEqual(part(inside.text));
+  });
+
   it("[A22] a malformed address keeps its client-error status (400), not 500", async () => {
     const res = await request(t.app).get("/%E0%A4%A");
     expect(res.status).toBe(400);
@@ -268,3 +290,68 @@ describe("[A21] [S-04.03.01] a database that stops answering on an open connecti
   }, 30_000);
 });
 
+
+describe("[A21] [S-04.03.01] the database is lost after the settings read, during the page's own work", () => {
+  let t: TestApp | undefined;
+  let own: TestDb | undefined;
+  let proxy: Awaited<ReturnType<typeof stallableProxyTo>> | undefined;
+  let seminar = 0;
+  afterEach(async () => {
+    await t?.close();
+    await proxy?.close();
+    await own?.drop();
+    t = proxy = own = undefined;
+  });
+
+  /** The application on its own database through a proxy, with a member signed in and one open seminar. */
+  async function ready() {
+    own = await freshDb();
+    const url = new URL(own.url);
+    proxy = await stallableProxyTo({ host: url.hostname, port: Number(url.port) });
+    url.hostname = "127.0.0.1";
+    url.port = String(proxy.port);
+    t = await startApp({ DATABASE_URL: url.toString(), DEBUG: "false", SIGNIN_ADDRESS_LIMIT: "100000" });
+    await addAccount(own, "sem-1-g2-member@example.org", "sem-1-g2-pass", "sem-1-g2 Member");
+    const { rows } = await own.sql.query(
+      "INSERT INTO seminars (title, description, seminar_date, start_time, room, capacity) VALUES ('sem-1-g2 Seminar', '', '2099-06-10', '10:00', 'sem-1-g2 Room', 30) RETURNING id",
+    );
+    seminar = rows[0].id as number;
+    const agent = request.agent(t.app);
+    const signIn = await attempt(agent, { email: "sem-1-g2-member@example.org", password: "sem-1-g2-pass" });
+    expect(signIn.status, signIn.text.slice(0, 300)).toBe(302);
+    return agent;
+  }
+
+  // Each request reads the settings first (they succeed); the connection is then cut when the page's own query is sent.
+  // [title, a text of the query to cut at, the request]
+  const cases: [string, string, (a: request.Agent) => request.Test][] = [
+    ["[A21] [QR-05] the list: a connection lost during the page's own query gives only the sentence, status 200", "FROM seminars s", (a) => a.get("/")],
+    ["[A21] [QR-05] a seminar's booking page: a connection lost during the page's own query gives only the sentence, status 200", "FROM seminars WHERE id", (a) => a.get(`/seminars/${seminar}`)],
+    ["[A21] [QR-05] a booking post: a connection lost during the page's own query gives only the sentence, status 200", "FOR UPDATE", (a) => a.post("/bookings").type("form").send({ seminar: String(seminar), dietary: "" })],
+    ["[A21] [QR-05] the cancel page: a connection lost during the page's own query gives only the sentence, status 200", "FROM signups g JOIN", (a) => a.get(`/cancel?token=${"A".repeat(43)}`)],
+    ["[A21] [QR-05] a cancel post: a connection lost during the page's own query gives only the sentence, status 200", "UPDATE signups g", (a) => a.post("/cancel").type("form").send({ token: "A".repeat(43) })],
+    ["[A21] [QR-05] a sign-in post: a connection lost during the page's own query gives only the sentence, status 200", "FROM accounts", (a) => attempt(a, { email: "sem-1-g2-member@example.org", password: "sem-1-g2-pass" })],
+    ["[A21] [QR-05] a page's data request: a connection lost during the page's own query gives only the sentence, status 200", "FROM seminars WHERE id", (a) => a.get(`/seminars/${seminar}.data`)],
+  ];
+  for (const [title, query, send] of cases) {
+    it(title, async () => {
+      const agent = await ready();
+      proxy!.cutOn(query);
+      const res = await send(agent);
+      expect(res.status).toBe(200);
+      expect(res.headers["content-type"]).toMatch(/^text\/html; charset=utf-8/);
+      expect(res.text).toBe(SENTENCE);
+      expectSecurityHeaders(res);
+    }, 60_000);
+  }
+
+  it("[A21] [QR-05] the page's own query passing the query limit gives only the sentence, and the connection is discarded", async () => {
+    const agent = await ready();
+    const pool = await t!.load<Pool>("./server/db/pool.server.ts");
+    proxy!.stallOn("FROM seminars s");
+    const res = await agent.get("/");
+    expect(res.status).toBe(200);
+    expect(res.text).toBe(SENTENCE);
+    expect(pool.db().totalCount).toBe(0);
+  }, 60_000);
+});

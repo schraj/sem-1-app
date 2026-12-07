@@ -9,45 +9,38 @@ import { db } from "./pool.server";
 export const DATABASE_CHECK_LIMIT_MS = 5_000;
 
 /**
- * Runs `SELECT 1` on a pooled connection. A connection whose query is still unanswered at the limit is destroyed, never
- * handed back to the pool, so a database that stops answering on an open connection cannot keep it.
+ * Runs `SELECT 1` on a pooled connection, with the time limits every query has: the pool's limit on opening a
+ * connection (5 s, the same as this limit), then pg's own limit on the query, set to what is left of this one. A query
+ * still unanswered at its limit fails, and its connection is destroyed, never handed back to the pool, as a
+ * transaction's is (A21).
  */
 export async function databaseAnswers(limitMs: number = DATABASE_CHECK_LIMIT_MS): Promise<boolean> {
-  let timedOut = false;
-  let inUse: pg.PoolClient | undefined;
-  const check = (async () => {
-    const client = await db().connect();
-    if (timedOut) {
-      // The connection came after the limit: it was never used, so it may go back to the pool.
-      client.release();
-      return false;
-    }
-    inUse = client;
-    try {
-      await client.query("SELECT 1");
-    } catch (err) {
-      // Destroyed at the limit already, or failed: a failed connection is destroyed, not handed back.
-      if (!timedOut) client.release(err as Error);
-      return false;
-    } finally {
-      inUse = undefined;
-    }
-    if (timedOut) return false;
-    client.release();
-    return true;
-  })().catch(() => false);
-
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  const limit = new Promise<false>((resolve) => {
-    timer = setTimeout(() => {
-      timedOut = true;
-      inUse?.release(new Error("the database did not answer the health check in time"));
-      resolve(false);
-    }, limitMs);
-  });
+  const started = performance.now();
+  let client: pg.PoolClient;
   try {
-    return await Promise.race([check, limit]);
-  } finally {
-    clearTimeout(timer);
+    client = await db().connect();
+  } catch {
+    return false;
   }
+  // A connection lost while this check holds it fails the query, and node-postgres also emits the loss on the client.
+  const lost = () => undefined;
+  client.on("error", lost);
+  const left = Math.floor(limitMs - (performance.now() - started));
+  if (left <= 0) {
+    client.off("error", lost);
+    client.release();
+    return false;
+  }
+  try {
+    // node-postgres reads `query_timeout` from a query's own config too (client.js); its types list it on the pool only.
+    const check: pg.QueryConfig & { query_timeout: number } = { text: "SELECT 1", query_timeout: left };
+    await client.query(check);
+  } catch (err) {
+    client.off("error", lost);
+    client.release(err as Error);
+    return false;
+  }
+  client.off("error", lost);
+  client.release();
+  return true;
 }

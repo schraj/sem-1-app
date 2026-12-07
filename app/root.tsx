@@ -2,10 +2,10 @@ import { isRouteErrorResponse, Links, Meta, Outlet, Scripts, ScrollRestoration, 
 import type { LinksFunction } from "react-router";
 import pico from "@picocss/pico/css/pico.classless.min.css?url";
 import { databaseUnavailableResponse, isDatabaseUnreachable } from "../server/http/errors.server";
-import { REQUEST_FAILED } from "./failure";
+import { FailureContent } from "./failure";
 import { Frame } from "./frame";
 import { loadSettings } from "../server/settings/settings.server";
-import { sessionContext, settingsContext } from "./context";
+import { databaseFailureContext, sessionContext, settingsContext } from "./context";
 import { useNonce } from "./nonce";
 import type { Route } from "./+types/root";
 
@@ -17,8 +17,9 @@ export const links: LinksFunction = () => [
 
 /**
  * The settings are read once per request, before any loader or action, so a change made by SQL shows on the next page
- * (A27). It is every page's first database read: when the database cannot be reached, the answer is only legacy's
- * sentence (A21), never the page.
+ * (A27). When the database cannot be reached, at that read or at any later query of the request's loaders and actions
+ * (the error hook in entry.server.tsx marks the request), the answer is only legacy's sentence (A21), never the page,
+ * for pages and their data requests alike.
  */
 export const middleware: Route.MiddlewareFunction[] = [
   async ({ context }, next) => {
@@ -28,7 +29,9 @@ export const middleware: Route.MiddlewareFunction[] = [
       if (isDatabaseUnreachable(err)) return databaseUnavailableResponse(err);
       throw err;
     }
-    return next();
+    const response = await next();
+    const failure = context.get(databaseFailureContext);
+    return failure ? databaseUnavailableResponse(failure.error) : response;
   },
 ];
 
@@ -79,11 +82,5 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
       </>
     );
   }
-  return (
-    <>
-      <title>{`Error - ${siteName}`}</title>
-      <h1>Error</h1>
-      <p>{REQUEST_FAILED}</p>
-    </>
-  );
+  return <FailureContent siteName={siteName} />;
 }

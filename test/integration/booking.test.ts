@@ -339,6 +339,14 @@ describe("[A13] [A11] [S-03.01.07] [S-03.01.11] what an accepted booking stores 
     expect(relay.received[0]!.raw).not.toContain("sem-1-w5-secret-note");
   });
 
+  it("[A13] [S-03.01.07] books a note with a NUL character inside it, as legacy does, and stores it without the NUL", async () => {
+    await seminar();
+    const res = await submit(await signedIn(members[0]!), 1, "sem-1-g2 a\0b");
+    expect(res.status).toBe(200);
+    expect(mainText(res.text)).toContain(booked(members[0]!.email));
+    expect((await rows())[0].dietary).toBe("sem-1-g2 ab");
+  });
+
   it("[A13] [S-03.01.07] accepts an empty note", async () => {
     await seminar();
     expect(mainText((await submit(await signedIn(members[0]!), 1, "")).text)).toContain(booked(members[0]!.email));

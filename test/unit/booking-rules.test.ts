@@ -30,6 +30,12 @@ describe("[A13] [QR-02] the dietary note", () => {
     expect(dietaryNote("   ")).toBe("");
   });
 
+  it("[A13] [S-03.01.07] keeps a note with NUL characters inside it, without them (PostgreSQL text cannot hold one)", () => {
+    expect(dietaryNote("a\0b")).toBe("ab");
+    expect(dietaryNote(" \0no\0 nuts\0 ")).toBe("no nuts");
+    expect(dietaryNote(`${"x".repeat(199)}\0yz`)).toBe(`${"x".repeat(199)}y`);
+  });
+
   it("[A13] [QR-02] keeps a note of at most 200 bytes whole", () => {
     expect(DIETARY_LIMIT_BYTES).toBe(200);
     expect(dietaryNote("x".repeat(200))).toBe("x".repeat(200));
