@@ -1,8 +1,8 @@
 import { test as base, expect } from "@playwright/test";
-import type { Account, Driver } from "./drivers/driver";
+import type { Driver } from "./drivers/driver";
 import { drivers } from "./drivers";
 
-type Meta = { driver: string; accounts: Record<string, Account>; mailURL: string };
+type Meta = { driver: string; mailURL: string };
 
 export const test = base.extend<{ driver: Driver; onlyOwnHosts: void }>({
   // Fails the test if any page of the test's browser context (popups and new tabs included) asks any host other than
@@ -25,7 +25,7 @@ export const test = base.extend<{ driver: Driver; onlyOwnHosts: void }>({
     const meta = testInfo.project.metadata as Meta;
     const Impl = drivers[meta.driver];
     if (!Impl) throw new Error(`no driver "${meta.driver}" in e2e/drivers/index.ts`);
-    await use(new Impl(page, meta.accounts, meta.mailURL));
+    await use(new Impl(page, meta.mailURL));
   },
 });
 export { expect };

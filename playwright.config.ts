@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 
 // One project per target in e2e/targets.json; every spec runs against each of them.
 const cfg = JSON.parse(readFileSync("e2e/targets.json", "utf8")) as {
-  targets: Record<string, { baseURL: string; baseURLEnv?: string; mailURL: string; mailURLEnv?: string; driver: string; accounts: unknown }>;
+  targets: Record<string, { baseURL: string; baseURLEnv?: string; mailURL: string; mailURLEnv?: string; driver: string }>;
 };
 
 // E2E_PENDING=1 also runs e2e/pending/ (specs proven on legacy whose feature is not built yet).
@@ -28,7 +28,6 @@ export default defineConfig({
     use: { baseURL: (t.baseURLEnv && process.env[t.baseURLEnv]) || t.baseURL },
     metadata: {
       driver: t.driver,
-      accounts: t.accounts,
       mailURL: (t.mailURLEnv && process.env[t.mailURLEnv]) || t.mailURL,
     },
   })),

@@ -1,15 +1,99 @@
-import type { Page } from "@playwright/test";
-import type { SignInForm } from "./driver";
+import type { APIRequestContext, Page } from "@playwright/test";
+import type { Mail, PageView, SeminarList } from "./driver";
 
-/** Reads a form's heading and labelled fields in one call (both applications label each field with a <label>). */
-export async function readLabelledForm(page: Page): Promise<SignInForm> {
-  return page.evaluate(() => {
+/** Where each part of a page is, on one application. */
+export type Regions = { header: string; userBox: string; siteName: string; main: string; footer: string };
+
+/** Reads a whole page in one call. */
+export async function readPage(page: Page, regions: Regions): Promise<PageView> {
+  return page.evaluate((r) => {
     const clean = (s: string | null | undefined) => (s ?? "").replace(/\s+/g, " ").trim();
-    const heading = clean(document.querySelector("h1")?.textContent);
-    const fields = Array.from(document.querySelectorAll("form label")).map((label) => {
-      const input = label.querySelector("input, textarea, select") as HTMLInputElement | null;
-      return { label: clean(label.textContent), kind: input ? (input.getAttribute("type") ?? input.tagName.toLowerCase()) : "" };
+    const main = document.querySelector(r.main);
+    const site = document.querySelector(r.siteName);
+    const siteHref = site?.getAttribute("href") ?? null;
+    // A block is a paragraph-like element that holds no other block; the heading, the table and form fields are not.
+    const blocks = main
+      ? Array.from(main.querySelectorAll("p, li, div, section, article"))
+          .filter((el) => !el.querySelector("p, li, div, section, article, table, label, input, textarea, button"))
+          .filter((el) => !el.closest("table"))
+          .map((el) => clean(el.textContent))
+          .filter(Boolean)
+      : [];
+    const fields = main
+      ? Array.from(main.querySelectorAll("label")).map((label) => {
+          const input = (label.querySelector("input, textarea, select") ??
+            (label.htmlFor ? document.getElementById(label.htmlFor) : null)) as HTMLInputElement | null;
+          const kind = input ? (input.tagName === "INPUT" ? (input.getAttribute("type") ?? "text") : input.tagName.toLowerCase()) : "";
+          return { label: clean(label.textContent), kind, value: input?.value ?? "" };
+        })
+      : [];
+    const buttons = main
+      ? Array.from(main.querySelectorAll("input[type=submit], button")).map((b) =>
+          clean(b instanceof HTMLInputElement ? b.value : b.textContent),
+        )
+      : [];
+    return {
+      title: clean(document.title),
+      siteName: clean(site?.textContent),
+      // The list is the site's home: legacy links it as index.php, the new application as /.
+      siteNameLinksToList: siteHref !== null && new URL(siteHref, location.href).pathname.replace(/index\.php$/, "") === "/",
+      userBox: clean(document.querySelector(r.userBox)?.textContent),
+      heading: clean(main?.querySelector("h1")?.textContent),
+      blocks,
+      links: main ? Array.from(main.querySelectorAll("a")).filter((a) => !a.closest("table")).map((a) => clean(a.textContent)) : [],
+      buttons,
+      fields,
+      footer: clean(document.querySelector(r.footer)?.textContent),
+    };
+  }, regions);
+}
+
+/** Reads the seminar list in one call. */
+export async function readSeminarList(page: Page, regions: Regions): Promise<SeminarList> {
+  const view = await readPage(page, regions);
+  const table = await page.evaluate((mainSel) => {
+    const clean = (s: string | null | undefined) => (s ?? "").replace(/\s+/g, " ").trim();
+    const t = document.querySelector(`${mainSel} table`);
+    if (!t) return { columns: [] as string[], rows: [] as string[][] };
+    const rows = Array.from(t.querySelectorAll("tr"));
+    const head = rows.find((tr) => tr.querySelector("th"));
+    return {
+      columns: head ? Array.from(head.querySelectorAll("th")).map((c) => clean(c.textContent)) : [],
+      rows: rows.filter((tr) => tr !== head).map((tr) => Array.from(tr.querySelectorAll("td")).map((c) => clean(c.textContent))),
+    };
+  }, regions.main);
+  return {
+    heading: view.heading,
+    columns: table.columns,
+    rows: table.rows.map(([date = "", time = "", title = "", room = "", places = "", link = ""]) => ({ date, time, title, room, places, link })),
+    blocks: view.blocks,
+  };
+}
+
+/** Reads mails from a Mailpit mail catcher (both applications' test environments use one) through its API. */
+export async function readMailsTo(api: APIRequestContext, mailURL: string, email: string, since: Date): Promise<Mail[]> {
+  const list = await api.get(`${mailURL}/api/v1/search`, { params: { query: `to:"${email}"`, limit: "100" } });
+  if (!list.ok()) throw new Error(`setup: the mail catcher at ${mailURL} answered ${list.status()}`);
+  const found = ((await list.json()) as { messages: Array<{ ID: string; Created: string }> }).messages
+    .filter((m) => new Date(m.Created).getTime() >= since.getTime() - 1000)
+    .sort((a, b) => a.Created.localeCompare(b.Created));
+  const mails: Mail[] = [];
+  for (const m of found) {
+    const raw = await (await api.get(`${mailURL}/api/v1/message/${m.ID}/raw`)).text();
+    const split = raw.search(/\r?\n\r?\n/);
+    const head = raw.slice(0, split).replace(/\r?\n[ \t]+/g, " ");
+    const body = raw.slice(split).replace(/^\r?\n\r?\n/, "");
+    const headers = head.split(/\r?\n/).map((l) => [l.slice(0, l.indexOf(":")).trim().toLowerCase(), l.slice(l.indexOf(":") + 1).trim()] as const);
+    const value = (name: string) => headers.find(([n]) => n === name)?.[1] ?? "";
+    mails.push({
+      to: value("to"),
+      from: value("from"),
+      subject: value("subject"),
+      body,
+      headerNames: headers.map(([n]) => n),
+      raw,
+      received: m.Created,
     });
-    return { heading, fields };
-  });
+  }
+  return mails;
 }

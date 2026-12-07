@@ -6,16 +6,14 @@
       "baseURLEnv": "LEGACY_BASE_URL",
       "mailURL": "http://localhost:8481",
       "mailURLEnv": "LEGACY_MAIL_URL",
-      "driver": "legacy",
-      "accounts": { "Member of staff": { "email": "anna.berg@example.org", "password": "bergen22" } }
+      "driver": "legacy"
     },
     "new": {
       "baseURL": "http://localhost:3000",
       "baseURLEnv": "NEW_BASE_URL",
       "mailURL": "http://localhost:58025",
       "mailURLEnv": "NEW_MAIL_URL",
-      "driver": "new",
-      "accounts": { "Member of staff": { "email": "anna.berg@example.org", "password": "bergen22" } }
+      "driver": "new"
     }
   }
 }
