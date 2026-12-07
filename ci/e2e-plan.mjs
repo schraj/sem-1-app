@@ -3,7 +3,7 @@
 // "Two tiers"). One switch: the repository variable E2E_TIERS. Node's standard library only.
 //
 //   off (unset, or anything but `on`; the default): the whole suite, sharded (`e2e-full`), on every event.
-//   on: a pull request runs `e2e-smoke` (the smoke set, the tests its contract cites, the spec files it changes), or
+//   on: a pull request runs `e2e-smoke` (the smoke set, the spec files it changes, its `e2e:` line), or
 //       `e2e-full` instead with the label `e2e-full`, `parity` or `parity-full`; every other event runs `e2e-full`; on main the
 //       alarm (`main-red`) opens or closes the red-main item, and every pull request checks that main is not red.
 //

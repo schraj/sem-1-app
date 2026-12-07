@@ -12,7 +12,6 @@
     "typecheck": "react-router typegen && tsc",
     "lint": "eslint . && node e2e/lint/spec-lint.mjs",
     "test": "vitest run",
-    "test:ci": "vitest run --reporter=default --reporter=junit --outputFile.junit=\"$JUNIT_OUTPUT\"",
     "migrate": "node --env-file-if-exists=.env --import tsx scripts/migrate.ts",
     "reference-data": "node --env-file-if-exists=.env --import tsx scripts/reference-data.ts",
     "sample-data": "node --env-file-if-exists=.env --import tsx scripts/sample-data.ts",

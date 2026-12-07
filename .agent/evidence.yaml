@@ -1,7 +1,0 @@
-contract: sem1-jkn
-criteria:
-  - id: AC1
-    evidence:
-      - test: test/unit/parity-pending.test.ts::fails a pending test the allow-list does not name
-      - test: test/unit/parity-pending.test.ts::passes a pending test the allow-list names by its full title, and does not count it as preserved
-      - test: test/unit/check-exception-approvals.test.ts::treats a missing allow-list as nothing to check, beside an exceptions file that is still checked
