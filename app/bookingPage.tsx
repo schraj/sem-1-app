@@ -43,7 +43,7 @@ export function BookingPage({ view }: { view: BookingView }) {
       {view.kind === "booked" && (
         <>
           {/* Legacy says the confirmation was sent whatever happened (B-11); the owner asked that a failed send be said
-              (#197, D-21). */}
+              (D-21). */}
           {view.mailSent ? (
             <p>Thank you, your place is booked. A confirmation has been sent to {view.email}.</p>
           ) : (

@@ -1,6 +1,0 @@
-# Approved differences between legacy and the new application, read by the comparison (parity.py compare).
-# One entry per test, named by its full title as the JUnit report gives it: "<spec file> :: <describe> › <test>".
-# kind: approved-change | legacy-bug | unobservable-fix | one-side-only (a legacy-bug has two entries: the legacy pin
-# and the new behaviour). difference: its entry in docs/differences.md. approval: the URL of the reviewer's approving
-# pull-request review; CI checks that the review exists, is APPROVED and is by a login in REVIEWER_LOGINS.
-exceptions: []

@@ -1,6 +1,6 @@
 // ci/check-exception-approvals.py: an exception (e2e/parity-exceptions.yaml) or a pending allowance
-// (e2e/pending-allowed.yaml) counts only with the reviewer's APPROVED review of the entry, in this repository
-// (findings #187 and #191 item 18). GitHub's answers come from a fixture file; each case breaks one rule.
+// (e2e/pending-allowed.yaml) counts only with the reviewer's APPROVED review of the entry, given in this
+// repository and not in another. GitHub's answers come from a fixture file; each case breaks one rule.
 import { spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";

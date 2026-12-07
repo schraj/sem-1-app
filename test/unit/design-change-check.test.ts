@@ -1,4 +1,4 @@
-// ci/design-change-check.mjs (stage 9.5): a commit that changes the design needs an entry naming the commit and the
+// ci/design-change-check.mjs (the design-change log, docs/design-changes.md): a commit that changes the design needs an entry naming the commit and the
 // part it changes. Each case builds a throwaway repository with one design commit and runs the check on it.
 import { execFileSync, spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
@@ -124,7 +124,7 @@ describe("design-change check", () => {
     expect(dropped.stderr).toContain("Merge main, keeping ours");
   });
 
-  // With classes required: the class must be the reviewer's, shown on GitHub (finding #186). GitHub's answers come
+  // With classes required: the class must be the reviewer's, shown in a review on GitHub. GitHub's answers come
   // from a fixture file; each case breaks one rule.
   const REVIEWER = "reviewer-bot[bot]";
   const AGENT = "runner-bot[bot]";
@@ -146,7 +146,7 @@ describe("design-change check", () => {
     "repos/o/app/pulls/6/commits?per_page=100": [{ sha: "abc1234def5678" }],
     "repos/o/app/pulls/7/commits?per_page=100": [{ sha: "abc1234def5678" }],
     "repos/o/app/pulls/8/commits?per_page=100": [{ sha: "fff9999eee" }],
-    // the reviewer's attack on #202: an older review on PR #169 that gives `stronger` without numbering its classes
+    // an older review on pull request 169 that gives `stronger` without numbering its classes, for the case below
     "repos/o/app/pulls/169/reviews/6220675589": review(REVIEWER, "- Design-change entry 7 (No test-only routes) class: `stronger`"),
     "repos/o/app/pulls/169/commits?per_page=100": [{ sha: "df6bb06aaaa" }, { sha: "91cfdf3bbbb" }],
   };
@@ -197,7 +197,7 @@ describe("design-change check", () => {
     const r = classed("- **Reviewer's class:** `same` (PR #5 review 50)", {}, "## 1. A new change (commits `1234567`, `abc1234`)");
     expect(r.status).toBe(1);
     expect(r.err).toContain("1234567 named in the heading is not one of its commits");
-    // the reviewer's attack: a new commit beside df6bb06 of PR #169, citing that pull request's older review
+    // a new commit named beside df6bb06 of pull request 169, citing that pull request's older review: refused
     const attack = classed("- **Reviewer's class:** `stronger` (written by the author; PR #169 review 6220675589)", {},
       "## 1. A new weakening (commits `1234567`, `df6bb06`)");
     expect(attack.status).toBe(1);

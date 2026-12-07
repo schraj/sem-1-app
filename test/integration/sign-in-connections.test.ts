@@ -1,4 +1,4 @@
-// A3 (#181): no database connection is held while a password is verified, so a burst of sign-ins cannot take the pool
+// A3: no database connection is held while a password is verified, so a burst of sign-ins cannot take the pool
 // from the other pages. argon2 is loaded by Node, not by Vite, so the application's verifications go through the same
 // module object this test instruments.
 import argon2 from "argon2";

@@ -1,7 +1,7 @@
 // A23, QR-06: a confirmation mail that cannot be sent does not undo the booking. The relay's port is closed, a
 // listener there never answers (the greeting timeout of DR-07 ends the wait), or the relay refuses the recipient.
 // Each time the booking stands, the page says the place is booked and that the confirmation could not be sent (the
-// owner on #197, D-21), one log line records the failure, and nothing is retried. When the relay takes the mail, the
+// owner's decision, D-21), one log line records the failure, and nothing is retried. When the relay takes the mail, the
 // page keeps legacy's wording.
 import net, { type AddressInfo } from "node:net";
 import request from "supertest";

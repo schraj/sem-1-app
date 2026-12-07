@@ -390,7 +390,7 @@ test.describe("[S-03.01.08] One active place per person", { tag: ["@A10"] }, () 
   });
 
   // Reloading a confirmation once the page has loaded: legacy sends the booking form again; the new application asks
-  // for the list instead (D-17, approved by the owner on #197). Neither books a second place.
+  // for the list instead (D-17, approved by the owner). Neither books a second place.
   test("reloading the confirmation sends the booking again: the duplicate message, and nothing more is booked (D-17 pinned) @legacy-only", async ({ driver }) => {
     const since = await driver.markMailbox();
     try {

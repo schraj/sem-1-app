@@ -1,10 +1,12 @@
 # Design attack: merged findings
 
 **This review had one reviewer:** the second reviewer (GPT-6.2 Astra) was unavailable because of a Codex usage limit
-(`docs/second-reviewer-log.md`, `docs/design-attack-astra.md`).
+(`docs/second-reviewer-log.md`; Astra's file, `design-attack-astra.md`, marked unavailable, is in
+the knowledge base's `process-archive/app-main-9715217/docs/`).
 
 Sources:
-- `docs/design-attack-claude.md`: the reviewer, a subagent on the session's model that wrote none of the design.
+- `design-attack-claude.md` (in the knowledge base's `process-archive/app-main-9715217/docs/`): the reviewer, a
+  subagent on the session's model that wrote none of the design.
   Attacked commit `b6a2568`.
 - Astra's prompt would have been the reviewer's prompt without the parts that need the legacy source. Those are the
   paragraph that allows reading the legacy source and the knowledge base, and the instruction to mark findings that
