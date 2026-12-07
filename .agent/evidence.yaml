@@ -1,39 +1,21 @@
-contract: sem1-2nv
+contract: sem1-69j
 criteria:
 - id: AC1
   evidence:
-  - test: "test/integration/failures.test.ts::[A21] [QR-05] the list: a connection lost during the page's own query gives only the sentence, status 200"
-  - test: "test/integration/failures.test.ts::[A21] [QR-05] a seminar's booking page: a connection lost during the page's own query gives only the sentence, status 200"
-  - test: "test/integration/failures.test.ts::[A21] [QR-05] a booking post: a connection lost during the page's own query gives only the sentence, status 200"
-  - test: "test/integration/failures.test.ts::[A21] [QR-05] the cancel page: a connection lost during the page's own query gives only the sentence, status 200"
-  - test: "test/integration/failures.test.ts::[A21] [QR-05] a cancel post: a connection lost during the page's own query gives only the sentence, status 200"
-  - test: "test/integration/failures.test.ts::[A21] [QR-05] a sign-in post: a connection lost during the page's own query gives only the sentence, status 200"
-  - test: "test/integration/failures.test.ts::[A21] [QR-05] a page's data request: a connection lost during the page's own query gives only the sentence, status 200"
-  - note: "Each of these failed on main (b85a6e0) with status 500 and the error page, and passes with the error hook (run locally with the app and server changes stashed)."
+  - test: "test/integration/test-routes.test.ts::[A16] [QR-16] every /__test/ address, read or sent, answers exactly as an unknown address"
+  - test: "test/unit/config.test.ts::[A16] [QR-16] has no setting that switches test-only routes on: there are none (DR-14)"
 - id: AC2
   evidence:
-  - test: "test/integration/failures.test.ts::[A21] [QR-05] the page's own query passing the query limit gives only the sentence, and the connection is discarded"
+  - test: "e2e/specs/F-04.03-every-page.spec.ts::every page carries a content security policy and forbids framing and content sniffing: the list, the sign-in form, a booking form, the cancel page and an unknown address @new-only"
 - id: AC3
   evidence:
-  - test: "test/integration/failures.test.ts::[A22] [A36] the failure page before the pages and the one inside them show the same title and main part"
-  - test: "test/integration/failures.test.ts::[A22] [QR-07] a failing query in a reachable database gives status 500 and a whole page in the layout (B-19 fixed)"
-  - test: "test/integration/failures.test.ts::[A22] [QR-07] a failure before the pages (the session store's table missing) gives status 500 and a whole page"
+  - test: "e2e/specs/F-04.03-every-page.spec.ts::no page shows a script error or a refused resource, and no page's script asks the server for anything: the list, the sign-in form, a failed sign-in, a booking form, a closed booking page, the cancel page and an unknown address"
 - id: AC4
   evidence:
-  - test: "test/integration/failures.test.ts::[A21] [QR-05] answers every page with only the sentence, status 200, headers kept"
-  - test: "test/integration/failures.test.ts::[A21] [S-04.01.09] with the debug setting on, the error text comes first, as text"
-  - test: "test/integration/failures.test.ts::[A21] [S-04.01.09] the error text is shown as text: markup in it is escaped, never run"
-  - test: "test/integration/failures.test.ts::[A21] [QR-05] the list: a connection lost during the page's own query gives only the sentence, status 200"
+  - artifact: docs/decisions/DR-14-no-test-only-routes.md
+  - artifact: docs/design-changes.md
 - id: AC5
   evidence:
-  - test: "test/integration/health.test.ts::[A20] [QR-21] answers 503 naming the database as failing within the check's limit, and keeps no stuck connection"
-  - test: "test/integration/health.test.ts::[A20] [QR-21] answers 503 naming the database as failing within the check's limit when a connection never completes"
-  - test: "test/integration/failures.test.ts::[A33] a transaction whose query passes the limit fails once, within the limit, and its connection is discarded"
-  - test: "test/integration/health.test.ts::[A20] [QR-21] a connection lost during the check's own query answers 503, stops nothing, and the next check answers 200"
-  - test: "test/integration/failures.test.ts::[A21] [A33] a transaction whose connection is lost fails with the loss, raises no uncaught error, and its connection is discarded"
-  - note: "Both fail (an uncaught 'Connection terminated unexpectedly' collected) when the 'error' listener is removed from databaseAnswers or withTransaction respectively; run locally 2026-12-07T11:58Z. The health limit is the pool's connection limit (CONNECT_LIMIT_MS), asserted in the A20 stall test."
-- id: AC6
-  evidence:
-  - test: "test/unit/booking-rules.test.ts::[A13] [S-03.01.07] keeps a note with NUL characters inside it, without them (PostgreSQL text cannot hold one)"
-  - test: "test/integration/booking.test.ts::[A13] [S-03.01.07] books a note with a NUL character inside it, as legacy does, and stores it without the NUL"
-  - note: "Legacy, 2026-12-07T11:05Z, under the legacy lock: signed in as the seeded member, posted dietary=sem-1-g2-a%00b to signup.php for seminars 6 and 7; both answered 'Thank you, your place is booked.' Legacy reset before and after. Legacy never shows the note on a page or in the mail (signup.php:20-47), so dropping the NUL is not observable."
+  - test: "e2e/specs/F-04.03-every-page.spec.ts::the site icon answers at the browser's default icon address @new-only"
+  - test: "e2e/specs/F-04.03-every-page.spec.ts::answers Not Found for an address that is not a page"
+  - artifact: docs/parity-proofs.md

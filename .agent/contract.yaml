@@ -1,68 +1,58 @@
-item: sem1-2nv
-stories: [S-04.03.01, S-04.03.02, S-03.01.07]
-title: Part review fixes G2 - failures (A21 after the settings read, the failure page and the database answer each drawn once, one query time limit, a NUL in the note)
+item: sem1-69j
+stories: [S-04.03.04, S-04.03.06]
+title: Part review fix group G3 - no test-only routes (DR-14 replaces DR-12's routes), the E2E header check, the E2E script and data-request check, render tests by HTML
 tier: standard
 tier_reason: >-
-  Stage 9 audit and economy findings on the failure paths: the error hook that design section 4 and spike S4 name
-  (entry.server.tsx handleError marking the request, the root middleware replacing the response), the database answer
-  built in one function for Express and the pages, the failure page's content in one component for both renderers, the
-  health check on pg's per-query limit with one timeout detector, and the dietary note's NUL characters. Code areas:
-  app/entry.server.tsx, app/root.tsx, app/failurePage.tsx, server/http/errors.server.ts, server/db/health.server.ts,
-  server/db/pool.server.ts, server/booking/booking.server.ts (dietaryNote). No migration, no session or data change.
-design: [A13, A20, A21, A22, A36]
+  Stage 9 findings 6.1, 1.1, 6.5 and 6.6 of the economy and fidelity review. Removes a configuration flag that
+  switched nothing on and records the decision that there are no test-only routes (a new decision record replacing
+  DR-12's route part, status not reviewed by the operator, with design-change entries for the reviewer to class).
+  Adds E2E checks: the security headers on page responses (new only), and on both applications that no page logs a
+  script error or CSP violation and that page scripts request nothing (A31). No page, route, migration or record
+  changes; the only application code touched is the configuration module (one field removed).
+design: [A15, A16, A18, A31]
 criteria:
   - id: AC1
     text: >-
-      A21: when PostgreSQL stops being reachable after the settings read of a request (the connection is cut during
-      the page's own query), the answer is only the database sentence with status 200, never the 500 page: on the list,
-      a seminar's booking page, a booking post, the cancel page, a sign-in post, and a page's data request.
+      [A16] [QR-16] The application has no test-only routes: every `/__test/…` address, read or sent, answers exactly
+      as an unknown address (404, the not-found page, the security headers), with `TEST_ROUTES=on` in the environment
+      or without it. No configuration field reads `TEST_ROUTES`.
     tests:
       - kind: integration
-        plan: test/integration/failures.test.ts, a proxy that cuts the connection when a chosen query passes through, one case per route.
+        plan: GET and POST to /__test/accounts, /__test/seminars, /__test/bookings and /__test/x with the variable set to on and absent, compared with an unknown address.
     evidence: [test]
   - id: AC2
     text: >-
-      A21: a page's own query that passes the query limit after the settings read also gives the sentence, and the
-      stuck connection is discarded.
+      [A18] [QR-20] On the new application, every page response a person opens (the list, the sign-in form, a booking
+      form, the cancel page, a not-found page) carries a content security policy, forbids framing and forbids content
+      sniffing.
     tests:
-      - kind: integration
-        plan: test/integration/failures.test.ts, the proxy stalls when the list's query passes through.
+      - kind: e2e
+        plan: A @new-only test in the S-04.03.04 describe of F-04.03 reads the headers of each page the browser opened.
     evidence: [test]
   - id: AC3
     text: >-
-      A22 and A36: the failure page's content (title, heading, sentence) is drawn by one component, used by the page
-      before the pages and by the pages' error boundary; both still give status 500 and a whole page in the layout, and
-      a failure that is not the database's still gives that page, not the sentence.
+      [A31] On both applications, no page a test opens logs a script error, an uncaught exception or a content security
+      policy violation, and no page's script asks the server for anything (no fetch, XHR, event source or web socket).
+      Every test checks this when it ends; one test walks every page and reads it.
     tests:
-      - kind: integration
-        plan: test/integration/failures.test.ts, the existing A22 cases plus one comparing the two renderers' title and main.
+      - kind: e2e
+        plan: The driver fixture reads the problems of the test's page when the test ends; a test in F-04.03 walks the pages and asserts none.
     evidence: [test]
   - id: AC4
     text: >-
-      A21 and A36: the database answer (log line, status, body, debug text first) is built by one function used by the
-      Express handler and the root middleware; the debug and escaping behaviour is unchanged.
+      The design says what is built: DR-14 records that there are no test-only routes (replacing DR-12's route part);
+      the design document's sections 4, 6.1, 6.3, 6.4, 8, 9 and 10 and statements A15 and A16 agree with it and with
+      render tests being integration tests of the rendered HTML; each change has an entry in docs/design-changes.md in
+      the same commit; e2e/COVERAGE.md names the tests that hold S-03.01.03 AC2 and S-03.03.04.
     tests:
-      - kind: integration
-        plan: the existing A21 cases in test/integration/failures.test.ts (Express path and pages path, debug on and off).
-    evidence: [test]
+      - kind: manual
+        plan: Read the diff; the design-change check passes in CI.
+    evidence: [artifact]
   - id: AC5
     text: >-
-      A20 and A21: one mechanism limits a database query and one function recognises a query that passed its limit:
-      the health check uses pg's per-query limit with what is left of its own limit, and still answers 503 within
-      that limit (5 s) for a database that stops answering on an open connection or never completes a connection,
-      leaving no stuck connection.
+      Regression: every existing unit, integration and E2E test still passes on the new application, and every changed
+      or added spec that runs on legacy passes there three times.
     tests:
-      - kind: integration
-        plan: test/integration/health.test.ts, the two A20 database cases unchanged.
-    evidence: [test]
-  - id: AC6
-    text: >-
-      A13: a dietary note with a NUL character inside it is booked, as legacy books it (legacy shows "your place is
-      booked"), and is stored without the NUL characters (PostgreSQL text cannot hold one); the trim and the cut are
-      unchanged.
-    tests:
-      - kind: unit
-        plan: test/unit/booking-rules.test.ts, dietaryNote with NUL inside.
-      - kind: integration
-        plan: test/integration/booking.test.ts, a booking post with dietary=a%00b stores the booking.
+      - kind: e2e
+        plan: The whole new suite locally; the changed spec files on legacy three times through the lock.
     evidence: [test]

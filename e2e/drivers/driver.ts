@@ -149,7 +149,20 @@ export interface Driver {
    * asked for again.
    */
   readBrokenStylesheetsAndImages(): Promise<string[]>;
+  /**
+   * What went wrong in the browser on every page this driver has opened so far, one line each: an error the page's
+   * scripts logged or did not catch, a content security policy refusal (the browser logs it as an error), and any
+   * request a page's script made to a server (fetch, XHR, event source, web socket) rather than the browser loading a
+   * page, a stylesheet, a script or an image. Empty when nothing did. A document answered with an error status is not
+   * counted here: the page itself says so.
+   */
+  readPageProblems(): Promise<string[]>;
+  /** The security headers of the page now shown, as the server sent them with it; null for a header it did not send. */
+  readPageSecurityHeaders(): Promise<PageSecurityHeaders>;
 }
+
+/** The headers by which a page tells the browser what it may load, whether it may be framed, and not to guess types. */
+export type PageSecurityHeaders = { contentSecurityPolicy: string | null; frameOptions: string | null; contentTypeOptions: string | null };
 
 /** What the server answered for one address asked for directly: its status and the text of the answer. */
 export type Fetched = { status: number; text: string };

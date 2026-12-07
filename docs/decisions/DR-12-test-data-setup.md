@@ -1,6 +1,6 @@
 # DR-12: How tests set up data on the new application
 
-Status: approved by the operator on PR #141 (review of 2026-12-07T06:44:03Z).
+Status: approved by the operator on PR #141 (review of 2026-12-07T06:44:03Z). Its test-only routes were not built and are replaced by [DR-14](DR-14-no-test-only-routes.md) (not reviewed by the operator); the sample-data script stands.
 
 Chosen alternative: b (with a sample-data script that mirrors legacy's).
 
@@ -339,3 +339,4 @@ never changed, under 200 records, one writer on legacy; each spec proven on lega
 
 - Created in the design pull request.
 - After approval: status line updated to record the operator's approval.
+- After approval (part review, stage 9): status line names DR-14, which replaces the test-only routes; decision and summary unchanged. Logged in `docs/design-changes.md` (entry 9).
