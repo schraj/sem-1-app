@@ -9,3 +9,4 @@ stage 7 (parity specs, spec lint; PRs #145, #148, #149)	~22	~5	~10 (spec-lint re
 stage 9 part review (trace, audit, economy, bite checks, records; fix items in item-times)	~30	~20	~45 (reviewer audit, economy review and the per-PR re-checks)	0	~15 (coordinating five fix groups and two bite agents)
 stage 10 parity-full run, triage, parity-final (#176), CI cost	~10	~22 (two parity-full runs)	0	~25 (the per-criterion count of 74 stories)	0
 stage 11 closing reviews to the gate (README newcomer test, its fixes, requirements page)	~10	~4	0	0	~8 (the newcomer run)
+stage 12 fix round (triage and comments on #180-#192; the two fixes are in item-times)	~40	0	0	0	~5 (reading legacy and comparing the two mail catchers for #192)
