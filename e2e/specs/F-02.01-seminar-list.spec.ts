@@ -1,9 +1,11 @@
-import { test, expect, SEMINARS, listDate, seededRows } from "../fixtures";
+import { test, expect, accountsFor, SEMINARS, listDate, seededRows } from "../fixtures";
 import type { Seminar } from "../fixtures";
 
 const { dataManagement, presenting, copyright, ethics, statistics, openAccess, grantProposals, spreadsheets } = SEMINARS;
 
-// The tests of this feature that also sign in or open a booking page are in e2e/pending/ until those pages are built.
+const { sarah } = accountsFor["F-02.01"];
+
+// The tests of this feature that open a booking page are in e2e/pending/ until it is built.
 
 /** A seeded seminar's row as the list shows it, with the places it shows. */
 const row = (seminar: Seminar, places: string) =>
@@ -41,6 +43,16 @@ test.describe("[S-02.01.01] See which seminars are coming up", () => {
     expect(seededRows(list.rows)).toHaveLength(6);
     const page = await driver.readPage();
     expect(page.links.filter((l) => /next|previous|more|page \d/i.test(l))).toEqual([]);
+  });
+  test("shows the same list to a signed-in member of staff as to a visitor", async ({ driver }) => {
+    await driver.openSite();
+    const signedOut = await driver.readSeminarList();
+    await driver.signInAs(sarah);
+    await driver.openSite();
+    const signedIn = await driver.readSeminarList();
+    expect(seededRows(signedIn.rows)).toEqual(seededRows(signedOut.rows));
+    expect(signedIn.heading).toBe("Upcoming seminars");
+    expect(signedIn.columns).toEqual(signedOut.columns);
   });
 });
 
@@ -83,6 +95,14 @@ test.describe("[S-02.01.03] What the list shows for each seminar", () => {
       "Practical session, you will give a short talk",
       "What you can and cannot put on the course pages",
     ]) expect(shown).not.toContain(description);
+  });
+  test("does not say that the signed-in person has a place, nor that booking has closed", async ({ driver }) => {
+    // Sarah has a place on today's seminar, for which booking has closed.
+    await driver.signInAs(sarah);
+    await driver.openSite();
+    const list = await driver.readSeminarList();
+    expect(list.rows.find((r) => r.title === dataManagement.title)).toEqual(COMING()[0]);
+    expect(list.blocks.join(" ")).not.toMatch(/booked|closed|your place/i);
   });
 });
 

@@ -1,38 +1,91 @@
-contract: sem1-6db
+contract: sem1-cpb
 criteria:
 - id: AC1
   evidence:
-  - test: 'test/integration/list.test.ts::[A26] [QR-01] lists from today in the site zone: just after midnight in London (still yesterday in UTC), yesterday''s seminar is gone'
-  - test: e2e/specs/F-02.01-seminar-list.spec.ts::lists every seminar dated today or later, and none dated before today, without signing in @smoke
-  - test: e2e/specs/F-02.01-seminar-list.spec.ts::keeps today's seminar on the list although booking for it has closed
-  - test: e2e/specs/F-02.01-seminar-list.spec.ts::shows all coming seminars on one page, with no paging
+  - test: test/integration/sign-in.test.ts::[A2] [S-01.01.01] a matching address and password sign in, redirect to the list, and record the time; the count is cleared
+  - test: test/integration/sign-in.test.ts::[A2] [S-01.01.01] ignores spaces around the address and its ASCII letter case
+  - test: test/integration/sign-in.test.ts::[A2] [S-01.01.01] the password must match as typed
+  - test: test/integration/sign-in.test.ts::[A2] an account stored with capital letters signs in (B-05 fixed)
+  - test: test/integration/sign-in.test.ts::[A2] prefers an exact match over one without regard to case, even with a lower id
+  - test: test/integration/sign-in.test.ts::[A2] among matches without regard to case, uses the lowest id
+  - test: test/unit/sign-in-rules.test.ts::[A2] [S-01.01.01] is trimmed of the characters legacy trims and its ASCII letters lower-cased, nothing else
+  - test: e2e/specs/F-01.01-sign-in.spec.ts::a matching email address and password go to the seminar list, signed in, with no message @smoke
+  - test: e2e/specs/F-01.01-sign-in.spec.ts::spaces around the email address and its letter case are ignored
+  - test: 'e2e/specs/F-01.01-sign-in.spec.ts::the password must match as typed: another letter case or added spaces fail'
+  - test: e2e/specs/F-01.01-sign-in.spec.ts::an account marked inactive signs in and is shown as signed in
 - id: AC2
   evidence:
-  - test: 'test/integration/list.test.ts::orders by date, then by title in byte order: capitals before lower case, accented letters after z'
-  - test: e2e/specs/F-02.01-seminar-list.spec.ts::orders the seminars by date, earliest first
-  - test: e2e/specs/F-02.01-seminar-list.spec.ts::orders seminars on the same date by title, not by start time
+  - test: test/integration/sign-in.test.ts::[A2] [S-01.01.02] answers every failure with status 200 and the same page, the address trimmed and lower-cased and no password
+  - test: test/integration/sign-in.test.ts::[A2] [S-01.01.08] a failure leaves the session as it was
+  - test: test/unit/sign-in-verifications.test.ts::[A2] an unknown address takes one verification and changes no account
+  - test: test/unit/sign-in-verifications.test.ts::[A2] [A3] a locked account takes one verification, against no hash of its own, and is not counted
+  - test: test/unit/sign-in-verifications.test.ts::[A2] [A3] a wrong password takes one verification and is counted; the right one clears the count and gives the unit back
+  - test: test/unit/sign-in-verifications.test.ts::[A2] empty fields take one verification like any other failure
+  - test: test/unit/sign-in-verifications.test.ts::[A4] a blocked address takes no verification and reads no account, even with the right password
+  - test: e2e/specs/F-01.01-sign-in.spec.ts::an email address that belongs to no account gets the one message and the form again, not signed in
+  - test: e2e/specs/F-01.01-sign-in.spec.ts::a wrong password gets the same page as an email address that belongs to no account
+  - test: e2e/specs/F-01.01-sign-in.spec.ts::empty fields get the one message
+  - test: e2e/specs/F-01.01-sign-in.spec.ts::after a failure the email address is offered again trimmed and lower-cased, and the password is empty
+  - test: e2e/specs/F-01.01-sign-in.spec.ts::a dozen failed attempts from one browser with addresses of no account each get the one message, and the browser can still sign in
+  - test: e2e/specs/F-01.01-sign-in.spec.ts::a failed attempt while signed in leaves the sign-in as it was
 - id: AC3
   evidence:
-  - test: test/unit/time.test.ts::[S-02.01.03] writes a date as legacy's list does (PHP `D j M Y`), for every weekday and month, in English
-  - test: test/integration/list.test.ts::shows the date as the list writes it, time, title and room as stored, and a Sign up link to the seminar's booking page
-  - test: e2e/specs/F-02.01-seminar-list.spec.ts::shows each seminar's date, start time, title, room and places as recorded
-  - test: e2e/specs/F-02.01-seminar-list.spec.ts::heads the columns Date, Time, Seminar, Room and Places
-  - test: e2e/specs/F-02.01-seminar-list.spec.ts::does not show the seminars' descriptions
+  - test: test/integration/sign-in.test.ts::[A3] [S-01.01.04] four wrong passwords and the right one sign in; the fifth locks for 15 minutes from that attempt
+  - test: test/integration/sign-in.test.ts::[A3] [S-01.01.04] attempts while locked are not counted and do not move the time
+  - test: 'test/integration/sign-in.test.ts::[A3] [S-01.01.05] the count is not cleared when the lock ends: one more wrong password locks again'
+  - test: test/integration/sign-in.test.ts::[A3] a burst of simultaneous wrong passwords on one account counts no more than the maximum and stays locked
+  - test: test/unit/sign-in-verifications.test.ts::[A3] an account whose lock has run out (15 minutes after the last wrong password) is checked again
+  - test: e2e/specs/F-01.01-sign-in.spec.ts::four wrong passwords followed by the right one sign in
 - id: AC4
   evidence:
-  - test: test/integration/list.test.ts::shows '<n> left' below the capacity, '1 left', and 'Full' at or over it; cancelled bookings do not count
-  - test: e2e/specs/F-02.01-seminar-list.spec.ts::shows the places left as '<n> left' and a seminar with no places left as 'Full'
+  - test: test/integration/sign-in-limit.test.ts::[A4] [QR-14] allows the limit's number of failures, then refuses every attempt, the right password too, as a failure, without touching the account
+  - test: test/integration/sign-in-limit.test.ts::[A4] gives the unit back on a success, so only failures count
+  - test: test/integration/sign-in-limit.test.ts::[A4] logs one line naming the blocked address, without the email
+  - test: test/integration/sign-in-limit.test.ts::[A4] counts simultaneous failures without exceeding the limit
+  - test: test/integration/sign-in-limit.test.ts::[A4] counts two client addresses apart (127.0.0.1 and ::1)
+  - test: test/integration/sign-in-limit.test.ts::[A4] answers the error page when the limiter's store fails, and signs nobody in
+  - test: test/unit/sign-in-verifications.test.ts::[A4] takes the unit before the password is checked
+  - test: test/unit/sign-in-rules.test.ts::[A4] counts an IPv4 address by itself, also when it arrives mapped into IPv6
+  - test: test/unit/sign-in-rules.test.ts::[A4] counts an IPv6 address by its /64 network
 - id: AC5
   evidence:
-  - test: test/integration/list.test.ts::shows the date as the list writes it, time, title and room as stored, and a Sign up link to the seminar's booking page
-  - test: e2e/specs/F-02.01-seminar-list.spec.ts::gives every listed seminar a 'Sign up' link, full and closed ones included
+  - test: test/integration/sign-in.test.ts::[A5] issues a new session identifier at sign-in; the one held before is not signed in
+  - test: test/integration/sign-in.test.ts::[A5] [S-01.01.08] signing in as another account replaces the current one
+  - test: e2e/specs/F-01.01-sign-in.spec.ts::signing in as another account replaces the current one, with no need to sign out
+  - test: e2e/specs/F-01.01-sign-in.spec.ts::the sign-in form is offered to a signed-in person, and the page still shows who is signed in
 - id: AC6
   evidence:
-  - test: test/integration/list.test.ts::says 'There are no seminars planned at the moment.' and shows no table, with no seminars or only past ones
+  - test: test/unit/sign-in-rules.test.ts::[A7] follows a path inside the application as given
+  - test: test/unit/sign-in-rules.test.ts::[A7] [S-01.01.11] sends any other destination to the list (B-01, B-02 fixed)
+  - test: test/unit/sign-in-rules.test.ts::[A7] keeps an empty destination empty, as legacy redirects to the empty address
+  - test: test/unit/sign-in-rules.test.ts::[A7] reads the destination from the cookie named next, else the form, else the address, else the list
+  - test: test/unit/sign-in-rules.test.ts::[A7] [S-01.01.11] reads a destination sent as a list as Array when signing in, and as nothing on the form
+  - test: test/integration/sign-in.test.ts::[A7] follows a path inside the application exactly as given
+  - test: 'test/integration/sign-in.test.ts::[A7] [S-01.01.11] sends another site''s address, a scheme-less one, javascript: or a line break to the list (B-01, B-02 fixed)'
+  - test: test/integration/sign-in.test.ts::[A7] [S-01.01.11] redirects an empty destination to the empty address, with an empty body
+  - test: test/integration/sign-in.test.ts::[A7] [S-01.01.11] redirects a destination sent as a list to Array, unresolved
+  - test: test/integration/sign-in.test.ts::[A7] [S-01.01.11] takes the cookie named next over the form, and the form over the address
+  - test: test/integration/sign-in.test.ts::[A7] [S-01.01.10] the form carries the destination from the cookie or the address, the list by default, nothing for a list
+  - test: e2e/specs/F-01.01-sign-in.spec.ts::a destination on another site, with or without its scheme, leads to the seminar list instead @new-only
+  - test: e2e/specs/F-01.01-sign-in.spec.ts::a destination containing a line break leads to the seminar list, signed in @new-only
+  - test: e2e/specs/F-01.01-sign-in.spec.ts::an empty destination leaves the person signed in, on an empty page
+  - test: 'e2e/specs/F-01.01-sign-in.spec.ts::a destination sent as a list in the sign-in address is not carried by the form: the person is left signed in, on an empty page'
 - id: AC7
   evidence:
-  - test: test/integration/list.test.ts::[A26] [A27] follows the timezone setting, changed by SQL, on the next request
+  - test: test/integration/cross-site.test.ts::[A8] [QR-24] refuses a sign-in sent from another site with 403 and one line of plain text, signing nobody in
+  - test: test/integration/cross-site.test.ts::[A8] refuses the sign-in's data request and a submission to any other address alike
+  - test: test/integration/cross-site.test.ts::[A8] accepts a submission from the site itself, or one with neither header (an old browser)
+  - test: test/integration/cross-site.test.ts::[A8] does not refuse a page opened from another site's link (GET)
+  - test: e2e/specs/F-01.01-sign-in.spec.ts::a sign-in form submitted from another site's page signs nobody in @new-only
 - id: AC8
   evidence:
+  - test: e2e/specs/F-01.01-sign-in.spec.ts::is headed Sign in and asks for an email address and a hidden password @smoke
+  - test: e2e/specs/F-01.01-sign-in.spec.ts::opened afresh, the form is empty, with one Sign in button and the help line under it
+  - test: e2e/specs/F-01.01-sign-in.spec.ts::text that is not an email address is accepted by the form and answered with the one message
+  - test: 'e2e/specs/F-01.01-sign-in.spec.ts::opening the sign-in page changes nothing: a signed-in person stays signed in'
+  - test: e2e/specs/F-01.01-sign-in.spec.ts::the sign-in page says whom to email, and offers no link to reset a password or create an account
+- id: AC9
+  evidence:
+  - test: test/integration/sign-in.test.ts::[A17] never builds the redirect from a request header
+  - test: test/integration/sign-in.test.ts::[A19] no log line holds the password or the address typed, failed or successful
   - test: test/unit/eslint-rules.test.ts::[A37] refuses page code importing the data-access layer or a server module that is not *.server
-  - test: test/unit/eslint-rules.test.ts::[A34] refuses the clock, local-time dates and Luxon outside the time module

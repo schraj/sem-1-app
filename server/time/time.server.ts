@@ -49,6 +49,11 @@ export function nowPlusDays(zone: string, days: number): Date {
   return DateTime.fromJSDate(now(), { zone }).plus({ days }).toJSDate();
 }
 
+/** The seconds of elapsed time from a moment to now (legacy's `time() - $moment`). */
+export function secondsSince(moment: Date): number {
+  return (now().getTime() - moment.getTime()) / 1000;
+}
+
 /** The moment this many seconds of elapsed time after another. */
 export function plusSeconds(moment: Date, seconds: number): Date {
   return new Date(moment.getTime() + seconds * 1000);
