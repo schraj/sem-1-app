@@ -342,7 +342,9 @@ What parity cannot cover, and what holds it instead:
 - **Reloading a form's result** (S-03.01.08 AC4, S-03.01.11 AC4, S-03.03.03 AC3, S-01.01.02): once hydrated, React
   Router turns the reload into a GET (spike S4). Specs reload only after the page has finished loading, on both
   applications, so the new application's outcome is the hydrated one every time; it is an `approved-change`
-  difference, approved by the owner on #197 (section 14), and those specs' new-side results are listed as exceptions.
+  difference, approved by the owner on #197 (section 14). Only the booking reload shows a different outcome: its
+  legacy pin and a test of the new outcome are listed as exceptions. The cancel and sign-in reload specs assert what
+  both applications show, pass on both, and need no exception.
 - **Raw mail headers and envelope** (S-03.02.05): the parity mail spec compares what a reader sees and the header set;
   the envelope sender difference is an `approved-change`, approved by the owner on #197 (#139), and its specs on
   both sides are listed as exceptions.

@@ -303,5 +303,5 @@ On `main` as `ab32d0c` (the squash merge of PR #169); the commits named above ar
 - **Why, and who found it:** the owner on #197
   (https://github.com/schraj/sem-1-app/issues/197#issuecomment-7489817736), answering #160: "count both as
   `approved-change`. I do not want legacy's reload back."
-- **Reviewer's class:** pending (the reviewer classes it on this PR)
+- **Reviewer's class:** `same` (schraj-agentic-reviewer, PR #200 review 6227036113: the built behaviour, every statement and commitment, and both decision records' decisions and summaries are unchanged; only the kind of the D-17 and D-19 differences changes, decided by the owner on #197, and the new-side behaviour is now also held by E2E tests).
 - **Second reviewer's class:** second reviewer unavailable: Codex usage limit (`docs/second-reviewer-log.md`).
