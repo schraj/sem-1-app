@@ -10,7 +10,7 @@
     "build": "react-router build",
     "start": "NODE_ENV=production node --env-file-if-exists=.env --import tsx server/main.ts",
     "typecheck": "react-router typegen && tsc",
-    "lint": "eslint .",
+    "lint": "eslint . && node e2e/lint/spec-lint.mjs",
     "test": "vitest run",
     "test:ci": "vitest run --reporter=default --reporter=junit --outputFile.junit=\"$JUNIT_OUTPUT\"",
     "migrate": "node --env-file-if-exists=.env --import tsx scripts/migrate.ts",

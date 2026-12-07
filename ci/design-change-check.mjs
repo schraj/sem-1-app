@@ -2,7 +2,7 @@
 // After the operator's approval of the design, every commit that changes docs/system-design.md or a decision record
 // must be named in an entry of docs/design-changes.md at the pull request's head (the brief, stage 9.5): the entry's
 // heading names the commit by its short id (7 characters), and the entry has a line `- **Sections changed:** …` that
-// names at least one section (`§10`, `section 10`, `10.2`) or statement (`A12`) or decision record (`DR-07`). There
+// names at least one section (`§10`, `section 10`, `10.2`, `10 ("title")`) or statement (`A12`) or decision record (`DR-07`). There
 // is no exemption: a commit that changes the design is a design change.
 // With REQUIRE_CLASSES=on (from the end of the part review), every entry must also have a reviewer's class.
 //   node ci/design-change-check.mjs --base <sha> --head <sha>
@@ -18,7 +18,9 @@ const DESIGN = ['docs/system-design.md', 'docs/decisions'];
 const commits = git('log', '--format=%H', `${base}..${head}`, '--', ...DESIGN).split('\n').filter(Boolean);
 const log = existsSync('docs/design-changes.md') ? readFileSync('docs/design-changes.md', 'utf8') : '';
 const entries = log.split(/^## /m).slice(1);
-const NAMES_A_PART = /(§\s*\d+|\bsections?\s+\d+|\b\d{1,2}(\.\d+)+\b|\b\d{1,2}\b|\bA\d+\b|\bDR-\d+\b)/;
+// A section is named as `§10`, `section 10`, `10.2`, or `10 ("its title")`; a statement as `A12`; a record as `DR-07`.
+// A bare number is not enough ("a few, maybe 3 lines" names nothing).
+const NAMES_A_PART = /(§\s*\d+|\bsections?\s+\d+|\b\d{1,2}(\.\d+)+\b|\b\d{1,2}\s+\(["“]|\bA\d+\b|\bDR-\d+\b)/;
 const missing = [];
 for (const sha of commits) {
   const msg = git('log', '-1', '--format=%B', sha);
