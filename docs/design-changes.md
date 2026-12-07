@@ -278,3 +278,31 @@ On `main` as `ab32d0c` (the squash merge of PR #169); the commits named above ar
   built and justified but §6.1 did not mention them; asked for again on PR #169 (review 6220675589).
 - **Reviewer's class:** `same` (schraj-agentic-reviewer, PR #169 review 6221186682: it documents behaviour already built, `assetNotFound` and `errorHandler`, and changes no statement).
 - **Second reviewer's class:** second reviewer unavailable: Codex usage limit (`docs/second-reviewer-log.md`).
+
+## 15. Redirects from legacy's three page addresses: DR-15 replaces DR-11 in part (commit `2da96d9`)
+
+- **Sections changed:** §1, §3 (the decisions table: DR-15 added), §6.1 (the opening paragraph; three rows added; the
+  "anything else" row), §14 (the new addresses), §17 (A38, DR-15), statements A17 and A38 (new); new record DR-15;
+  DR-11's status line and change log.
+- **What was approved, quoted:**
+  - DR-11's decision: "Legacy's addresses are not answered."
+  - §6.1: "| anything else, legacy's `.php` addresses included | no | `404` with a not-found page in the site's layout
+    | | S-04.03.10 |".
+  - §14: "the new addresses: legacy's `.php` addresses answer \"not found\"".
+  - A17: "A redirect within the application (after sign-in, after sign-out, for repeated slashes, to the list) names a
+    path only."
+- **What is now:** a GET or HEAD of `/index.php`, `/login.php` or `/signup.php` answers 301 to `/`, to `/sign-in` with
+  the query carried, or to `/seminars/<the last id as one encoded path segment>` (`/seminars` without one), before the
+  session (`server/http/legacyAddresses.server.ts`, mounted in `server/app.ts`). `/cancel.php`, `/logout.php`, other
+  legacy files and other spellings of the three paths answer 404 as before; a form sent to an old address gets the 405
+  failure page as before. New statement A38 [commitment]; A17 adds "from a legacy page address" to the redirects that
+  name a path only. DR-15 records the decision; DR-11's decision and summary are unchanged and its status line names
+  DR-15. Tests: `test/integration/legacy-addresses.test.ts` (12 tests, "[A38] …", failing before the change), and one
+  parity test per feature ("an old bookmark of …" in F-01.01 `[S-01.01.10]`, F-02.01 `[S-02.01.01]`, F-03.01
+  `[S-03.01.03]`), proven on legacy three times (2026-12-07T17:49:57Z, 17:49:59Z, 17:50:01Z,
+  `sem-1-runlog/legacy-runs.log`) and passing on the new application.
+- **Why, and who found it:** the owner on #197 (item 4, #196;
+  https://github.com/schraj/sem-1-app/issues/197#issuecomment-7489817736): "yes, permanent redirects from the three
+  page addresses (list, sign-in, booking page). Old cancel links: leave as they are."
+- **Reviewer's class:** pending (the reviewer classes it on this PR)
+- **Second reviewer's class:** second reviewer unavailable: Codex usage limit (`docs/second-reviewer-log.md`).

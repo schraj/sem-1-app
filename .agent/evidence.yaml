@@ -1,7 +1,25 @@
-contract: sem1-qyb
+contract: sem1-e12
 criteria:
 - id: AC1
   evidence:
-  - test: "test/integration/body-limit.test.ts::refuses a body declared larger than the limit on /sign-in, with 413 and no session"
-  - test: "test/integration/body-limit.test.ts::refuses a body sent without a declared length on /cancel, with 411"
-  - test: "test/integration/body-limit.test.ts::still reads an ordinary form"
+  - test: "test/integration/legacy-addresses.test.ts::[A38] [S-02.01.01] /index.php answers 301 to the list, whatever its query"
+  - test: "test/integration/legacy-addresses.test.ts::[A38] [S-01.01.10] /login.php answers 301 to /sign-in with its query carried over, so a next in the address still works"
+  - test: "test/integration/legacy-addresses.test.ts::[A38] [S-03.01.01] /signup.php?id= answers 301 to that seminar's booking page, which shows it to a signed-in member"
+  - test: "test/integration/legacy-addresses.test.ts::[A38] [S-03.01.02] the id is handed to the booking page as given, so its own reading of the number decides"
+  - test: "test/integration/legacy-addresses.test.ts::[A38] [S-03.01.02] a missing, empty or unreadable id ends at the list, as an unknown seminar does"
+  - test: "test/integration/legacy-addresses.test.ts::[A38] [A1] a signed-out bookmark of a booking page leads to sign-in and back to that booking page"
+  - test: "test/integration/legacy-addresses.test.ts::[A38] HEAD is redirected as GET is, with no body"
+- id: AC2
+  evidence:
+  - test: "test/integration/legacy-addresses.test.ts::[A38] [A17] the Location is a path on this site, never built from the Host or forwarded headers"
+  - test: "test/integration/legacy-addresses.test.ts::[A38] [A17] no old address becomes an open redirect"
+  - test: "test/integration/legacy-addresses.test.ts::[A38] [A18] the redirect carries the security headers and sets no session cookie"
+- id: AC3
+  evidence:
+  - test: "test/integration/legacy-addresses.test.ts::[A38] old cancel links, sign-out and every other legacy file still answer not found"
+  - test: "test/integration/legacy-addresses.test.ts::[A38] a form sent to an old address is not redirected: it gets the 405 answer any unknown address gives a form"
+- id: AC4
+  evidence:
+  - test: "e2e/specs/F-01.01-sign-in.spec.ts::an old bookmark of the sign-in page /login.php shows the sign-in form, and signing in there goes to the list"
+  - test: "e2e/specs/F-02.01-seminar-list.spec.ts::an old bookmark of the list's address /index.php shows the list"
+  - test: "e2e/specs/F-03.01-booking.spec.ts::an old bookmark of a booking page /signup.php?id= asks a visitor to sign in, then shows that seminar's booking page"

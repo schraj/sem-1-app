@@ -9,7 +9,7 @@ Sources: `docs/system-design.md` sections 7, 8 and 14 (approved on PR #141), `do
 **Status:** written before the work items; each entry says which work item builds it, and the work item adds its
 tests and exceptions. True at the commit that last changed this file.
 
-## approved-change: the operator's floor and the new look
+## approved-change: the operator's floor, the new look and the owner's decisions (#197)
 
 | Id | Difference | Item | Built by | Tests |
 |---|---|---|---|---|
@@ -17,6 +17,7 @@ tests and exceptions. True at the commit that last changed this file.
 | D-02 | Every response carries a content security policy, forbids framing and content sniffing, and is marked not to be stored; legacy sends none of these headers. | QR-20; B-20; A18 | scaffold (#144) and every page | A18 |
 | D-03 | Repeated sign-in attempts from one network address are limited (DR-10's figures), besides legacy's per-account lock; past the limit every attempt from that address gets the one failure message. Legacy has no limit by address (S-01.01.06 AC2). | QR-14; DR-10 | W3 | QR-14 |
 | D-04 | A health address (`/health`) answers 200 or 503 naming its checks; legacy has none. The application also warns at start when the mail relay offers authentication and no credentials are configured (A24). | QR-21; A20; A24 | W7b (sem1-03q) | QR-21; `test/integration/health.test.ts` |
+| D-16 | New addresses without `.php` (`/`, `/sign-in`, `/sign-out`, `/seminars/<number>`, `/bookings`, `/cancel?token=`). Legacy's three page addresses redirect permanently (301, for GET and HEAD) to the new ones: `/index.php` to the list, `/login.php` to the sign-in page with its query (and so its `next`) carried, `/signup.php?id=` to that seminar's booking page; the address bar then shows the new address. Legacy's old cancel links (`/cancel.php?id=`), its sign-out address and its other files answer "not found", and a form sent to an old address is not redirected (it gets the 405 failure page). The seminar number is read from the path (booking page) or the form (submission) only, so legacy's `id` cookie and its form-over-address precedence no longer apply (S-03.01.02 AC4, AC5). | The operator on PR #141: "don't keep the legacy .php in the urls" (DR-11); the owner on #197 (item 4, #196; https://github.com/schraj/sem-1-app/issues/197#issuecomment-7489817736): "yes, permanent redirects from the three page addresses (list, sign-in, booking page). Old cancel links: leave as they are." (DR-15, A38) | W2-W6 (the addresses); answers round, sem1-e12 (the redirects) | A38; `test/integration/legacy-addresses.test.ts`; the "old bookmark" tests in F-01.01, F-02.01, F-03.01 (both applications) |
 
 ## legacy-bug: defects fixed, each with a legacy pin and a test of the new behaviour
 
@@ -49,7 +50,6 @@ None yet. A spec that only one application can run is listed here with its reaso
 
 | Id | Difference | Why | Recommendation |
 |---|---|---|---|
-| D-16 | New addresses without `.php` (`/`, `/sign-in`, `/sign-out`, `/seminars/<number>`, `/bookings`, `/cancel?token=`); legacy's addresses answer "not found". The seminar number is read from the path (booking page) or the form (submission) only, so legacy's `id` cookie and its form-over-address precedence no longer apply (S-03.01.02 AC4, AC5). | The operator on PR #141: "don't keep the legacy .php in the urls" (DR-11). | Keep. Old bookmarks and links in mails already sent stop working; the owner may want redirects from the old addresses. |
 | D-17 | Once a page has loaded, reloading a booking, cancel or sign-in result sends a GET instead of the form again: a booking result reloads as the seminar list (legacy repeats the attempt: "You already have a place on this seminar."), a cancel result reloads as "could not be found" (as legacy's second confirmation), a refused sign-in reloads as the form with its destination and no message (legacy counts another attempt). Nothing is booked, cancelled or counted by the reload. | The operator on PR #141: "Let's use react router." (DR-02, spike S4). | Keep: no outcome a member relies on changes. |
 | D-18 | The administrator's SQL differs: the seminar date is a date column, times are timestamps instead of epoch numbers, `password_hash` is set by the password script, optional text is empty text instead of `NULL`. | #138 (agreed by the operator). | Keep; the README's administration commands are rewritten for it. |
 | D-19 | The mail's envelope sender is the configured sender, not the web server's account. | #139 (agreed by the operator). | Keep: an undeliverable mail then returns to the organization. |

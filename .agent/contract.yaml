@@ -1,19 +1,48 @@
-item: sem1-qyb
-stories: []
-title: Fix round - request bodies have a bound (findings #180, #188)
+item: sem1-e12
+stories: [S-01.01.10, S-02.01.01, S-03.01.01, S-03.01.02, S-03.01.03, S-04.03.10]
+title: Answers round - permanent redirects from legacy's three page addresses (#196, D-16; the owner on #197)
 tier: standard
 tier_reason: >-
-  Closing-review findings #180 and #188 (medium): Express parses no body and pages read the form from the request
-  stream, with no bound, so anyone could post hundreds of megabytes to /sign-in or /cancel and exhaust memory. One
-  middleware before the session refuses a body declared larger than legacy's PHP limit (8 MB) or sent without a
-  declared length. No form a person can fill in comes near it; no page, statement or parity result changes.
-design: [A18]
+  The owner answered item 4 on #197: legacy's list, sign-in and booking page addresses (/index.php, /login.php,
+  /signup.php) redirect permanently to the new ones; old cancel links stay as they are. One Express middleware before
+  the session (server/http/legacyAddresses.server.ts) answers GET and HEAD of the three paths with a 301 whose Location
+  is a path built from a fixed table and the request's query only. It touches the address statements (A17, A38 new),
+  the headers (A18) and the sign-in-first rule (A1) through the booking page it hands on to; a new decision record
+  (DR-15) replaces DR-11 in part. Every other address, and any form sent to an old one, answers as before.
+design: [A38, A17, A18, A1]
 criteria:
   - id: AC1
     text: >-
-      A POST to any address with a body declared larger than 8 MiB is answered 413 before the body is read, with no
-      session written; one sent without a declared length (chunked) is answered 411; an ordinary form still works.
+      A GET or HEAD of /index.php (any query) answers 301 to /; of /login.php answers 301 to /sign-in with the query
+      carried as it is, so a next in the address reaches the sign-in form; of /signup.php answers 301 to
+      /seminars/<the last id, encoded as one path segment>, or /seminars when there is no id, so the booking page's own
+      reading decides and an unreadable or unknown id ends at the list.
     tests:
       - kind: integration
-        plan: real HTTP requests to /sign-in, /cancel and /bookings with a 9 MiB declared body (only its start sent), a chunked body, and an ordinary form.
+        plan: supertest against the whole application, signed in and out, following each Location.
+    evidence: [test]
+  - id: AC2
+    text: >-
+      Every Location is a path on this site (one leading slash, no scheme or host), never built from Host or forwarded
+      headers; no query to an old address makes it lead off the site; the redirect carries the security headers and
+      sets no session cookie.
+    tests:
+      - kind: integration
+        plan: Host and X-Forwarded-Host set to another site; ids and next values of //host, /\host, https://host, CR LF.
+    evidence: [test]
+  - id: AC3
+    text: >-
+      Not redirected: /cancel.php, /logout.php, legacy's other files and other spellings of the three paths answer
+      404 as before; a form sent to an old address gets the 405 failure page any unknown address gives a form.
+    tests:
+      - kind: integration
+        plan: GET of each address and POST of each old page address.
+    evidence: [test]
+  - id: AC4
+    text: >-
+      A person following an old bookmark sees the same page on both applications: /login.php the sign-in form,
+      /index.php the list, /signup.php?id= sign-in and then that seminar's booking page.
+    tests:
+      - kind: e2e
+        plan: one parity test in each of F-01.01, F-02.01 and F-03.01 through the driver's openOldBookmark, proven on legacy three times.
     evidence: [test]
