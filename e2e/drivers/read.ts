@@ -114,6 +114,7 @@ export async function readMailsTo(api: APIRequestContext, mailURL: string, email
       subject: value("subject"),
       body,
       headerNames: headers.map(([n]) => n),
+      headers,
       raw,
     });
   }

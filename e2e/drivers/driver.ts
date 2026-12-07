@@ -45,6 +45,8 @@ export type Mail = {
   body: string;
   /** The header names the message carries, as received (lower-cased), in order. */
   headerNames: string[];
+  /** The headers as received, in order: each name lower-cased, with its value (folded lines joined). */
+  headers: Array<readonly [name: string, value: string]>;
   /** The full message as received. */
   raw: string;
 };
