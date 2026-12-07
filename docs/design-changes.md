@@ -278,3 +278,29 @@ On `main` as `ab32d0c` (the squash merge of PR #169); the commits named above ar
   built and justified but §6.1 did not mention them; asked for again on PR #169 (review 6220675589).
 - **Reviewer's class:** `same` (schraj-agentic-reviewer, PR #169 review 6221186682: it documents behaviour already built, `assetNotFound` and `errorHandler`, and changes no statement).
 - **Second reviewer's class:** second reviewer unavailable: Codex usage limit (`docs/second-reviewer-log.md`).
+
+## 14. A23: the booking page says when the confirmation could not be sent (commit `86d045c`)
+
+- **Sections changed:** §16 A23 (a commitment; the mark kept), §6.2 (one sentence added), §14 (the list of kept
+  legacy behaviour: B-11's wording no longer kept); DR-07's change log (its decision and summary unchanged).
+- **What was approved, quoted:** A23: "The confirmation is sent once, after the booking is committed. If sending fails
+  or times out (timeouts: DR-07), the booking stands, the failure is logged, the member sees the same confirmation
+  page, and nothing is retried." §14: "Kept although it looks wrong (the defects rule; #140): … B-11, …".
+- **What is now:** A23: the confirmation is still sent once, after the commit, within DR-07's time limits, and the
+  result page is sent only once the relay has taken the mail or sending has failed. If sending fails, is refused or
+  times out, the booking stands, the failure is logged, nothing is retried, and the page says "Thank you, your place
+  is booked. The confirmation could not be sent to <email>." instead of legacy's claim that it was sent; when the
+  relay takes the mail the page is legacy's. The sender reports whether the relay took the mail
+  (`server/mail/confirmation.server.ts` `sendConfirmation`), the booking passes it on
+  (`server/booking/booking.server.ts`, `mailSent`), and the page words the result from it (`app/bookingPage.tsx`).
+  Tests: `test/integration/booking-mail-failure.test.ts` (relay's port closed, a silent relay, a relay refusing the
+  recipient, and a relay taking the mail with legacy's wording) and `test/integration/booking.test.ts` ("[A23] [QR-06]
+  keeps the booking and says the confirmation could not be sent when the relay refuses the mail; one log line, nothing
+  retried"). §14 keeps the rest of B-11: a member whose mail was lost has no other way to cancel. Listed as D-21
+  (`approved-change`) in `docs/differences.md`; QR-06 reworded to match.
+- **Why, and who found it:** the owner on #197
+  (https://github.com/schraj/sem-1-app/issues/197#issuecomment-7489817736), item 3 (#184, #190, B-11): "change the
+  wording of the page when sending fails, so it does not say a confirmation was sent. No other way to cancel in this
+  build."
+- **Reviewer's class:** pending (the reviewer classes it on this PR)
+- **Second reviewer's class:** second reviewer unavailable: Codex usage limit (`docs/second-reviewer-log.md`).
