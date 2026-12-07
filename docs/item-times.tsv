@@ -5,3 +5,8 @@ W2 sem1-6db seminar list (#152)	~14	~5	0	~2 (legacy run of the split spec)	~4 (w
 sem1-9ei merge check exceptions travel (#153)	~3	~2	~5	0	0
 W3 sem1-cpb sign in (#154)	~16	~8	~12	~3	~2 (re-applying onto main after the squash)
 W4 sem1-08s sign out (#155)	~6	~6	~3	~1	~3 (re-applying onto main after W3 merged)
+W5 sem1-2vq booking and mail (#157)	~30	~6	~12	~4	~10 (re-applying onto main after W3 and W4; merging the spec splits)
+sem1-dmj seminar number as PHP (int) (#159)	~12	~12	~3	~2	0
+sem1-6xy gate: design-change check and merges (#163)	~8	~14	~6	0	0
+W6 sem1-88h cancelling from the link (#161)	~25	~20	~12	~5	~4 (merging main three times)
+W7b sem1-03q health (#162)	~15	~20	~10	0	~2 (merging main)
