@@ -337,3 +337,4 @@ Attacker read: `brief.md`, `alts/DR-07-a.md`, `-b.md`, `-c.md`; in `build-1` (`m
 
 - Created in the design pull request.
 - After approval: status line updated to record the operator's approval.
+- After approval: the owner approved the envelope-sender difference as an `approved-change` on #197 (https://github.com/schraj/sem-1-app/issues/197#issuecomment-7489817736; D-19 in `docs/differences.md`). The decision and summary are unchanged; where the summary calls it "a regression with a recommendation", read `approved-change`. Entry 13 of `docs/design-changes.md`.

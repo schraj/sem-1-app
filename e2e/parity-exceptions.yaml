@@ -121,3 +121,31 @@ exceptions:
     approval: https://github.com/schraj/sem-1-app/pull/169#pullrequestreview-6221186682
     reason: >-
       Floor item (QR-20, A18, B-20): every page of the new application carries a content security policy and forbids framing and content sniffing; legacy sends none of these headers (S-04.03.04 AC3), so the test cannot pass there.
+  - test: "specs/F-03.01-booking.spec.ts :: [S-03.01.08] One active place per person › reloading the confirmation sends the booking again: the duplicate message, and nothing more is booked (D-17 pinned) @legacy-only"
+    kind: approved-change
+    difference: D-17
+    approval: pending
+    reason: >-
+      Legacy pin of D-17: reloading a booking confirmation sends the booking form again, and legacy answers with the
+      duplicate message. The new application asks for the list instead; the owner approved the difference on #197.
+  - test: "specs/F-03.01-booking.spec.ts :: [S-03.01.08] One active place per person › reloading the confirmation shows the seminar list, and nothing more is booked @new-only"
+    kind: approved-change
+    difference: D-17
+    approval: pending
+    reason: >-
+      New behaviour for D-17 (approved by the owner on #197): reloading a booking confirmation shows the seminar list,
+      one place fewer than before the booking, and only one confirmation mail (A25, A31).
+  - test: "specs/F-03.02-confirmation-mail.spec.ts :: [S-03.02.05] Form and headers of the confirmation mail › the envelope sender is the web server's own account, not the configured sender (D-19 pinned) @legacy-only"
+    kind: approved-change
+    difference: D-19
+    approval: pending
+    reason: >-
+      Legacy pin of D-19: legacy's mail goes out with the web server's own account as envelope sender (Return-Path).
+      The new application uses the configured sender; the owner approved the difference on #197.
+  - test: "specs/F-03.02-confirmation-mail.spec.ts :: [S-03.02.05] Form and headers of the confirmation mail › the envelope sender is the address in the configured sender @new-only"
+    kind: approved-change
+    difference: D-19
+    approval: pending
+    reason: >-
+      New behaviour for D-19 (approved by the owner on #197): the envelope sender (Return-Path) is the address inside
+      the sender setting (A29).

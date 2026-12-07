@@ -1,19 +1,39 @@
-item: sem1-qyb
-stories: []
-title: Fix round - request bodies have a bound (findings #180, #188)
+item: sem1-dun
+stories: [S-03.01.08, S-03.02.05]
+title: Answers round - D-17 and D-19 are approved-change differences; their legacy pins join the suite (#160, #197)
 tier: standard
 tier_reason: >-
-  Closing-review findings #180 and #188 (medium): Express parses no body and pages read the form from the request
-  stream, with no bound, so anyone could post hundreds of megabytes to /sign-in or /cancel and exhaust memory. One
-  middleware before the session refuses a body declared larger than legacy's PHP limit (8 MB) or sent without a
-  declared length. No form a person can fill in comes near it; no page, statement or parity result changes.
-design: [A18]
+  The owner answered #160 on #197: count D-17 (a reload of a form's result sends a GET) and D-19 (the mail's envelope
+  sender is the configured sender) as approved-change. No application code changes. The two legacy pins move from
+  e2e/pending/ into their feature's spec files as @legacy-only, each beside a @new-only test of the new behaviour; four
+  exception entries; docs/differences.md, docs/system-design.md sections 10 and 14 (design-change entry 13), the
+  change logs of DR-02 and DR-07, and e2e/COVERAGE.md say approved-change.
+design: [A25, A29, A31]
 criteria:
   - id: AC1
     text: >-
-      A POST to any address with a body declared larger than 8 MiB is answered 413 before the body is read, with no
-      session written; one sent without a declared length (chunked) is answered 411; an ordinary form still works.
+      On the new application, reloading a booking confirmation once the page has loaded shows the seminar list; the
+      seminar shows one place fewer than before the booking and the member has received one confirmation mail, so
+      nothing more is booked (D-17). On legacy the same reload gives the duplicate message and books nothing more
+      (the pin).
     tests:
-      - kind: integration
-        plan: real HTTP requests to /sign-in, /cancel and /bookings with a 9 MiB declared body (only its start sent), a chunked body, and an ordinary form.
+      - kind: e2e
+        plan: F-03.01 [S-03.01.08] the @legacy-only pin (legacy, three runs) and the @new-only test (new application).
+    evidence: [test]
+  - id: AC2
+    text: >-
+      On the new application, the confirmation mail's envelope sender, as the mail catcher shows it in Return-Path, is
+      the address inside the sender setting (D-19). On legacy it is the web server's own account (the pin).
+    tests:
+      - kind: e2e
+        plan: F-03.02 [S-03.02.05] the @legacy-only pin (legacy, three runs) and the @new-only test (new application).
+      - kind: unit
+        plan: the existing [A29] test of the envelope sender taken from the sender setting.
+    evidence: [test]
+  - id: AC3
+    text: >-
+      e2e/pending/ is empty; each of the four tests has one exception entry of kind approved-change naming D-17 or D-19.
+    tests:
+      - kind: e2e
+        plan: the spec lint over e2e/, and the comparison's exceptions file read by the reviewer.
     evidence: [test]
