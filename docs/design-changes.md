@@ -511,7 +511,7 @@ On `main` as `ab32d0c` (the squash merge of PR #169); the commits named above ar
   "fix it. A seminar refuses bookings once its capacity is reached." (B-09, #27).
 - **Reviewer's class:** `stronger` (schraj-agentic-reviewer, PR #203 review 6227138410: A10 still holds the lock, legacy's order, the duplicate-before-full rule, the full message with the form, the waiting-list error page and the lock wait, all still tested; its bound under simultaneous bookings tightens from capacity + 1 to the capacity; the refusal at "Full" was decided by the owner on #197 item 7, D-23).
 
-## 18. The owner's acceptance of entries 1 to 12 and DR-14: status lines (commit `4adfbbf`)
+## 18. The owner's acceptance of entries 1 to 12 and DR-14: status lines (commit `4adfbbf`; merge `5189abe`, both sides kept)
 
 - **Sections changed:** the status line of `docs/system-design.md` (above §1); DR-14's status line and change log.
 - **What was approved, quoted:** the design's status line: "Status: approved by the operator on PR #141 (review of
@@ -519,6 +519,8 @@ On `main` as `ab32d0c` (the squash merge of PR #169); the commits named above ar
 - **What is now:** the design's status line adds that entries 1 to 12 and DR-14 were accepted by the operator on #197;
   DR-14's status reads "accepted by the operator on #197 (2026-12-07T17:07:47Z, …)". No decision, summary or statement
   changes.
+- **Merge `5189abe`:** brings in main's entries 13 to 17 and their design changes; the design's status line keeps this
+  entry's sentence beside main's changes, and nothing else changes.
 - **Why, and who found it:** the operator on #197, item 1 (https://github.com/schraj/sem-1-app/issues/197#issuecomment-7489817736):
   "**Design changes after approval (#183):** accepted, all twelve, and DR-14."
 - **Reviewer's class:** `same` (schraj-agentic-reviewer, PR #198 review 6226583420: only the status lines of the design

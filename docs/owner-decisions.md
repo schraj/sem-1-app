@@ -37,13 +37,13 @@ assumption you built." Each answer and what was done with it:
 | # | Answer, quoted | Done |
 |---|---|---|
 | 1 | "accepted, all twelve, and DR-14." | Status lines updated (`docs/design-changes.md` entry 18); #183 closed. |
-| 2 | "count both as `approved-change`. I do not want legacy's reload back." | ANSWER-2 |
-| 3 | "change the wording of the page when sending fails, so it does not say a confirmation was sent. No other way to cancel in this build." | ANSWER-3 |
-| 4 | "yes, permanent redirects from the three page addresses (list, sign-in, booking page). Old cancel links: leave as they are." | ANSWER-4 |
-| 5 | "change it. Limit by address and account together, so one person cannot close sign-in for everyone behind an address." | ANSWER-5 |
-| 6 | "clear the count of wrong passwords when the lock ends. No lock notice: a locked account keeps the same message as a wrong password. Nothing further on #6 beyond what item 5 does." | ANSWER-6 |
-| 7 | "fix it. A seminar refuses bookings once its capacity is reached." | ANSWER-7 |
-| 8 | "fix it, with item 5: check the password with no connection held." | ANSWER-8 |
+| 2 | "count both as `approved-change`. I do not want legacy's reload back." | D-17 and D-19 are `approved-change`; their pins moved into the suite with `@new-only` partners and approved exceptions; `e2e/pending/` is empty. PR #200 (`c2f4b30`); #160 closed. |
+| 3 | "change the wording of the page when sending fails, so it does not say a confirmation was sent. No other way to cancel in this build." | When the relay does not take the mail, the page says "Thank you, your place is booked. The confirmation could not be sent to <email>."; success keeps legacy's wording (A23, D-21). PR #199 (`1b7621c`); #184, #190 closed. |
+| 4 | "yes, permanent redirects from the three page addresses (list, sign-in, booking page). Old cancel links: leave as they are." | `/index.php`, `/login.php` and `/signup.php` answer 301 to the new addresses; `/cancel.php` and legacy's other files still answer "not found" (DR-15, A38, D-16 now `approved-change`). PR #201 (`1876fde`); #196 closed. |
+| 5 | "change it. Limit by address and account together, so one person cannot close sign-in for everyone behind an address." | The allowance counts failures per client address and account address together (DR-16 replaces DR-10's key; A4, D-03). Classed `weaker` by the reviewer; the cost is in DR-16. PR #204 (`aa75bb4`); #182 closed. |
+| 6 | "clear the count of wrong passwords when the lock ends. No lock notice: a locked account keeps the same message as a wrong password. Nothing further on #6 beyond what item 5 does." | The count starts again once the lock period has passed (A3, D-22); no lock notice (#5 kept); nothing more on #6. PR #204 (`aa75bb4`); #4, #5, #6 closed. |
+| 7 | "fix it. A seminar refuses bookings once its capacity is reached." | A booking is refused with the full message once active bookings reach the capacity (A10, D-23). PR #203 (`9f2d485`); #27 closed. |
+| 8 | "fix it, with item 5: check the password with no connection held." | The password is verified with no connection held, then applied under the row lock in a short transaction (DR-16, A3). PR #204 (`aa75bb4`); #181 closed. |
 | 9 | "yes to the three gate fixes. No branch protection in this run; I will set it for later runs." | ANSWER-9 |
 | 10 | "leave as built. No administration pages and no bookings page in this build." | Kept as built; #17 and #12 stay open as backlog. |
 
