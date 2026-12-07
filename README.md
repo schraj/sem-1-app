@@ -26,6 +26,12 @@ npm run sample-data                       # test copies only: replaces everythin
 npm run dev                               # http://localhost:3000/sign-in
 ```
 
+If a port in `compose.dev.yml` is already taken (another copy of this project's containers, for example), either use
+those running services, since `.env.development` points at them, or change the host ports in `compose.dev.yml` and
+the matching values in `.env` (`DATABASE_URL`, `SMTP_PORT`), and for the end-to-end run `DB_SERVER_URL` and
+`SMTP_PORT`. `npm ci` on npm 11 may say that the install scripts of `argon2`, `esbuild` and `fsevents` were not run:
+their prebuilt binaries are used, and nothing needs approving.
+
 The sample data has legacy's twelve sample accounts (passwords in `scripts/sample-data.ts`, for example
 `anna.berg@example.org` / `bergen22`) and eight seminars dated from today. It refuses to run unless
 `ALLOW_SAMPLE_DATA=yes`, which only the local configuration sets.
@@ -82,13 +88,19 @@ The end-to-end suite runs the same specs against legacy and the new application 
 ```sh
 npx playwright install chromium
 npm run build
-APP_PORT=3100 APP_PIDFILE=/tmp/seminars.pids ci/start-app.sh   # a fresh database "seminars_e2e" and the app on :3100
+rm -f reports/seminars.pids                                         # the script appends: start from an empty file
+APP_PORT=3100 APP_PIDFILE=reports/seminars.pids ci/start-app.sh     # a fresh database "seminars_e2e" and the app on :3100
 NEW_BASE_URL=http://localhost:3100 npm run e2e:new
-kill $(cat /tmp/seminars.pids)                                 # stop the app by the id it recorded
+kill $(cat reports/seminars.pids)                                   # stop the app by the id it recorded
 ```
 
-`npm run e2e:legacy` runs the suite against legacy at `http://localhost:8480` (mail at `:8481`). Start legacy with
-`schraj/seminars-legacy-env` (its README); its seeded sign-in is `anna.berg@example.org` / `bergen22`.
+The end-to-end application uses the same PostgreSQL server (its own database, `seminars_e2e`) and the same Mailpit as
+`compose.dev.yml`, and runs beside a development server on :3000 without trouble.
+
+`npm run e2e:legacy` runs the suite against legacy at `http://localhost:8480` (mail at `:8481`); no address variable
+is needed. Start legacy with `schraj/seminars-legacy-env` (its README); its seeded sign-in is
+`anna.berg@example.org` / `bergen22`. A legacy instance is one shared, changing database: run one suite at a time
+against it, and restore its seeded state first with that repository's `scripts/reset.sh`.
 
 `npm run trace` regenerates `docs/trace.md`: each numbered statement and quality requirement against the tests
 that carry its number (`[A12]` in a unit or integration test's title, `@A12` in an e2e spec's Playwright tag).
