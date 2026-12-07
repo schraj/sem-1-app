@@ -94,6 +94,12 @@ const CASES: Record<string, { rule: string; files: Files }> = {
   'fails a spec reading info["project"], on R4-no-target-branch only': { rule: "R4-no-target-branch", files: { [SPEC]: spec(`  test("branches", async ({ driver }, info) => {\n    if (info["project"].name === "legacy") await driver.startSignIn();\n  });`) } },
   "fails a spec taking the baseURL fixture, on R4-no-target-branch only": { rule: "R4-no-target-branch", files: { [SPEC]: spec(`  test("branches", async ({ driver, baseURL }) => {\n    if (baseURL?.includes("8480")) await driver.startSignIn();\n  });`) } },
 
+  "fails test.use in a spec, on R4-no-target-branch only": { rule: "R4-no-target-branch", files: { [SPEC]: spec(`  test.use({ baseURL: "http://localhost:3000" });\n${readsTheForm}`) } },
+  "fails a spec reading the environment, on R4-no-target-branch only": { rule: "R4-no-target-branch", files: { [SPEC]: spec(`  test("branches", async ({ driver }) => {\n    if (process.env.LEGACY) await driver.startSignIn();\n  });`) } },
+  "fails a spec inspecting its driver, on R4-no-target-branch only": { rule: "R4-no-target-branch", files: { [SPEC]: spec(`  test("branches", async ({ driver }) => {\n    if (driver.constructor.name === "LegacyDriver") await driver.startSignIn();\n  });`) } },
+  "fails launchOptions set in the fixtures, on R4-no-target-branch only": { rule: "R4-no-target-branch", files: { "e2e/fixtures.ts": `import { test as base } from "@playwright/test";\nexport const test = base.extend({});\ntest.use({ launchOptions: { args: [] } });\n` } },
+  "fails a setup action keeping the answer in a field, on R3-test-route-setup-only only": { rule: "R3-test-route-setup-only", files: { [DRIVER]: driver(`  last: unknown;\n  async givenAccount() { this.last = await this.page.request.post("/__test/accounts"); }`) } },
+  "fails a setup action keeping the answer in a variable, on R3-test-route-setup-only only": { rule: "R3-test-route-setup-only", files: { [DRIVER]: driver(`  async givenAccount() { const r = await this.page.request.post("/__test/accounts"); void r; }`) } },
   "fails a file not named for its feature, on R5-naming only": { rule: "R5-naming", files: { "e2e/specs/sign-in.spec.ts": spec(readsTheForm) } },
   "fails a describe not titled with its story, on R5-naming only": { rule: "R5-naming", files: { [SPEC]: spec(readsTheForm, "The sign-in form") } },
   "fails a story in another feature's file, on R5-naming only": { rule: "R5-naming", files: { [SPEC]: spec(readsTheForm, "[S-02.01.01] See which seminars are coming up") } },

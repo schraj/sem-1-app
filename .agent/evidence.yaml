@@ -1,48 +1,12 @@
-contract: sem1-7sp
+contract: sem1-veo
 criteria:
   - id: AC1
     evidence:
+      - test: test/unit/spec-lint.test.ts::fails test.use in a spec, on R4-no-target-branch only
+      - test: test/unit/spec-lint.test.ts::fails a spec reading the environment, on R4-no-target-branch only
+      - test: test/unit/spec-lint.test.ts::fails a spec inspecting its driver, on R4-no-target-branch only
+      - test: test/unit/spec-lint.test.ts::fails launchOptions set in the fixtures, on R4-no-target-branch only
+      - test: test/unit/spec-lint.test.ts::fails a setup action keeping the answer in a field, on R3-test-route-setup-only only
+      - test: test/unit/spec-lint.test.ts::fails a setup action keeping the answer in a variable, on R3-test-route-setup-only only
       - test: test/unit/spec-lint.test.ts::passes a suite that keeps every rule, including the allowed cases
-      - test: "test/unit/spec-lint.test.ts::fails retries in the configuration, on R1-no-retries only"
-      - test: "test/unit/spec-lint.test.ts::fails retries set in a describe, on R1-no-retries only"
-      - test: "test/unit/spec-lint.test.ts::fails a quoted retries key, on R1-no-retries only"
-      - test: "test/unit/spec-lint.test.ts::fails a shorthand retries, on R1-no-retries only"
-      - test: "test/unit/spec-lint.test.ts::fails expect().toPass(), on R1-no-retries only"
-      - test: "test/unit/spec-lint.test.ts::fails code reading the retry count, on R1-no-retries only"
-      - test: "test/unit/spec-lint.test.ts::fails a spec importing Playwright, on R2-driver-only only"
-      - test: "test/unit/spec-lint.test.ts::fails a spec taking the page fixture, on R2-driver-only only"
-      - test: "test/unit/spec-lint.test.ts::fails a spec taking its fixtures undestructured, on R2-driver-only only"
-      - test: "test/unit/spec-lint.test.ts::fails a spec reaching through the driver, on R2-driver-only only"
-      - test: "test/unit/spec-lint.test.ts::fails page.route in a driver, on R3-no-interception only"
-      - test: 'test/unit/spec-lint.test.ts::fails page["route"] in a driver, on R3-no-interception only'
-      - test: "test/unit/spec-lint.test.ts::fails interception in the fixtures, on R3-no-interception only"
-      - test: "test/unit/spec-lint.test.ts::fails interception in another helper, on R3-no-interception only"
-      - test: "test/unit/spec-lint.test.ts::fails a test-only route outside a setup action, on R3-test-route-setup-only only"
-      - test: "test/unit/spec-lint.test.ts::fails a test-only route in a template outside a setup action, on R3-test-route-setup-only only"
-      - test: "test/unit/spec-lint.test.ts::fails a test-only route in a helper, on R3-test-route-setup-only only"
-      - test: "test/unit/spec-lint.test.ts::fails a setup action reading the answer's body, on R3-test-route-setup-only only"
-      - test: "test/unit/spec-lint.test.ts::fails a setup action reading the answer's status, on R3-test-route-setup-only only"
-      - test: "test/unit/spec-lint.test.ts::fails a setup action returning the answer, on R3-test-route-setup-only only"
-      - test: "test/unit/spec-lint.test.ts::fails expect in a driver, on R3-no-assert only"
-      - test: "test/unit/spec-lint.test.ts::fails expect imported under another name, on R3-no-assert only"
-      - test: "test/unit/spec-lint.test.ts::fails expect through a namespace import, on R3-no-assert only"
-      - test: "test/unit/spec-lint.test.ts::fails waitForTimeout in a driver, on R3-no-fixed-wait only"
-      - test: "test/unit/spec-lint.test.ts::fails a setTimeout sleep in a driver, on R3-no-fixed-wait only"
-      - test: "test/unit/spec-lint.test.ts::fails a second file named settle.ts, on R3-no-fixed-wait only"
-      - test: "test/unit/spec-lint.test.ts::fails a spec reading the project, on R4-no-target-branch only"
-      - test: 'test/unit/spec-lint.test.ts::fails a spec reading info["project"], on R4-no-target-branch only'
-      - test: "test/unit/spec-lint.test.ts::fails a spec taking the baseURL fixture, on R4-no-target-branch only"
-      - test: "test/unit/spec-lint.test.ts::fails a file not named for its feature, on R5-naming only"
-      - test: "test/unit/spec-lint.test.ts::fails a describe not titled with its story, on R5-naming only"
-      - test: "test/unit/spec-lint.test.ts::fails a story in another feature's file, on R5-naming only"
-      - test: "test/unit/spec-lint.test.ts::fails a describe title held in a variable, on R5-naming only"
-      - test: "test/unit/spec-lint.test.ts::fails a test outside any describe, on R5-naming only"
-      - test: "test/unit/spec-lint.test.ts::fails two spec files for one feature, on R5-naming only"
-      - test: "test/unit/spec-lint.test.ts::fails a pending file named apart from its feature's file in specs, on R5-naming only"
-      - test: "test/unit/spec-lint.test.ts::fails .only, on R6-no-focus only"
-      - test: "test/unit/spec-lint.test.ts::fails test.skip, on R6-no-focus only"
-      - test: 'test/unit/spec-lint.test.ts::fails test["skip"], on R6-no-focus only'
-      - test: "test/unit/spec-lint.test.ts::fails an alias of test, on R6-no-focus only"
-  - id: AC2
-    evidence:
       - test: test/unit/spec-lint.test.ts::passes the suite in this repository

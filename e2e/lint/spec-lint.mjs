@@ -22,6 +22,9 @@ const SPEC_FIXTURES = ['driver'];
 const INTERCEPT = /^(route|routeFromHAR|routeWebSocket|unroute|unrouteAll|setExtraHTTPHeaders|setOffline)$/;
 const READS = /^(json|text|body|status|statusText|ok|headers|headersArray|headerValue|allHeaders)$/;
 const TEST_ROUTE = '/__test/';
+const REQUESTS = /^(get|post|put|patch|delete|fetch|head|goto)$/;
+/** Options that point a test at another address or undo the host block; only playwright.config.ts sets them. */
+const TARGET_OPTIONS = ['baseURL', 'launchOptions'];
 
 function files(dir) {
   if (!existsSync(dir)) return [];
@@ -143,6 +146,9 @@ export function lint(root) {
       if (['page', 'context', 'browser', 'request', 'browserName'].includes(mem)) at(f, sf, n, 'R2-driver-only', `a spec uses the driver, never .${mem}`);
       if (['project', 'baseURL', 'metadata'].includes(mem)) at(f, sf, n, 'R4-no-target-branch', `a spec never reads .${mem}: same spec, same expectation, on both applications`);
       if (mem === 'info' && ts.isPropertyAccessExpression(n) && chain(n) === 'test.info') at(f, sf, n, 'R4-no-target-branch', 'a spec never reads test.info()');
+      if (mem === 'use' && ts.isPropertyAccessExpression(n) && chain(n) === 'test.use') at(f, sf, n, 'R4-no-target-branch', 'a spec never overrides options (test.use): the configuration chooses the target');
+      if (mem === 'env' && ts.isPropertyAccessExpression(n) && chain(n) === 'process.env') at(f, sf, n, 'R4-no-target-branch', 'a spec never reads the environment');
+      if (mem === 'constructor') at(f, sf, n, 'R4-no-target-branch', 'a spec never inspects the driver it was given');
       // An alias of `test` would hide .only/.skip from these checks.
       if (ts.isVariableDeclaration(n) && n.initializer && /^test(\.|$)/.test(chain(n.initializer)) && !ts.isCallExpression(n.initializer)) at(f, sf, n, 'R6-no-focus', 'a spec does not alias test');
       if (ts.isCallExpression(n)) {
@@ -198,6 +204,8 @@ export function lint(root) {
       }
     });
     walk(sf, (n) => {
+      if (!isDriver && (ts.isPropertyAssignment(n) || ts.isShorthandPropertyAssignment(n)) && TARGET_OPTIONS.includes(n.name.getText(sf).replace(/^["']|["']$/g, '')))
+        at(f, sf, n, 'R4-no-target-branch', `${n.name.getText(sf)} is set only in playwright.config.ts`);
       if (ts.isCallExpression(n)) {
         const c = callee(n);
         const last = c.split('.').pop() ?? '';
@@ -215,6 +223,13 @@ export function lint(root) {
           if (ts.isCallExpression(k) && READS.test(callee(k).split('.').pop() ?? '')) at(f, sf, k, 'R3-test-route-setup-only', 'a setup action never reads what a test-only route answers');
           if (ts.isReturnStatement(k) && k.expression && enclosingFunction(k).fn === fn) at(f, sf, k, 'R3-test-route-setup-only', 'a setup action returns nothing for others to read');
           if (ts.isArrowFunction(fn) && k === fn && !ts.isBlock(fn.body)) at(f, sf, k, 'R3-test-route-setup-only', 'a setup action returns nothing for others to read');
+          // Storing what a request answers (in a variable or a field) is a way to read it later.
+          const stored = (ts.isVariableDeclaration(k) && k.initializer) || (ts.isBinaryExpression(k) && k.operatorToken.kind === ts.SyntaxKind.EqualsToken && k.right);
+          if (stored) {
+            let req = false;
+            walk(stored, (q) => { if (ts.isCallExpression(q) && REQUESTS.test(callee(q).split('.').pop() ?? '')) req = true; });
+            if (req) at(f, sf, k, 'R3-test-route-setup-only', 'a setup action never keeps what a request answers');
+          }
         });
       }
     });
