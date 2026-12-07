@@ -1,5 +1,11 @@
-contract: sem1-j0c
+contract: sem1-ayv
 criteria:
 - id: AC1
   evidence:
-  - test: "test/integration/test-routes.test.ts::[A16] [QR-16] every /__test/ address, read or sent, answers exactly as an unknown address"
+  - note: "docs/bite-checks.yaml has entries for 55 of the 61 trace rows (every row but A15, A16, A18, A31, QR-16 and QR-20, which PR #169's reviewer checks cover); every row with an entry has at least one `bit`. 37 breaks were made on scratch copies of main at b9d1f71 (34 unit, integration or lint, 2 for the error listeners, and 1 E2E on the new target for QR-12), each red; the rest are the reviewer's breaks on PRs #167, #168 and #170 for code unchanged since. `npm run trace` regenerated docs/trace.md: 61 rows, 55 shown to bite."
+- id: AC2
+  evidence:
+  - test: "test/integration/housekeeping.test.ts::[A19] deletes the failed-sign-in counts whose window has ended, every minute from the start"
+  - test: "test/integration/housekeeping.test.ts::[A19] deletes ended sessions every minute once sessions are in use"
+  - test: "test/integration/health.test.ts::[A20] [QR-21] a connection lost during the check's own query answers 503, stops nothing, and the next check answers 200"
+  - note: "Two checks did not bite when first broken (both recorded in docs/bite-checks.yaml): A19's prune (the reviewer on PR #168 at 5308dac) and A20's health-check error listener (the reviewer on PR #170 at 28d2606). The tests above were added in those PRs; on main at b9d1f71 removing startSignInLimitPrune()/pruneSessionInterval (reviewer, fa3f92e) and the health listener (scratch run A20-health-listener) each turns them red. No break on main left its checks green, so this PR adds no test."

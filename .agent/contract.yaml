@@ -1,18 +1,28 @@
-item: sem1-j0c
+item: sem1-ayv
 stories: []
-title: Gate - the E2E start no longer sets TEST_ROUTES, which nothing reads since DR-14
+title: Stage 9.3 bite checks for the numbered statements and quality requirements, with tests added where a check does not bite
 tier: light
 tier_reason: >-
-  A gate pull request that removes one unread environment export and one comment phrase from ci/start-app.sh, left
-  over after PR #169 (DR-14: there are no test-only routes). Nothing in the application reads TEST_ROUTES; the E2E
-  start is otherwise unchanged.
-design: [A16]
+  Records and tests only: docs/bite-checks.yaml (what was broken, the check that failed, where), the regenerated
+  docs/trace.md, and new or stronger tests under test/ for any statement or quality requirement whose check stayed
+  green when its rule was broken in the application. No application code changes (breaks are made on scratch copies
+  and never committed). A15, A16, A18, A31, QR-16 and QR-20 are bite-checked on PR #169 and recorded separately.
+design: []
 criteria:
   - id: AC1
     text: >-
-      [A16] [QR-16] The E2E start sets no TEST_ROUTES; every /__test/ address still answers as an unknown address, with
-      the variable absent; the whole E2E suite still starts and passes on the started application.
+      Every statement A1-A37 and quality requirement in docs/trace.md, apart from the six above, has at least one
+      entry in docs/bite-checks.yaml naming the rule broken in one place, the check run, and the result; the trace's
+      bite column shows it.
+    tests:
+      - kind: unit
+        plan: npm run trace regenerates docs/trace.md from the tests and docs/bite-checks.yaml; the trace generator refuses a malformed entry.
+    evidence: [note]
+  - id: AC2
+    text: >-
+      A check that stayed green when its rule was broken gets a test tagged with the rule's number that fails on that
+      break and passes on the restored code; both results are recorded.
     tests:
       - kind: integration
-        plan: the existing A16 test with the variable absent; the e2e jobs of this pull request start the app through ci/start-app.sh.
-    evidence: [test]
+        plan: the new or strengthened tests under test/, each run on the break and on the restored code.
+    evidence: [test, note]
