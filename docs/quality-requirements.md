@@ -65,7 +65,8 @@ says to fix (listed in `docs/differences.md`); **floor** = the operator's floor 
   whole-repository search). The new application writes one line per request and one per error (including a mail that
   could not be sent) to standard output, and **never writes a password, a session identifier, a cancel link token or a
   dietary note** to it. Nothing else is kept beyond the records the pages create, except the session of each browser
-  (until it ends, QR-11) and the count of failed sign-ins per client address (until its window ends, QR-14). Test: integration test that signs in,
+  (until it ends, QR-11) and the count of failed sign-ins per client address and account address (until its window
+  ends, QR-14). Test: integration test that signs in,
   books and cancels and searches the captured log for those values.
 
 ## Concurrency
@@ -107,9 +108,12 @@ These apply to what is built whatever legacy does. Where a user can observe one,
 so the floor's limit applies to sign-in only.
 
 - **QR-14 Repeated sign-in attempts are limited (floor).** Besides legacy's per-account lock (S-01.01.04, kept as
-  legacy has it), sign-in attempts from one client address are limited, whether or not the email exists, so that an
-  unknown address cannot be tried without limit (legacy: R-002 item 6). Test: integration test that exceeds the limit
-  from one address and is refused, while another address is not.
+  legacy has it except that its count starts again when a lock ends, D-22), failed sign-in attempts from one client
+  address with one email address are limited, whether or not the email exists, so that no email address can be
+  tried without limit from one client address (legacy: R-002 item 6). The key is the client address and the email together (DR-16,
+  the owner on #197), so one person's failures do not close sign-in for others behind the same address. Test:
+  integration test that exceeds the limit from one address and is refused, while another address is not, and another
+  account from the same address is not.
 - **QR-15 Mail over an encrypted, authenticated connection (floor).** The application sends mail with TLS whenever the
   relay offers it (and refuses to send in clear when TLS is configured as required) and authenticates when credentials
   are configured. Legacy hands mail to a local `sendmail` (`signup.php:61`). Test: integration test against a test SMTP

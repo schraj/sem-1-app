@@ -1,6 +1,6 @@
 // The pure rules of signing in: the typed address (A2), the destination (A7) and the address key (A4).
 import { describe, expect, it } from "vitest";
-import { addressKey } from "../../server/auth/addressLimit.server";
+import { addressKey, allowanceKey } from "../../server/auth/addressLimit.server";
 import { destinationForForm, destinationOfAttempt, safeDestination } from "../../server/auth/destination.server";
 import { normaliseEmail } from "../../server/auth/signIn.server";
 import { bookingRedirect } from "../../server/auth/access.server";
@@ -79,6 +79,22 @@ describe("[A4] the key a client address is counted under", () => {
     expect(addressKey("2001:db8:1:3::9")).not.toBe(addressKey("2001:db8:1:2::9"));
     expect(addressKey("::1")).toBe("0000:0000:0000:0000::/64");
     expect(addressKey("fe80::1%en0")).toBe("fe80:0000:0000:0000::/64");
+  });
+});
+
+describe("[A4] the key an allowance is counted under (DR-16)", () => {
+  it("[A4] is the client address's key and the account address together, the same for the address as sign-in matches it", () => {
+    const key = allowanceKey("203.0.113.7", normaliseEmail(" Jo.Bloggs@Example.org "));
+    expect(key).toBe(allowanceKey("::ffff:203.0.113.7", normaliseEmail("jo.bloggs@example.org")));
+    expect(key.startsWith("203.0.113.7 ")).toBe(true);
+    expect(allowanceKey("2001:db8:1:2::9", "a@b.c")).toBe(allowanceKey("2001:db8:1:2::7", "a@b.c"));
+  });
+
+  it("[A4] differs per account and per client address, and holds no email text, whatever its length", () => {
+    expect(allowanceKey("203.0.113.7", "a@example.org")).not.toBe(allowanceKey("203.0.113.7", "b@example.org"));
+    expect(allowanceKey("203.0.113.7", "a@example.org")).not.toBe(allowanceKey("203.0.113.8", "a@example.org"));
+    expect(allowanceKey("203.0.113.7", "a@example.org")).not.toContain("example");
+    expect(allowanceKey("2001:db8:1:2::9", "x".repeat(10_000)).length).toBeLessThanOrEqual(255 - "rlflx:".length);
   });
 });
 

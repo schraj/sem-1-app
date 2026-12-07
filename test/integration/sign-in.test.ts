@@ -132,6 +132,10 @@ describe("[A3] [S-01.01.04] [S-01.01.05] the account lock", () => {
     time.setClock(() => new Date(iso));
     return attempt(request(t.app), { email: "sem-1-w3-lock@example.org", password: "wrong" });
   };
+  const rightAtPage = async (iso: string) => {
+    time.setClock(() => new Date(iso));
+    return attempt(request(t.app), { email: "sem-1-w3-lock@example.org", password: "lock-pass" });
+  };
   const rightAt = async (iso: string) => {
     time.setClock(() => new Date(iso));
     return (await attempt(request(t.app), { email: "sem-1-w3-lock@example.org", password: "lock-pass" })).status === 302;
@@ -157,13 +161,33 @@ describe("[A3] [S-01.01.04] [S-01.01.05] the account lock", () => {
     expect(await rightAt("2026-12-07T10:15:00Z")).toBe(true);
   });
 
-  it("[A3] [S-01.01.05] the count is not cleared when the lock ends: one more wrong password locks again", async () => {
+  it("[A3] [S-01.01.05] the count starts again from zero when the lock ends: four wrong and the right one sign in (D-22)", async () => {
     await t.db.sql.query("UPDATE accounts SET failed_logins = 0, last_failed = NULL WHERE id = $1", [ids.lock]);
     for (let i = 0; i < 5; i++) await wrongAt("2026-12-07T11:00:00Z");
-    await wrongAt("2026-12-07T11:20:00Z"); // the lock has ended; this one counts and locks again
-    expect(await account(ids.lock)).toMatchObject({ failed_logins: 6, last_failed: new Date("2026-12-07T11:20:00Z") });
-    expect(await rightAt("2026-12-07T11:34:59Z")).toBe(false);
-    expect(await rightAt("2026-12-07T11:35:00Z")).toBe(true);
+    for (let i = 0; i < 4; i++) await wrongAt("2026-12-07T11:15:00Z"); // the lock has ended at 11:15:00: each counts from zero
+    expect(await account(ids.lock)).toMatchObject({ failed_logins: 4, last_failed: new Date("2026-12-07T11:15:00Z") });
+    expect(await rightAt("2026-12-07T11:15:01Z")).toBe(true);
+    expect((await account(ids.lock)).failed_logins).toBe(0);
+  });
+
+  it("[A3] [S-01.01.05] after a lock has ended, the fifth wrong password locks again, and the right one then gets the one message (D-22)", async () => {
+    await t.db.sql.query("UPDATE accounts SET failed_logins = 0, last_failed = NULL WHERE id = $1", [ids.lock]);
+    for (let i = 0; i < 5; i++) await wrongAt("2026-12-07T11:00:00Z");
+    await wrongAt("2026-12-07T11:20:00Z"); // one wrong password after the lock: counted as the first, no lock
+    expect(await account(ids.lock)).toMatchObject({ failed_logins: 1, last_failed: new Date("2026-12-07T11:20:00Z") });
+    expect(await rightAt("2026-12-07T11:20:01Z")).toBe(true);
+    for (let i = 0; i < 5; i++) await wrongAt("2026-12-07T11:30:00Z");
+    expect(await account(ids.lock)).toMatchObject({ failed_logins: 5, last_failed: new Date("2026-12-07T11:30:00Z") });
+    const locked = await rightAtPage("2026-12-07T11:44:59Z");
+    expect(locked.status).toBe(200);
+    expect(locked.text).toContain(FAILED);
+    expect(await rightAt("2026-12-07T11:45:00Z")).toBe(true);
+  });
+
+  it("[A3] a count at the maximum with no time of a wrong password recorded is a lock that has ended (D-22)", async () => {
+    await t.db.sql.query("UPDATE accounts SET failed_logins = 9, last_failed = NULL WHERE id = $1", [ids.lock]);
+    await wrongAt("2026-12-07T12:00:00Z");
+    expect((await account(ids.lock)).failed_logins).toBe(1);
   });
 
   it("[A3] a burst of simultaneous wrong passwords on one account counts no more than the maximum and stays locked", async () => {
@@ -174,6 +198,27 @@ describe("[A3] [S-01.01.04] [S-01.01.05] the account lock", () => {
     expect(results.map((r) => r.status)).toEqual(Array(12).fill(200));
     expect((await account(ids.burst)).failed_logins).toBe(5);
     expect((await attempt(request(t.app), { email: "sem-1-w3-burst@example.org", password: "burst-pass" })).status).toBe(200);
+  });
+
+  it("[A3] a burst of simultaneous wrong passwords one short of the lock counts exactly one, and the right password is then refused", async () => {
+    await t.db.sql.query("UPDATE accounts SET failed_logins = 4, last_failed = now() WHERE id = $1", [ids.burst]);
+    const results = await Promise.all(
+      Array.from({ length: 8 }, () => attempt(request(t.app), { email: "sem-1-w3-burst@example.org", password: "wrong" })),
+    );
+    expect(results.map((r) => r.status)).toEqual(Array(8).fill(200));
+    expect((await account(ids.burst)).failed_logins).toBe(5);
+    expect((await attempt(request(t.app), { email: "sem-1-w3-burst@example.org", password: "burst-pass" })).status).toBe(200);
+  });
+
+  it("[A3] a burst of the right password and seven wrong ones on an account one short of the lock signs in at most once and ends locked", async () => {
+    await t.db.sql.query("UPDATE accounts SET failed_logins = 4, last_failed = now() WHERE id = $1", [ids.burst]);
+    const results = await Promise.all(
+      Array.from({ length: 8 }, (_, i) => attempt(request(t.app), { email: "sem-1-w3-burst@example.org", password: i === 3 ? "burst-pass" : "wrong" })),
+    );
+    // Decided one at a time from a count of four: the right password signs in only if it is decided before every wrong
+    // one (then the seven wrong ones count from zero and lock at five); after any wrong one it is refused.
+    expect(results.filter((r) => r.status === 302).length).toBeLessThanOrEqual(1);
+    expect((await account(ids.burst)).failed_logins).toBe(5);
   });
 });
 
