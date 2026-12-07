@@ -6,6 +6,7 @@ import { createRequestHandler } from "@react-router/express";
 import { RouterContextProvider } from "react-router";
 import { renderFailurePage } from "../app/failurePage";
 import { clientAddressContext, nonceContext, redirectLocationContext, sessionContext } from "../app/context";
+import { startSignInLimitPrune } from "./auth/addressLimit.server";
 import { config } from "./config/config.server";
 import { crossSiteCheck } from "./http/crossSite.server";
 import { assetNotFound, errorHandler } from "./http/errors.server";
@@ -33,6 +34,7 @@ export function createApp(opts: { staticDir?: string; devServerConnect?: string 
     app.use(express.static(opts.staticDir, { maxAge: "1h", index: false }));
   }
   app.use(sessionMiddleware());
+  startSignInLimitPrune();
   app.use(redirectLocation());
   // React Router last. Express parses no body: React Router reads the request stream itself.
   app.all(
