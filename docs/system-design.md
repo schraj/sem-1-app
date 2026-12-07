@@ -76,7 +76,8 @@ without seeing the others), the attack on them, and how the attack's findings we
 | 9 | [DR-09](decisions/DR-09-dates-and-time-zone.md) | Dates and the site time zone | Luxon in one module, one application clock |
 | 10 | [DR-10](decisions/DR-10-sign-in-attempt-limit.md) | Sign-in limit beyond the account lock | `rate-limiter-flexible` on PostgreSQL, failures per client address |
 | 11 | [DR-11](decisions/DR-11-addresses.md) | Addresses | new addresses without `.php`; legacy's reading rules for `next` and the seminar number |
-| 12 | [DR-12](decisions/DR-12-test-data-setup.md) | Test data setup on the new application | legacy's sample data + test-only routes behind a switch |
+| 12 | [DR-12](decisions/DR-12-test-data-setup.md) | Test data setup on the new application | legacy's sample data + test-only routes behind a switch (the routes replaced by DR-14) |
+| 14 | [DR-14](decisions/DR-14-no-test-only-routes.md) | No test-only routes (replaces DR-12's routes; not reviewed by the operator) | the sample data on both applications; integration tests write their own states |
 | 13 | [DR-13](decisions/DR-13-styling.md) | The one styling approach | Pico CSS classless, unmodified |
 
 Not decisions (fixed by the constraints): the language, React, Node, PostgreSQL, Playwright for the parity suite,
@@ -107,7 +108,6 @@ server/              everything that runs only on the server; every module the p
                      cross-site check of every form submission (before React Router's own origin check), session
                      (express-session) and the session API handed to React Router, the redirect whose Location is
                      sent exactly as given (A7), static files, health
-  testSupport/       test-only routes (mounted only when switched on)
 app/                 the React Router application: pages only
   root.tsx           the whole document: head, header (signed-in box), main, footer; the error boundary; the root
                      middleware that turns a database failure into the bare sentence of A21 (with the error hook in
@@ -139,11 +139,11 @@ Boundaries:
 - **Pages hold no rules and no data access.** Components render what their loader or action returned; the same data
   is rendered on the server and hydrated in the browser.
 - **Express does what is the same for every request** (DR-04): headers, nonce, slash redirect, request log, cross-site
-  check, session, the redirect Location sent as given, static files, health and test routes. Loaders and actions reach the session only through the session API in React
+  check, session, the redirect Location sent as given, static files and health. Loaders and actions reach the session only through the session API in React
   Router's load context (current account, sign in with a new session id, sign out).
 - **Time lives in `time/`; SQL in `db/`; mail in `mail/`; the environment in `config/`.**
-- **The e2e suite** sees each application only through a browser and the mail catcher (and, on the new application,
-  the test-only routes for setup).
+- **The e2e suite** sees each application only through a browser and the mail catcher. There are no test-only
+  routes (DR-14).
 
 ## 5. Data model
 
@@ -201,7 +201,9 @@ destination `next` is read as legacy reads it: from a cookie of that name, else 
 | `POST /cancel` (token in the form body) | no | cancels; the response is the result page itself | `/cancel.php` (POST) | S-03.03.02-06 |
 | `GET /health` | no | `200` or `503` with a one-line JSON body naming each check | none | QR-21, A20 |
 | `/assets/…`, `/favicon.ico` | no | React Router's scripts, the stylesheet and the site icon, cacheable | none | QR-23, A30 |
-| `/__test/…` | no | test-only setup routes, only when `TEST_ROUTES=on` (DR-12) | none | QR-16, A16 |
+| `/assets/…` naming no file | no | `404` with the plain text "Not found", answered before the session and the pages, so an asset miss makes no session | none | QR-23 |
+| an address the server rejects before the pages with a client-error status (for example a malformed percent-encoding, `/%E0%A4%A`) | no | that status with the plain text "Not found" (404) or "Bad request" (any other), not the failure page of A22; the security headers are kept (A18) | none | A22 |
+| `/__test/…` | no | nothing: answers as any unknown address; there are no test-only routes (DR-14) | none | QR-16, A16 |
 | anything else, legacy's `.php` addresses included | no | `404` with a not-found page in the site's layout | | S-04.03.10 |
 
 The sign-in form posts to its own address, `next` included, and carries `next` in a hidden field, so a refused
@@ -244,17 +246,14 @@ Read once at start by `config/`, validated, and refused with a clear message whe
 | `SIGNIN_ADDRESS_LIMIT`, `SIGNIN_ADDRESS_WINDOW_MINUTES`, `SIGNIN_ADDRESS_BLOCK_MINUTES` | DR-10's figures | the per-address limit |
 | `TRUST_PROXY` | unset (off) | a hop count or a list of proxy addresses when a proxy is in front; `true`, a range wider than /8 (IPv4) or /32 (IPv6), and ranges that together cover every address are refused at start (A4, A15) |
 | `DEBUG` | `false` | shows the database error text before the "not available" sentence (S-04.01.09) |
-| `TEST_ROUTES` | unset (off) | `on` mounts the test-only routes (A16) |
 | `PORT` | 3000 | listening port |
 | `REFERENCE_SITE_NAME`, `REFERENCE_CONTACT_EMAIL`, `REFERENCE_MAIL_FROM`, `REFERENCE_TIMEZONE` | unset (the shipped values) | the values the reference-data script gives the settings rows it creates (section 5); read only by that script |
 | `ALLOW_SAMPLE_DATA` | unset (never in `.env.example`) | `yes` lets the sample-data script empty and reload the tables (read by the configuration module, used only by that script) |
 
-### 6.4 Test-only routes (when `TEST_ROUTES=on`)
+### 6.4 Test-only routes: none
 
-Write-only JSON routes under `/__test/`; each refuses any name, email or title that does not start with `sem-1-`;
-none returns a page, a mail or the content of a record (DR-12). The set is fixed in stage 7 as specs need it; each
-route is listed in `server/testSupport/README.md`. Expected: create an account, create a seminar dated
-relative to the server's today, create a booking without mail, move a seminar's date.
+The application has no test-only routes and no setting for them (DR-14, replacing DR-12's routes). Specs use the
+sample data on both applications; integration tests write the states the pages cannot reach to their own database.
 
 ## 7. Appearance
 
@@ -279,11 +278,11 @@ What legacy lacks and the new application adds, each with its statement:
 | Cross-site actions (B-06, B-16) | `Origin` and `Sec-Fetch-Site` checks on every form submission, data requests included; sign-out stays an unprotected link as in legacy | A8 |
 | Cancelling other people's bookings (B-08) | unguessable token, only its hash stored; no referrer from the cancel page | A11 |
 | Secrets | required at start, never in the repository | A15 |
-| Test-only routes | off unless exactly `on` | A16 |
+| Test-only routes | none exist; their addresses answer as unknown addresses | A16 |
 | Links | from the configured site address only | A17 |
 | Headers (B-20) | CSP, no framing, no sniffing, no version banner, on every response; React Router's inline scripts run only with the request's nonce | A18 |
 | Logs | no password, session id, token, query string or dietary note | A19 |
-| Internal files (B-21) | the application serves only its pages (and their data requests), `/health`, `/assets`, `/favicon.ico`, and the test-only routes when switched on | A18, 6.1 |
+| Internal files (B-21) | the application serves only its pages (and their data requests), `/health`, `/assets` and `/favicon.ico` | A18, 6.1 |
 | Mail transport | STARTTLS when offered, refusal when required and not offered, authentication when configured | A24 |
 
 The residual risks are listed in section 12.
@@ -301,9 +300,10 @@ The README gives the commands and the seeded sign-in (`anna.berg@example.org`).
 **CI** (GitHub Actions, built in stage 6 with the `ci-pipeline` skill and the brief's "CI cost" and "CI tiers" rules):
 - `backend`: type-check, unit and integration tests of `server/` and of the routes through Express, with PostgreSQL
   and Mailpit service containers.
-- `frontend`: the React Router production build, and render tests of the route components.
+- `frontend`: the React Router production build. The route components are held by integration tests of the rendered
+  HTML (`backend`), not by separate render tests.
 - `lint`: ESLint with the project rules (A31-A37), the spec lint with its fixture test.
-- `e2e-new`: the new application started in the job (built, migrated, sample data loaded, `TEST_ROUTES=on`, the
+- `e2e-new`: the new application started in the job (built, migrated, sample data loaded, the
   E2E sign-in limit), the suite in shards; starts at once beside the cheap jobs.
 - `e2e-legacy`: `schraj/seminars-legacy-env@v1` starts legacy; the specs that the rules select run serially (one
   writer); starts only after `backend`, `frontend` and `lint` pass.
@@ -316,10 +316,10 @@ The README gives the commands and the seeded sign-in (`anna.berg@example.org`).
 | Level | Tool | Holds |
 |---|---|---|
 | Unit | vitest | pure rules: lock arithmetic, closing instant, date formats, note cut, number reading, destination check, token hashing, mail composition |
-| Integration | vitest + supertest against the Express app hosting the React Router build, with real PostgreSQL and Mailpit or `smtp-server` | routes and their data requests, transactions, concurrency, headers, logs, health, failures, configuration, scripts |
+| Integration | vitest + supertest against the Express app hosting the React Router build, with real PostgreSQL and Mailpit or `smtp-server` | routes and their data requests, the rendered HTML of each page (no separate render tests), transactions, concurrency, headers, logs, health, failures, configuration, scripts |
 | Lint | ESLint rules and a custom spec lint | where code may live and what it may call (A31-A37); spec and driver rules |
-| Parity E2E | Playwright, one spec file per feature, drivers per application | every story's acceptance criteria on both applications |
-| New-only E2E | Playwright | page titles and headings (QR-12), no failed stylesheet or image (QR-23), one header check (QR-20), hydration without console errors or CSP violations, no data request from any page (A31) |
+| Parity E2E | Playwright, one spec file per feature, drivers per application | every story's acceptance criteria on both applications; at the end of every test, on both, no script error, uncaught exception or CSP refusal on any page it opened and no request from a page's script (A31) |
+| New-only E2E | Playwright | page titles and headings (QR-12), no failed stylesheet or image (QR-23), one header check (QR-20, A18) |
 
 Test titles carry the ids they hold (`[A9]`, `[QR-09]`, `[S-03.01.08]`).
 
@@ -596,19 +596,18 @@ kind of test that will hold it; the trace names the tests. **[commitment]** mark
   shorter than DR-05 requires, when the database address or the site address is missing, or when the proxy setting
   would trust any forwarded address (A4). The repository holds no production secret. Every default in the code is the
   safe value: the mail transport requires TLS unless told otherwise. Values that weaken a protection (the E2E sign-in
-  limit, test routes, mail without TLS for the local mail catcher, permission to empty and reload the sample data) are
+  limit, mail without TLS for the local mail catcher, permission to empty and reload the sample data) are
   set only in the E2E and development configurations (the CI jobs, the local end-to-end run and the local development
   compose file), never in the example configuration a live install copies. Check: integration, lint.
-- **A16 [commitment] Test-only routes are off unless switched on.** The test-only routes exist only when their setting
-  is exactly `on`. Otherwise their paths answer exactly as any unknown path. Only the E2E configurations of A15 switch
-  them on. When on, they refuse any record without the run's prefix, and they keep every header and check of A8 and A18.
-  Check: integration, lint.
+- **A16 [commitment] Test-only routes are off unless switched on.** The application has no test-only routes (DR-14),
+  and no setting switches any on: every address under `/__test/`, read or sent, answers exactly as any unknown address,
+  whatever the environment holds. Check: integration.
 - **A17 [commitment] Links come from the configured site address only.** Every absolute link the application writes,
   including the cancel link in the mail, is built from the configured site address and never from any request header
   (`Host`, `X-Forwarded-Host`, `Origin`). A redirect within the application (after sign-in, after sign-out, for repeated
   slashes, to the list) names a path only. Check: integration.
 - **A18 [commitment] Every response carries the security headers.** Every response, including pages, redirects, error
-  and not-found pages, static files, health and test routes, carries a content security policy that allows only
+  and not-found pages, static files and health, carries a content security policy that allows only
   same-origin scripts, styles, images, forms and connections, forbids framing, objects and base changes, and allows no
   inline style and no inline script except those carrying a nonce drawn afresh for each response. It also carries a framing ban and `X-Content-Type-Options: nosniff`, and no header naming
   server software or versions (B-20). The one exception is the local development server, whose policy also allows its
@@ -730,3 +729,5 @@ The operator approves these statements and decisions. Everything else is the bui
   DR-11, DR-01); DR-03's reason about Kysely corrected; spike S4 added; spike S1 marked superseded for DR-02.
 - After approval: status line updated to record the operator's approval (no statement changed).
 - After approval: B-10's kind set to `unobservable-fix` as the operator answered on #137 (sections 10, 14, 15); entry 1 of `docs/design-changes.md`.
+- After approval (part review, stage 9): no test-only routes (DR-14 replaces DR-12's routes; sections 3, 4, 6.1, 6.3, 6.4, 8, 9; A15, A16, A18), route components held by integration tests of the rendered HTML (sections 9, 10), the A31 browser check on both applications (section 10); entries 9, 10 and 11 of `docs/design-changes.md`.
+- After approval (part review, stage 9): section 6.1 names the two plain-text answers given before the pages (a missing asset, a client error); entry 12 of `docs/design-changes.md`.

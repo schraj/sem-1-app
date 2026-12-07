@@ -25,7 +25,11 @@ export const test = base.extend<{ driver: Driver; onlyOwnHosts: void }>({
     const meta = testInfo.project.metadata as Meta;
     const Impl = drivers[meta.driver];
     if (!Impl) throw new Error(`no driver "${meta.driver}" in e2e/drivers/index.ts`);
-    await use(new Impl(page, meta.mailURL));
+    const driver = new Impl(page, meta.mailURL);
+    await use(driver);
+    // A31 on every test, on both applications: no script error, uncaught exception or CSP refusal on any page the
+    // test opened, and no page's script asked a server for anything (pages are documents, never driven by scripts).
+    expect(await driver.readPageProblems(), "problems in the browser on the pages this test opened").toEqual([]);
   },
 });
 export { expect };

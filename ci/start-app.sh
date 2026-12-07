@@ -6,7 +6,7 @@
 #   DB_SERVER_URL a connection to the database server (default: the local compose.dev.yml server)
 #   APP_PIDFILE   if set, the process id of the application is appended to it (stop it by that id only)
 #   APP_LOG       where the application's output goes (default: reports/app-$APP_PORT.log)
-# The configuration is the E2E one (docs/system-design.md A15): test routes on, mail without TLS to the local catcher,
+# The configuration is the E2E one (docs/system-design.md A15): mail without TLS to the local catcher,
 # the E2E sign-in limit, and legacy's sample data loaded (the seeded accounts and seminars the parity suite uses,
 # e2e/README.md).
 set -euo pipefail
@@ -31,7 +31,6 @@ export DATABASE_URL="$base/$DB_NAME"
 export SESSION_SECRET="${SESSION_SECRET:-e2e-only-session-secret-0123456789abcdef}"
 export SITE_URL="http://localhost:$APP_PORT/"
 export SMTP_HOST="${SMTP_HOST:-localhost}" SMTP_PORT="${SMTP_PORT:-51025}" SMTP_REQUIRE_TLS=false
-export TEST_ROUTES=on
 # The E2E sign-in limit (DR-10): the suite's failed sign-ins all come from one address; only E2E runs raise the figure.
 export SIGNIN_ADDRESS_LIMIT="${SIGNIN_ADDRESS_LIMIT:-1000}"
 export PORT="$APP_PORT" NODE_ENV=production

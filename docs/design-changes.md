@@ -167,3 +167,92 @@ Status-line updates that change no statement (PR #142) are not design changes an
 - **Commits:** `4c533a7` makes the change; `579c45b` merges main, whose entry 7 also changed §4, keeping both changes (the list of domain functions here, the redirect-Location sentence there); `69e16d7` points DR-10's change-log line at this entry's number.
 - **Reviewer's class:** `stronger` (schraj-agentic-reviewer, PR #168 review 6220388202: §4 only changes the list of domain functions with A5 and A37 holding; §6.3 refuses strictly more TRUST_PROXY settings; DR-10's library clean-up is replaced by a deletion that removes everything the library's did and more).
 - **Second reviewer's class:** second reviewer unavailable: Codex usage limit (`docs/second-reviewer-log.md`).
+
+## 9. No test-only routes: DR-14 replaces DR-12's routes (commits `df6bb06`, `91cfdf3`, `d2ad21f`)
+
+- **Sections changed:** §3 (decisions table: DR-12's row, DR-14 added), §4 (the `testSupport/` line, Express's list,
+  the e2e suite's boundary), §6.1 (the `/__test/…` row), §6.3 (the `TEST_ROUTES` row removed), §6.4, §8 (the
+  test-only routes row, the internal files row), §9 (`e2e-new`), statements A15, A16 and A18; new record DR-14; DR-12's
+  status line and change log.
+- **What was approved, quoted:**
+  - DR-12's decision: "Specs set up anything else through test-only HTTP routes. Those routes exist only when the
+    setting `TEST_ROUTES` is exactly `on`; otherwise they answer \"not found\"."
+  - §6.4: "Write-only JSON routes under `/__test/`; each refuses any name, email or title that does not start with
+    `sem-1-`; none returns a page, a mail or the content of a record (DR-12). The set is fixed in stage 7 as specs need
+    it; each route is listed in `server/testSupport/README.md`. Expected: create an account, create a seminar dated
+    relative to the server's today, create a booking without mail, move a seminar's date."
+  - A16: "The test-only routes exist only when their setting is exactly `on`. Otherwise their paths answer exactly as
+    any unknown path. Only the E2E configurations of A15 switch them on. When on, they refuse any record without the
+    run's prefix, and they keep every header and check of A8 and A18. Check: integration, lint."
+  - A15 listed "test routes" among the values that weaken a protection; A18 listed "test routes" among the responses
+    that carry the headers; §6.3: "| `TEST_ROUTES` | unset (off) | `on` mounts the test-only routes (A16) |".
+- **What is now:** no test-only route exists and no setting names one (`server/config/config.server.ts`, the
+  `testRoutes` field removed; `server/app.ts` mounts none). DR-14 records the decision; DR-12's decision and summary are
+  unchanged and its status line names DR-14. A16 now reads: "The application has no test-only routes (DR-14), and no
+  setting switches any on: every address under `/__test/`, read or sent, answers exactly as any unknown address,
+  whatever the environment holds. Check: integration." Tests: `test/integration/test-routes.test.ts` ("[A16] [QR-16]
+  every /__test/ address, read or sent, answers exactly as an unknown address", run with `TEST_ROUTES=on` and without
+  it; it fails when a route is mounted behind the switch), `test/unit/config.test.ts` ("[A16] [QR-16] has no setting
+  that switches test-only routes on"). `ci/start-app.sh` still exports `TEST_ROUTES=on`, which nothing reads; its
+  removal is a gate change, in its own pull request.
+  Commit `91cfdf3` merges `main` into this branch: in §4 it keeps both main's redirect-Location line (entry 7) and
+  this entry's removal of the test-only routes; it changes nothing else.
+  Commit `d2ad21f` merges `main` again: it renumbers this group's entries after main's entry 8 and changes nothing
+  else.
+- **Why, and who found it:** the reviewer, in the economy and fidelity review of the part (6.1, high; 1.1): the routes
+  were never built, the setting switched nothing on, and `e2e/COVERAGE.md` named a route for two criteria that
+  integration tests hold. DR-14's Appendix A gives the evidence that no criterion needed a route.
+- **Reviewer's class:** `stronger` (schraj-agentic-reviewer, PR #169 review 6220675589: no route exists and no setting can switch one on, a stricter form of A16's protection, now tested with the switch on and absent; no build-scope criterion loses a test, since each state a route would make is held by integration tests and unreachable on legacy's pages).
+- **Second reviewer's class:** second reviewer unavailable: Codex usage limit (`docs/second-reviewer-log.md`).
+
+## 10. Route components held by integration tests of the rendered HTML (commit `df6bb06`)
+
+- **Sections changed:** §9 (`frontend`), §10 (the Integration row).
+- **What was approved, quoted:** §9: "`frontend`: the React Router production build, and render tests of the route
+  components."
+- **What is now:** "`frontend`: the React Router production build. The route components are held by integration tests
+  of the rendered HTML (`backend`), not by separate render tests." The integration tests request each page through
+  Express and React Router and assert its HTML (for example `test/integration/booking.test.ts`, the booking page
+  tests; `test/integration/failures.test.ts`, the not-found and failure pages).
+- **Why, and who found it:** the reviewer, in the economy and fidelity review of the part (6.6, low): no render test
+  was built, and the HTML tests hold what they would hold.
+- **Reviewer's class:** `same` (schraj-agentic-reviewer, PR #169 review 6220675589: no commitment named the render tests; the integration tests render each page through Express and React Router and assert its HTML, which holds what a render test would, and entry 11 holds the browser half).
+- **Second reviewer's class:** second reviewer unavailable: Codex usage limit (`docs/second-reviewer-log.md`).
+
+## 11. A31's browser check runs on both applications (commit `df6bb06`)
+
+- **Sections changed:** §10 (the Parity E2E and New-only E2E rows).
+- **What was approved, quoted:** §10: "| New-only E2E | Playwright | page titles and headings (QR-12), no failed
+  stylesheet or image (QR-23), one header check (QR-20), hydration without console errors or CSP violations, no data
+  request from any page (A31) |".
+- **What is now:** the A31 check is no longer new-only: at the end of every test, on both applications, no page the
+  test opened may have logged a script error, an uncaught exception or a content security policy refusal, and no
+  page's script may have asked a server for anything (`e2e/fixtures.ts`, `e2e/drivers/web.ts` `readPageProblems`);
+  F-04.03 `[S-04.03.04]` "no page shows a script error or a refused resource, and no page's script asks the server for
+  anything…" walks each kind of page. Legacy passes it as it is (three whole-suite runs). The header check stays
+  new-only (F-04.03 `[S-04.03.04]` "every page carries a content security policy and forbids framing and content
+  sniffing… @new-only", A18, QR-20). Each was shown to fail: a wrong script nonce, a form without whole-page sending,
+  and a missing framing header.
+- **Why, and who found it:** the reviewer, in the economy and fidelity review of the part (6.5): neither check had been
+  built. Running the A31 check on both applications needs no exception entry and compares like with like.
+- **Reviewer's class:** `stronger` (schraj-agentic-reviewer, PR #169 review 6220675589: the approved single new-only check becomes the same check at the end of every test on both applications, plus a walk of every kind of page; the new-only header check is kept as approved).
+- **Second reviewer's class:** second reviewer unavailable: Codex usage limit (`docs/second-reviewer-log.md`).
+
+## 12. Section 6.1: the plain-text answers given before the pages (commit `eef460b`)
+
+- **Sections changed:** §6.1 (two rows added to the table of addresses).
+- **What was approved, quoted:** §6.1: "| `/assets/…`, `/favicon.ico` | no | React Router's scripts, the stylesheet and the
+  site icon, cacheable | none | QR-23, A30 |" and "| anything else, legacy's `.php` addresses included | no | `404`
+  with a not-found page in the site's layout | | S-04.03.10 |".
+- **What is now:** §6.1 also lists, as built in W7: a `/assets/…` address naming no file answers `404` with the plain
+  text "Not found", before the session and the pages (`server/http/errors.server.ts` `assetNotFound`, mounted in
+  `server/app.ts`); an address rejected before the pages with a client-error status (a malformed percent-encoding)
+  answers that status with the plain text "Not found" or "Bad request", not A22's failure page, with the security
+  headers (`server/http/errors.server.ts` `errorHandler`). Tests: `test/integration/failures.test.ts` ("[A22] a malformed
+  address keeps its client-error status (400), not 500") and
+  `test/integration/headers.test.ts` ("[A18] carries them on a static file and on a missing asset, which never reaches
+  the pages"). No statement changes.
+- **Why, and who found it:** the reviewer's economy and fidelity review, findings 1.2 and 1.3 (low): both answers are
+  built and justified but §6.1 did not mention them; asked for again on PR #169 (review 6220675589).
+- **Reviewer's class:** `same` (schraj-agentic-reviewer, PR #169 review 6221186682: it documents behaviour already built, `assetNotFound` and `errorHandler`, and changes no statement).
+- **Second reviewer's class:** second reviewer unavailable: Codex usage limit (`docs/second-reviewer-log.md`).

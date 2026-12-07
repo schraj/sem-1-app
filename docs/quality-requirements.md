@@ -112,8 +112,9 @@ so the floor's limit applies to sign-in only.
   are configured. Legacy hands mail to a local `sendmail` (`signup.php:61`). Test: integration test against a test SMTP
   server that offers STARTTLS: the connection is upgraded and authenticated.
 - **QR-16 Test-only routes are off unless switched on (floor).** Routes that exist only for tests answer "not found"
-  unless an explicit setting enables them; no default in the repository enables them. Test: integration test with the
-  setting absent.
+  unless an explicit setting enables them; no default in the repository enables them. The new application has none
+  at all (DR-14). Test: integration test that every `/__test/` address answers as an unknown address, with the old
+  setting present and absent (`test/integration/test-routes.test.ts`).
 - **QR-17 Links never come from the request's Host header (floor).** The cancel link in the mail, and any absolute link
   the application builds, uses the configured site address only. Test: integration test that books with a forged
   `Host` header and finds the configured address in the mail.
