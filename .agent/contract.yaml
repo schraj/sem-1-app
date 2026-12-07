@@ -1,68 +1,28 @@
-item: sem1-2nv
-stories: [S-04.03.01, S-04.03.02, S-03.01.07]
-title: Part review fixes G2 - failures (A21 after the settings read, the failure page and the database answer each drawn once, one query time limit, a NUL in the note)
-tier: standard
+item: sem1-ayv
+stories: []
+title: Stage 9.3 bite checks for the numbered statements and quality requirements, with tests added where a check does not bite
+tier: light
 tier_reason: >-
-  Stage 9 audit and economy findings on the failure paths: the error hook that design section 4 and spike S4 name
-  (entry.server.tsx handleError marking the request, the root middleware replacing the response), the database answer
-  built in one function for Express and the pages, the failure page's content in one component for both renderers, the
-  health check on pg's per-query limit with one timeout detector, and the dietary note's NUL characters. Code areas:
-  app/entry.server.tsx, app/root.tsx, app/failurePage.tsx, server/http/errors.server.ts, server/db/health.server.ts,
-  server/db/pool.server.ts, server/booking/booking.server.ts (dietaryNote). No migration, no session or data change.
-design: [A13, A20, A21, A22, A36]
+  Records and tests only: docs/bite-checks.yaml (what was broken, the check that failed, where), the regenerated
+  docs/trace.md, and new or stronger tests under test/ for any statement or quality requirement whose check stayed
+  green when its rule was broken in the application. No application code changes (breaks are made on scratch copies
+  and never committed). A15, A16, A18, A31, QR-16 and QR-20 are bite-checked on PR #169 and recorded separately.
+design: []
 criteria:
   - id: AC1
     text: >-
-      A21: when PostgreSQL stops being reachable after the settings read of a request (the connection is cut during
-      the page's own query), the answer is only the database sentence with status 200, never the 500 page: on the list,
-      a seminar's booking page, a booking post, the cancel page, a sign-in post, and a page's data request.
-    tests:
-      - kind: integration
-        plan: test/integration/failures.test.ts, a proxy that cuts the connection when a chosen query passes through, one case per route.
-    evidence: [test]
-  - id: AC2
-    text: >-
-      A21: a page's own query that passes the query limit after the settings read also gives the sentence, and the
-      stuck connection is discarded.
-    tests:
-      - kind: integration
-        plan: test/integration/failures.test.ts, the proxy stalls when the list's query passes through.
-    evidence: [test]
-  - id: AC3
-    text: >-
-      A22 and A36: the failure page's content (title, heading, sentence) is drawn by one component, used by the page
-      before the pages and by the pages' error boundary; both still give status 500 and a whole page in the layout, and
-      a failure that is not the database's still gives that page, not the sentence.
-    tests:
-      - kind: integration
-        plan: test/integration/failures.test.ts, the existing A22 cases plus one comparing the two renderers' title and main.
-    evidence: [test]
-  - id: AC4
-    text: >-
-      A21 and A36: the database answer (log line, status, body, debug text first) is built by one function used by the
-      Express handler and the root middleware; the debug and escaping behaviour is unchanged.
-    tests:
-      - kind: integration
-        plan: the existing A21 cases in test/integration/failures.test.ts (Express path and pages path, debug on and off).
-    evidence: [test]
-  - id: AC5
-    text: >-
-      A20 and A21: one mechanism limits a database query and one function recognises a query that passed its limit:
-      the health check uses pg's per-query limit with what is left of its own limit, and still answers 503 within
-      that limit (5 s) for a database that stops answering on an open connection or never completes a connection,
-      leaving no stuck connection.
-    tests:
-      - kind: integration
-        plan: test/integration/health.test.ts, the two A20 database cases unchanged.
-    evidence: [test]
-  - id: AC6
-    text: >-
-      A13: a dietary note with a NUL character inside it is booked, as legacy books it (legacy shows "your place is
-      booked"), and is stored without the NUL characters (PostgreSQL text cannot hold one); the trim and the cut are
-      unchanged.
+      Every statement A1-A37 and quality requirement in docs/trace.md, apart from the six above, has at least one
+      entry in docs/bite-checks.yaml naming the rule broken in one place, the check run, and the result; the trace's
+      bite column shows it.
     tests:
       - kind: unit
-        plan: test/unit/booking-rules.test.ts, dietaryNote with NUL inside.
+        plan: npm run trace regenerates docs/trace.md from the tests and docs/bite-checks.yaml; the trace generator refuses a malformed entry.
+    evidence: [note]
+  - id: AC2
+    text: >-
+      A check that stayed green when its rule was broken gets a test tagged with the rule's number that fails on that
+      break and passes on the restored code; both results are recorded.
+    tests:
       - kind: integration
-        plan: test/integration/booking.test.ts, a booking post with dietary=a%00b stores the booking.
-    evidence: [test]
+        plan: the new or strengthened tests under test/, each run on the break and on the restored code.
+    evidence: [test, note]
