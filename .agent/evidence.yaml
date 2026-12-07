@@ -6,10 +6,13 @@ criteria:
   - test: "test/integration/failures.test.ts::[A21] [QR-05] answers the same when the session store is the first to fail (a request with a session cookie)"
   - test: "test/integration/failures.test.ts::[A21] [QR-05] answers the same when the database does not exist"
   - test: "test/integration/failures.test.ts::[A21] [S-04.01.09] with the debug setting on, the error text comes first, as text"
+  - test: "test/integration/failures.test.ts::[A21] [S-04.01.09] the error text is shown as text: markup in it is escaped, never run"
+  - test: "test/integration/failures.test.ts::[A21] a database that takes the connection and never answers gives the sentence after the connect timeout"
 - id: AC2
   evidence:
   - test: "test/integration/failures.test.ts::[A22] [QR-07] a failing query in a reachable database gives status 500 and a whole page in the layout (B-19 fixed)"
   - test: "test/integration/failures.test.ts::[A22] [QR-07] a failure before the pages (the session store's table missing) gives status 500 and a whole page"
+  - test: "test/integration/failures.test.ts::[A22] [QR-07] a failure before the pages when the settings cannot be read either shows the shipped name and contact"
   - test: "test/integration/headers.test.ts::[A18] carries them on an error raised before the pages"
 - id: AC3
   evidence:

@@ -24,7 +24,7 @@ criteria:
       saying the request could not be completed (B-19 fixed, D-13); the failure is logged.
     tests:
       - kind: integration
-        plan: A query failure in a reachable database (a missing table) gives 500 and the full layout with the sentence; an error before React Router gives 500.
+        plan: A query failure in a reachable database (a missing table) gives 500 and the full layout with the sentence; an error before React Router gives 500 and the same layout (stylesheet, header with the site name, or the shipped one when the settings cannot be read, sentence, footer).
     evidence: [test]
   - id: AC3
     text: >-
