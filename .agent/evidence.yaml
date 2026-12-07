@@ -1,0 +1,14 @@
+contract: sem1-dmc
+criteria:
+  - id: AC1
+    evidence:
+      - test: e2e/specs/F-01.01-sign-in.spec.ts::is headed Sign in and asks for an email address and a hidden password @smoke
+  - id: AC2
+    evidence:
+      - test: test/unit/config.test.ts::[A15] refuses to start without the session secret, the database or the site address
+      - test: test/unit/config.test.ts::[A15] refuses a session secret shorter than DR-05 requires
+      - test: test/unit/config.test.ts::[A15] [A4] refuses a proxy setting that would trust any forwarded address
+      - test: test/unit/config.test.ts::[A15] [A16] defaults to the safe values
+  - id: AC3
+    evidence:
+      - test: test/unit/config.test.ts::[A16] switches the test-only routes on only for exactly `on`
