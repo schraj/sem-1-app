@@ -36,7 +36,7 @@ export function databaseUnavailableResponse(err: unknown): Response {
 // that does not exist (3D000). Any other error is a failure of the request, not of the database's availability.
 const UNREACHABLE_NET = new Set(["ECONNREFUSED", "ENOTFOUND", "EAI_AGAIN", "ETIMEDOUT", "EHOSTUNREACH", "ENETUNREACH", "ECONNRESET", "EPIPE"]);
 const UNREACHABLE_SQLSTATE = /^(08|28)|^(57P01|57P02|57P03|3D000)$/;
-const UNREACHABLE_MESSAGE = /timeout exceeded when trying to connect|Connection terminated/;
+const UNREACHABLE_MESSAGE = /timeout exceeded when trying to connect|Connection terminated|Query read timeout/;
 
 /** Whether this error means PostgreSQL could not be reached or would not take a connection (A21). */
 export function isDatabaseUnreachable(err: unknown): boolean {
