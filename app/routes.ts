@@ -5,6 +5,9 @@ export default [
   index("routes/list.tsx"),
   route("sign-in", "routes/sign-in.tsx"),
   route("sign-out", "routes/sign-out.tsx"),
+  route("seminars", "routes/seminars.tsx"),
+  route("seminars/:number", "routes/seminar.tsx"),
+  route("bookings", "routes/bookings.tsx"),
   // Last: any other address is not found (B-21: files that are not pages are never served).
   route("*", "routes/not-found.tsx"),
 ] satisfies RouteConfig;
