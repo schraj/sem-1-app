@@ -44,7 +44,7 @@ assumption you built." Each answer and what was done with it:
 | 6 | "clear the count of wrong passwords when the lock ends. No lock notice: a locked account keeps the same message as a wrong password. Nothing further on #6 beyond what item 5 does." | The count starts again once the lock period has passed (A3, D-22); no lock notice (#5 kept); nothing more on #6. PR #204 (`aa75bb4`); #4, #5, #6 closed. |
 | 7 | "fix it. A seminar refuses bookings once its capacity is reached." | A booking is refused with the full message once active bookings reach the capacity (A10, D-23). PR #203 (`9f2d485`); #27 closed. |
 | 8 | "fix it, with item 5: check the password with no connection held." | The password is verified with no connection held, then applied under the row lock in a short transaction (DR-16, A3). PR #204 (`aa75bb4`); #181 closed. |
-| 9 | "yes to the three gate fixes. No branch protection in this run; I will set it for later runs." | ANSWER-9 |
+| 9 | "yes to the three gate fixes. No branch protection in this run; I will set it for later runs." | The class check reads the reviewer's own review and the cited pull request's commits (#186); a pending test fails the comparison unless a reviewer-approved allow-list names it (#187); approvals must be in this repository (#191 item 18). No branch protection. Gate PR #202 (`97fdc5a`) and the empty allow-list #205 (`667972c`); #185, #186, #187, #189 closed. |
 | 10 | "leave as built. No administration pages and no bookings page in this build." | Kept as built; #17 and #12 stay open as backlog. |
 
 ## Worth your time
