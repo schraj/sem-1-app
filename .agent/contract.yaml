@@ -1,66 +1,15 @@
-item: sem1-6x6
-stories: [S-01.01.04, S-01.01.05, S-01.01.06]
-title: Owner's answers 5, 6 and 8 - sign-in limit by address and account; password checked with no connection held; count cleared when a lock ends (#182, #181, #4)
-tier: standard
+item: sem1-jkn
+title: The empty pending allow-list read by the comparison (split out of gate PR #202)
+tier: light
 tier_reason: >-
-  The owner answered on #197: key the per-client failure allowance on the client address and the account address
-  together (#182, DR-10), check the password with no database connection held (#181), and clear the count of wrong
-  passwords when a lock ends (#4, Q-02). Touches the sign-in rule (server/auth/signIn.server.ts), the allowance's key
-  (server/auth/addressLimit.server.ts) and the account queries (server/db/accounts.server.ts); no schema change, no
-  page or wording change. A3 and A4 are commitments, so the change is a new decision record (DR-16), design-change
-  entry 16 for the reviewer to class, D-03 updated and D-22 added.
-design: [A2, A3, A4]
+  One data file with no entries, which the comparison and the approvals check already read (gate PR #202, the owner's
+  item 9 on #197, finding #187), and one README line; no application code, no spec, no gate.
 criteria:
   - id: AC1
     text: >-
-      The allowance is counted per client address and typed account address together (normalised as sign-in matches
-      addresses; IPv6 by /64): the failures that use up one pair's allowance do not refuse another account's sign-in from
-      the same client address; a burst on one pair still cannot exceed the allowance; a refused attempt still gets the
-      one failure page and checks no password; the log line names the client address and never the email.
+      e2e/pending-allowed.yaml exists with no entries, so any pending test that only legacy ran fails the comparison;
+      a test it names needs a reason and the reviewer's approving review in this repository.
     tests:
       - kind: unit
-        plan: the key of an attempt - same for the address typed in another letter case or with spaces, different per account, no email text in it.
-      - kind: integration
-        plan: at a limit of 3, use up one account's allowance from 127.0.0.1, then another account signs in from 127.0.0.1; a burst of 10 on one pair counts 3.
+        plan: The comparison's and the approvals check's tests with an empty or named allow-list (from #202).
     evidence: [test]
-  - id: AC2
-    text: >-
-      No database connection is checked out while a password is verified (right, wrong, unknown address, locked
-      account); the account is re-read under its row lock after the verification and A3 applied to what it then holds:
-      a lock that began meanwhile refuses, the right password too, without counting; a password changed meanwhile
-      refuses without counting; a burst of simultaneous wrong passwords counts exactly to the maximum.
-    tests:
-      - kind: integration
-        plan: argon2's verify instrumented to read the pool's checked-out count at each call; must be 0 for every kind of attempt (fails on the old code with 1).
-      - kind: unit
-        plan: mocked reads - unlocked when read, locked when re-read under the lock; hash changed between read and re-read.
-      - kind: integration
-        plan: 12 simultaneous wrong passwords from a count of 0, and 8 from a count of 4, end at exactly 5; the right password is then refused.
-      - kind: integration
-        plan: a second connection holds the account's row while an attempt waits at it, then changes the count or locks the account (review of #204); the same locking read for unknown and locked accounts (unit).
-    evidence: [test]
-  - id: AC3
-    text: >-
-      Once a lock has ended (the count is at least the configured maximum and the configured lock minutes have passed
-      since the last wrong password, or no time is recorded), the count starts again from zero - after a lock, four wrong
-      passwords and the right one sign in, the fifth wrong one locks again; while locked the right password still gets
-      the wrong-password message; a successful sign-in still clears the count.
-    tests:
-      - kind: integration
-        plan: stored time moved with the application clock - lock, wait past the lock, four wrong then right signs in; lock, wait, five wrong lock again at the fifth; a count at the maximum with no time recorded.
-      - kind: unit
-        plan: the lock and the count so far at the boundary (exactly the lock length, one millisecond before).
-      - kind: integration
-        plan: twelve simultaneous attempts just after a lock has ended, with and without the right password (review of #204).
-    evidence: [test]
-  - id: AC4
-    text: >-
-      Regression - the parity specs of S-01.01.04, S-01.01.05 and S-01.01.06 still pass on the new application
-      unchanged (none of them waits out a lock or reaches the allowance), and every other sign-in integration test passes.
-    tests:
-      - kind: e2e
-        plan: F-01.01 sign-in spec on the new application.
-    evidence: [test]
-out_of_scope:
-  - A lock notice (the owner on #197, item 6 - a locked account keeps the wrong-password message).
-  - Any further limit by origin for #6 beyond the key change (the owner on #197, item 6).
