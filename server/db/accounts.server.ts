@@ -17,26 +17,39 @@ export interface SignInAccount {
 }
 
 /**
- * The account a sign-in with this (already trimmed and lower-cased) address is for, locked for the rest of the
- * transaction so that attempts on one account are decided one at a time (A3): the lowest id whose address is exactly
- * this text, else the lowest id whose address equals it without regard to ASCII case (A2).
+ * The account a sign-in with this (already trimmed and lower-cased) address is for (A2): the lowest id whose address
+ * is exactly this text, else the lowest id whose address equals it without regard to ASCII case. Read without a lock
+ * and on a connection that is released before it returns, so that no connection is held while the password is
+ * verified (A3).
  */
-export async function lockAccountForSignIn(tx: pg.PoolClient, email: string): Promise<SignInAccount | null> {
-  const { rows } = await tx.query<SignInAccount>(
+export async function accountForSignIn(email: string): Promise<SignInAccount | null> {
+  const { rows } = await db().query<SignInAccount>(
     `SELECT id, name, password_hash, failed_logins, last_failed FROM accounts
      WHERE id = coalesce(
        (SELECT min(id) FROM accounts WHERE email = $1),
        (SELECT min(id) FROM accounts
-        WHERE translate(email, 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz') = $1))
-     FOR UPDATE`,
+        WHERE translate(email, 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz') = $1))`,
     [email],
   );
   return rows[0] ?? null;
 }
 
-/** A wrong password: one more on the count, and when (legacy's login.php:24-25). */
-export async function recordWrongPassword(tx: pg.PoolClient, id: number, at: Date): Promise<void> {
-  await tx.query("UPDATE accounts SET failed_logins = failed_logins + 1, last_failed = $2 WHERE id = $1", [id, at]);
+/**
+ * The account as stored now, locked for the rest of the transaction, so that the attempts on one account record their
+ * outcomes one at a time, each from the count the one before left (A3). Null for no id or no such account.
+ */
+export async function lockAccount(tx: pg.PoolClient, id: number | null): Promise<SignInAccount | null> {
+  if (id === null) return null;
+  const { rows } = await tx.query<SignInAccount>(
+    "SELECT id, name, password_hash, failed_logins, last_failed FROM accounts WHERE id = $1 FOR UPDATE",
+    [id],
+  );
+  return rows[0] ?? null;
+}
+
+/** A wrong password: the count it brings the account to, and when (legacy's login.php:24-25; D-22 for the count). */
+export async function recordWrongPassword(tx: pg.PoolClient, id: number, failedLogins: number, at: Date): Promise<void> {
+  await tx.query("UPDATE accounts SET failed_logins = $2, last_failed = $3 WHERE id = $1", [id, failedLogins, at]);
 }
 
 /** A successful sign-in: the count cleared, and when (legacy's login.php:30-31). */
