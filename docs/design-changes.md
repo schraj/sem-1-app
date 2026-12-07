@@ -336,6 +336,44 @@ On `main` as `ab32d0c` (the squash merge of PR #169); the commits named above ar
   build."
 - **Reviewer's class:** `weaker` (schraj-agentic-reviewer, PR #199 review 6226887847: the approved commitment A23 promised the member "sees the same confirmation page" when sending fails, and that is no longer kept; decided by the owner on #197, item 3, so it stands and is listed as D-21). It is the owner's own decision, so no `design-change` question is opened.
 
+## 15. Redirects from legacy's three page addresses: DR-15 replaces DR-11 in part (commits `2da96d9`, `42f2c07`, `0e9d92a`, `9a1018c`)
+
+- **Sections changed:** §1, §3 (the decisions table: DR-15 added), §6.1 (the opening paragraph; three rows added; the
+  "anything else" row), §14 (the new addresses, now under their own paragraph: directed by the operator and approved
+  by the owner on #197, an `approved-change`, no longer among the regressions), §17 (A38, DR-15), statements A17 and A38 (new); new record DR-15;
+  DR-11's status line and change log.
+- **What was approved, quoted:**
+  - DR-11's decision: "Legacy's addresses are not answered."
+  - §6.1: "| anything else, legacy's `.php` addresses included | no | `404` with a not-found page in the site's layout
+    | | S-04.03.10 |".
+  - §14: "Directed by the operator in the design review (PR #141), each listed in `docs/differences.md` as a regression
+    with the operator's direction quoted and taken to the owner decisions, because no allowed kind covers them: - the
+    new addresses: legacy's `.php` addresses answer \"not found\"".
+  - A17: "A redirect within the application (after sign-in, after sign-out, for repeated slashes, to the list) names a
+    path only."
+- **What is now:** a GET or HEAD of `/index.php`, `/login.php` or `/signup.php` answers 301 to `/`, to `/sign-in` with
+  the query carried, or to `/seminars/<the last id as one encoded path segment>` (`/seminars` without one), before the
+  session (`server/http/legacyAddresses.server.ts`, mounted in `server/app.ts`). `/cancel.php`, `/logout.php`, other
+  legacy files and other spellings of the three paths answer 404 as before; a form sent to an old address gets the 405
+  failure page as before. New statement A38 [commitment]; A17 adds "from a legacy page address" to the redirects that
+  name a path only. DR-15 records the decision; DR-11's decision and summary are unchanged and its status line names
+  DR-15. Tests: `test/integration/legacy-addresses.test.ts` (12 tests, "[A38] …", failing before the change), and one
+  parity test per feature ("an old bookmark of …" in F-01.01 `[S-01.01.10]`, F-02.01 `[S-02.01.01]`, F-03.01
+  `[S-03.01.03]`), proven on legacy three times (2026-12-07T17:49:57Z, 17:49:59Z, 17:50:01Z,
+  `sem-1-runlog/legacy-runs.log`) and passing on the new application.
+  Commit `0e9d92a` merges `main` (PR #199) into this branch: in `docs/system-design.md` it keeps both main's A23, §6.2
+  and §14 wording (entry 14) and this entry's changes; it changes nothing else.
+  Commit `9a1018c` merges `main` (PR #200) into this branch: it keeps main's §10 and its change-log line (entry 13)
+  and this entry's changes; in §14, where entry 13 moved the reload difference out of the regressions, the reload
+  bullet now stands under its own sentence ("Directed by the operator in the design review (PR #141) and approved by
+  the owner on #197 …, listed in `docs/differences.md` as an `approved-change` (D-17) with the operator's direction
+  quoted"), since no regression is left in that paragraph; it changes nothing else.
+- **Why, and who found it:** the owner on #197 (item 4, #196;
+  https://github.com/schraj/sem-1-app/issues/197#issuecomment-7489817736): "yes, permanent redirects from the three
+  page addresses (list, sign-in, booking page). Old cancel links: leave as they are."
+- **Reviewer's class:** `stronger` (schraj-agentic-reviewer, PR #201 review 6226981836: decided by the owner on #197; it adds commitment A38, held by integration and parity tests, and extends A17 to the redirects, while everything an earlier commitment protected or tested stays protected and tested).
+- **Second reviewer's class:** second reviewer unavailable: Codex usage limit (`docs/second-reviewer-log.md`).
+
 ## 16. Sign-in: the allowance per client address and account address, the password checked with no connection held, the count after a lock (commits `44a0d3e`, `803e650`, `b0edba8`, `e30947c`)
 
 - **Sections changed:** §3 (decisions table: DR-10's row, DR-16 added), §5 (`sign_in_limits` notes), §6.3 (the
@@ -440,4 +478,33 @@ On `main` as `ab32d0c` (the squash merge of PR #169); the commits named above ar
   costs, A2's same database reads and the two §12 risks after the review. `e30947c` merges `main` again, keeping
   both lines of the design's change log by hand (entry 13's and this entry's); it changes nothing else.
 - **Reviewer's class:** `weaker` (schraj-agentic-reviewer, PR #204 review 6227204450: A4 protected a total per-client-address cap on failed sign-ins across all email addresses, and one address may now try any number of email addresses up to the allowance each; A3's approved re-lock, one guess per 15 minutes after a first lock, becomes five per lock; both decided by the owner on #197, items 5 and 6, which does not change the class). It is the owner's own decision, so no `design-change` question is opened.
+
+## 17. A10 and section 14: a seminar refuses bookings at its capacity (commits `291abc8`, `8be9733`; merges `0ff7538`, `9a7f4d1`, `428e59b`, both sides kept)
+
+- **Sections changed:** §16 A10 [commitment] (the capacity rule and the waiting-list branch); §14 (B-09 moves from
+  "Kept although it looks wrong" to a new list "Decided by the owner on #197"); the change log of
+  `docs/system-design.md`; DR-06's status line (a pointer to its change log and D-23) and change log (its summary and
+  decision are not edited).
+- **What was approved, quoted:** A10: "The number of active bookings must not already exceed the capacity, so
+  capacity + 1 places can be taken (B-09 kept). When the seminar is over capacity and `waitlist_enabled` is "1",
+  nothing is stored, no mail is sent, and the error page of A22 is shown."; §14: "Kept although it looks wrong (the
+  defects rule; #140): B-06 for sign-out, B-07, B-09, B-11, …"; DR-06's summary: "full (refuse only when active
+  bookings already exceed capacity, B-09 kept)".
+- **What is now:** A10 (still a commitment): the number of active bookings must be below the capacity; once it has
+  reached the capacity the booking is refused with legacy's full message, so at most the capacity is taken, also by
+  simultaneous bookings; the seminar is full by the same condition under which the list shows "Full"; full with
+  `waitlist_enabled` = "1" gives the error page, nothing stored, no mail. Built in `server/booking/booking.server.ts`
+  (`isFull`, used by `book` under the seminar's lock and by `server/seminars/list.server.ts` for "Full"). Tests:
+  `test/unit/booking-rules.test.ts` ("[A10] is not full at capacity - 1 active bookings, and full at the capacity and
+  past it"); `test/integration/booking.test.ts` ("[A10] accepts a booking while the active bookings are below the
+  capacity, up to capacity - 1 before it", "[A10] refuses once the active bookings have reached the capacity, with the
+  full message, the form again and no mail", "[A10] [QR-10] [S-03.01.12] twelve members booking a seminar of capacity
+  4 at the same moment take exactly 4 places and get 4 mails", "[A10] [A22] [S-03.01.10] with the waiting list switched
+  on, a booking on a seminar at capacity stores nothing, sends no mail and shows the error page with status 500");
+  `e2e/specs/F-03.01-booking.spec.ts` ("a seminar the list shows as Full refuses a booking with the full message, shows
+  the form again and sends no mail @new-only", with legacy's capacity + 1 kept as `@legacy-only` pins). Difference
+  D-23 (`approved-change`).
+- **Why, and who found it:** the owner on #197, item 7 (https://github.com/schraj/sem-1-app/issues/197#issuecomment-7489817736):
+  "fix it. A seminar refuses bookings once its capacity is reached." (B-09, #27).
+- **Reviewer's class:** `stronger` (schraj-agentic-reviewer, PR #203 review 6227138410: A10 still holds the lock, legacy's order, the duplicate-before-full rule, the full message with the form, the waiting-list error page and the lock wait, all still tested; its bound under simultaneous bookings tightens from capacity + 1 to the capacity; the refusal at "Full" was decided by the owner on #197 item 7, D-23).
 - **Second reviewer's class:** second reviewer unavailable: Codex usage limit (`docs/second-reviewer-log.md`).

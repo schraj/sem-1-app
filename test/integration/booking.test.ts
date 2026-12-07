@@ -389,12 +389,14 @@ describe("[A9] [A10] [S-03.01.08] one active place per person", () => {
     expect((await rows()).map((r) => r.cancelled_at === null)).toEqual([false, true]);
   });
 
-  it("[A10] checks for a duplicate before the capacity: a member with a place on an over-full seminar gets the duplicate message", async () => {
+  it("[A10] checks for a duplicate before the capacity: a member with a place on a full seminar gets the duplicate message", async () => {
     await seminar({ capacity: 1 });
     await submit(await signedIn(members[0]!), 1);
-    await submit(await signedIn(members[1]!), 1);
-    expect((await rows()).length).toBe(2);
-    expect(mainText((await submit(await signedIn(members[0]!), 1)).text)).toContain(DUPLICATE);
+    expect(mainText((await submit(await signedIn(members[1]!), 1)).text)).toContain(FULL);
+    expect((await rows()).length).toBe(1);
+    const text = mainText((await submit(await signedIn(members[0]!), 1)).text);
+    expect(text).toContain(DUPLICATE);
+    expect(text).not.toContain(FULL);
   });
 
   it("[A9] [QR-09] [S-03.01.12] ten simultaneous submissions from two sessions of one member give one booking and one mail", async () => {
@@ -416,38 +418,46 @@ describe("[A9] [A10] [S-03.01.08] one active place per person", () => {
 });
 
 describe("[A10] [S-03.01.09] [S-03.01.10] the capacity", () => {
-  it("[A10] takes capacity + 1 places and refuses the next with the full message, the form again and no mail", async () => {
+  it("[A10] accepts a booking while the active bookings are below the capacity, up to capacity - 1 before it", async () => {
     await seminar({ capacity: 2 });
-    for (const m of members.slice(0, 3)) expect(mainText((await submit(await signedIn(m), 1)).text), m.name).toContain(booked(m.email));
+    expect(mainText((await submit(await signedIn(members[0]!), 1)).text)).toContain(booked(members[0]!.email));
+    // One active booking, capacity 2: the last place is still taken.
+    expect(mainText((await submit(await signedIn(members[1]!), 1)).text)).toContain(booked(members[1]!.email));
+    expect((await rows()).length).toBe(2);
+    expect(relay.received.length).toBe(2);
+  });
+
+  it("[A10] refuses once the active bookings have reached the capacity, with the full message, the form again and no mail", async () => {
+    await seminar({ capacity: 2 });
+    for (const m of members.slice(0, 2)) expect(mainText((await submit(await signedIn(m), 1)).text), m.name).toContain(booked(m.email));
     relay.received.length = 0;
-    const res = await submit(await signedIn(members[3]!), 1);
+    const res = await submit(await signedIn(members[2]!), 1);
     const lines = mainText(res.text).split("\n").map((l) => l.trim()).filter(Boolean);
-    expect(lines.slice(3)).toEqual([FULL, "Name: sem-1-w5 Member 3", "Dietary needs (optional)", "Sign-up closes at 9:00 the day before."]);
-    expect((await rows()).length).toBe(3);
+    expect(lines.slice(3)).toEqual([FULL, "Name: sem-1-w5 Member 2", "Dietary needs (optional)", "Sign-up closes at 9:00 the day before."]);
+    expect((await rows()).length).toBe(2);
     expect(relay.received).toEqual([]);
   });
 
   it("[A10] does not count cancelled bookings", async () => {
     await seminar({ capacity: 1 });
     await submit(await signedIn(members[0]!), 1);
-    await submit(await signedIn(members[1]!), 1);
-    expect(mainText((await submit(await signedIn(members[2]!), 1)).text)).toContain(FULL);
+    expect(mainText((await submit(await signedIn(members[1]!), 1)).text)).toContain(FULL);
     await t.db.sql.query("UPDATE signups SET cancelled_at = now() WHERE account_id = $1", [members[0]!.id]);
-    expect(mainText((await submit(await signedIn(members[2]!), 1)).text)).toContain(booked(members[2]!.email));
+    expect(mainText((await submit(await signedIn(members[1]!), 1)).text)).toContain(booked(members[1]!.email));
   });
 
-  it("[A10] [QR-10] [S-03.01.12] twelve members booking a seminar of capacity 4 at the same moment take exactly 5 places and get 5 mails", async () => {
+  it("[A10] [QR-10] [S-03.01.12] twelve members booking a seminar of capacity 4 at the same moment take exactly 4 places and get 4 mails", async () => {
     await seminar({ capacity: 4 });
     const agents = await Promise.all(members.slice(0, 12).map(signedIn));
     const texts = (await Promise.all(agents.map((a) => submit(a, 1)))).map((r) => mainText(r.text));
-    expect(texts.filter((x) => x.includes("Thank you, your place is booked.")).length).toBe(5);
-    expect(texts.filter((x) => x.includes(FULL)).length).toBe(7);
-    expect((await rows()).length).toBe(5);
-    expect(relay.received.length).toBe(5);
+    expect(texts.filter((x) => x.includes("Thank you, your place is booked.")).length).toBe(4);
+    expect(texts.filter((x) => x.includes(FULL)).length).toBe(8);
+    expect((await rows()).length).toBe(4);
+    expect(relay.received.length).toBe(4);
   }, 30_000);
 
-  it("[A10] [A22] [S-03.01.10] with the waiting list switched on, a booking over capacity stores nothing, sends no mail and shows the error page with status 500", async () => {
-    await seminar({ capacity: 0 });
+  it("[A10] [A22] [S-03.01.10] with the waiting list switched on, a booking on a seminar at capacity stores nothing, sends no mail and shows the error page with status 500", async () => {
+    await seminar({ capacity: 1 });
     await submit(await signedIn(members[0]!), 1);
     relay.received.length = 0;
     await t.db.sql.query("UPDATE settings SET value = '1' WHERE name = 'waitlist_enabled'");

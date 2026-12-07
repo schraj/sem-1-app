@@ -1,4 +1,5 @@
 // The list of upcoming seminars (F-02.01).
+import { isFull } from "../booking/booking.server";
 import { upcomingSeminars } from "../db/seminars.server";
 import type { Settings } from "../settings/settings.server";
 import { listDate, siteZone, today } from "../time/time.server";
@@ -10,7 +11,7 @@ export interface ListedSeminar {
   time: string;
   title: string;
   room: string;
-  /** No place left: the active bookings have reached or passed the capacity (a full seminar still takes one more, B-09). */
+  /** No place left: the active bookings have reached or passed the capacity; a booking is then refused. */
   full: boolean;
   /** Places left while not full. */
   placesLeft: number;
@@ -25,7 +26,7 @@ export async function listSeminars(settings: Settings): Promise<ListedSeminar[]>
     time: r.start_time,
     title: r.title,
     room: r.room,
-    full: r.taken >= r.capacity,
+    full: isFull(r.taken, r.capacity),
     placesLeft: r.capacity - r.taken,
   }));
 }
