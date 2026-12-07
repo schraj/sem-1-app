@@ -37,6 +37,8 @@ Fixed by the operator (not decisions):
 - One Playwright suite runs against legacy and against the new application through a driver per application.
 - Directed by the operator in the design review (PR #141, round 1): React Router as the React framework, with domain
   logic kept apart from page logic so that pages can reuse it (DR-02); new addresses with no `.php` (DR-11).
+- Decided by the owner on #197: legacy's list, sign-in and booking page addresses redirect permanently to the new
+  ones; old cancel links stay as they are (DR-15).
 
 No organization standards are given (section 11).
 
@@ -79,6 +81,7 @@ without seeing the others), the attack on them, and how the attack's findings we
 | 12 | [DR-12](decisions/DR-12-test-data-setup.md) | Test data setup on the new application | legacy's sample data + test-only routes behind a switch (the routes replaced by DR-14) |
 | 14 | [DR-14](decisions/DR-14-no-test-only-routes.md) | No test-only routes (replaces DR-12's routes; not reviewed by the operator) | the sample data on both applications; integration tests write their own states |
 | 13 | [DR-13](decisions/DR-13-styling.md) | The one styling approach | Pico CSS classless, unmodified |
+| 15 | [DR-15](decisions/DR-15-redirects-from-legacy-addresses.md) | Redirects from legacy's page addresses (replaces DR-11 in part; decided by the owner on #197, not reviewed by the operator) | `301` from `/index.php`, `/login.php` and `/signup.php` to the new addresses, for GET and HEAD; old cancel links and other legacy files not found |
 
 Not decisions (fixed by the constraints): the language, React, Node, PostgreSQL, Playwright for the parity suite,
 GitHub Actions. Directed by the operator in the design review: React Router (DR-02) and addresses without `.php`
@@ -180,7 +183,9 @@ Scripts (section 14 lists what is not built):
 
 ### 6.1 Pages and forms (HTTP)
 
-Addresses are the new application's own, with no `.php` (DR-11, directed by the operator). A path with repeated
+Addresses are the new application's own, with no `.php` (DR-11, directed by the operator). Bookmarks of legacy's
+list, sign-in and booking page are redirected permanently to the new addresses (DR-15, decided by the owner on #197);
+nothing else of legacy's is answered. A path with repeated
 slashes is redirected (308) to the same path with single slashes, so the mailed link `<site address>//cancel?token=…`
 that legacy's shipped site address produces still opens the cancel page. The seminar number is read from the path on the booking
 page and from the form body only on a booking submission, as legacy's `(int)` reads a number: the leading number, with
@@ -190,6 +195,9 @@ destination `next` is read as legacy reads it: from a cookie of that name, else 
 | Method and address | Sign-in | What it does | Legacy page | Stories |
 |---|---|---|---|---|
 | `GET /` | no | the list of seminars from today in the site zone, by date then title (byte order) | `/`, `/index.php` | F-02.01 |
+| `GET`/`HEAD /index.php` | no | `301` to `/`, whatever the query (DR-15) | `/index.php` | A38, F-02.01 |
+| `GET`/`HEAD /login.php` | no | `301` to `/sign-in` with the query carried as it is, so a destination in the address still works (DR-15) | `/login.php` | A38, S-01.01.10 |
+| `GET`/`HEAD /signup.php` | no | `301` to `/seminars/<the last id, as one encoded path segment>`, or to `/seminars` without an id; the booking page then reads the number (DR-15) | `/signup.php?id=` | A38, S-03.01.01-03 |
 | `GET /sign-in?next=` | no | the sign-in form carrying the destination | `/login.php` | S-01.01.10 |
 | `POST /sign-in` | no | a sign-in attempt; success: `302` to the destination; failure: the form again with the one message | `/login.php` | S-01.01.01-08, S-01.01.11 |
 | `GET /sign-out` | no | signs out and `302` to the list, as legacy (no cross-site protection, S-01.02.01) | `/logout.php` | S-01.02.01 |
@@ -204,7 +212,7 @@ destination `next` is read as legacy reads it: from a cookie of that name, else 
 | `/assets/…` naming no file | no | `404` with the plain text "Not found", answered before the session and the pages, so an asset miss makes no session | none | QR-23 |
 | an address the server rejects before the pages with a client-error status (for example a malformed percent-encoding, `/%E0%A4%A`) | no | that status with the plain text "Not found" (404) or "Bad request" (any other), not the failure page of A22; the security headers are kept (A18) | none | A22 |
 | `/__test/…` | no | nothing: answers as any unknown address; there are no test-only routes (DR-14) | none | QR-16, A16 |
-| anything else, legacy's `.php` addresses included | no | `404` with a not-found page in the site's layout | | S-04.03.10 |
+| anything else, legacy's cancel page (`/cancel.php`), sign-out (`/logout.php`) and other files included | no | `404` with a not-found page in the site's layout; a form sent to such an address, or to one of legacy's three page addresses, gets React Router's `405` failure page | | S-04.03.10, A38 |
 
 The sign-in form posts to its own address, `next` included, and carries `next` in a hidden field, so a refused
 attempt shows the form again with the destination, and so does a reload of it.
@@ -455,12 +463,16 @@ Fixed, each a difference listed in `docs/differences.md` with its kind (the defe
 | B-21 internal files served (section 6.1) | exposes the schema and the database path | `legacy-bug` |
 | Control characters in the sender setting (A29) | the setting could add mail headers | `unobservable-fix` |
 
-Directed by the operator in the design review (PR #141), each listed in `docs/differences.md` with the operator's
-direction quoted and taken to the owner decisions; the reload difference is an `approved-change`, approved by the
-owner on #197 (https://github.com/schraj/sem-1-app/issues/197#issuecomment-7489817736), and the new addresses stay a regression:
-- the new addresses: legacy's `.php` addresses answer "not found"; the seminar number is read only from the path
+Directed by the operator in the design review (PR #141) and approved by the owner on #197 (item 4), listed in
+`docs/differences.md` as an `approved-change` (D-16):
+- the new addresses: legacy's `.php` addresses answer "not found", except that the list, sign-in and booking page
+  addresses redirect permanently to the new ones (DR-15); the seminar number is read only from the path
   (booking page) or the form (submission), so legacy's cookie `id` and its form-over-address precedence no longer
-  apply (S-03.01.02 AC4, AC5) (DR-11);
+  apply (S-03.01.02 AC4, AC5) (DR-11).
+
+Directed by the operator in the design review (PR #141) and approved by the owner on #197
+(https://github.com/schraj/sem-1-app/issues/197#issuecomment-7489817736), listed in `docs/differences.md` as an
+`approved-change` (D-17) with the operator's direction quoted:
 - once a page has hydrated, reloading a booking, cancel or sign-in result sends a GET instead of the form again:
   every booking result (confirmation, closed, full, duplicate) reloads as the list (legacy repeats the attempt, so
   a confirmation reloads as "You already have a place"); a cancel result reloads as "could not be found" (as legacy's
@@ -619,7 +631,7 @@ kind of test that will hold it; the trace names the tests. **[commitment]** mark
 - **A17 [commitment] Links come from the configured site address only.** Every absolute link the application writes,
   including the cancel link in the mail, is built from the configured site address and never from any request header
   (`Host`, `X-Forwarded-Host`, `Origin`). A redirect within the application (after sign-in, after sign-out, for repeated
-  slashes, to the list) names a path only. Check: integration.
+  slashes, to the list, from a legacy page address) names a path only. Check: integration.
 - **A18 [commitment] Every response carries the security headers.** Every response, including pages, redirects, error
   and not-found pages, static files and health, carries a content security policy that allows only
   same-origin scripts, styles, images, forms and connections, forbids framing, objects and base changes, and allows no
@@ -688,6 +700,15 @@ kind of test that will hold it; the trace names the tests. **[commitment]** mark
 - **A30 [commitment] Every page's stylesheet and images load.** Each page uses the one stylesheet of section 7 and one
   small site icon, both served from the application's own origin; the browser's default icon address answers with
   that icon. No stylesheet or image request a page makes fails, the icon's included. Check: E2E.
+- **A38 [commitment] Bookmarks of legacy's three pages lead to the same pages (the owner's decision, DR-15).** A GET
+  or HEAD of legacy's list, sign-in or booking page address answers a permanent redirect to the new address of that
+  page: the list whatever the query; the sign-in page with the query carried unchanged, so a destination in it is read
+  and checked as A7 says; the booking page with the last seminar number given as one path segment, or the address
+  with no number when none is given, so the booking page's reading (A36) and sign-in first (A1) decide, and an
+  unreadable or unknown number ends at the list. The Location is a path on this site that no query can turn into
+  another site's address (A17). Only those three paths, exactly as legacy spells them, are redirected: legacy's cancel
+  page, its sign-out and every other file answer as any unknown address, and a form sent to an old address is not
+  redirected. Check: integration, parity.
 
 ### Builder's choices (recorded for newcomers; not commitments, except A31 and A37, which carry the operator's direction)
 
@@ -733,9 +754,9 @@ The operator approves these statements and decisions. Everything else is the bui
   administrator's removals).
 - **Secrets and exposure:** A15, A16, A17, A18, A19.
 - **Availability:** A20, A21, A22, A23, A24.
-- **What a user sees:** A25, A26, A27, A28, A29, A30, A31, A37; DR-02 (React Router with whole-page forms and links: pages
+- **What a user sees:** A25, A26, A27, A28, A29, A30, A31, A37, A38; DR-02 (React Router with whole-page forms and links: pages
   and forms behave as legacy's except the reload difference of section 14); DR-11 (the new addresses, with legacy's
-  reading of `next` and of the seminar number); DR-13 (one stylesheet, the new look).
+  reading of `next` and of the seminar number); DR-15 (redirects from legacy's three page addresses); DR-13 (one stylesheet, the new look).
 
 ## Change log
 
@@ -749,4 +770,5 @@ The operator approves these statements and decisions. Everything else is the bui
 - After approval (part review, stage 9): no test-only routes (DR-14 replaces DR-12's routes; sections 3, 4, 6.1, 6.3, 6.4, 8, 9; A15, A16, A18), route components held by integration tests of the rendered HTML (sections 9, 10), the A31 browser check on both applications (section 10); entries 9, 10 and 11 of `docs/design-changes.md`.
 - After approval (part review, stage 9): section 6.1 names the two plain-text answers given before the pages (a missing asset, a client error); entry 12 of `docs/design-changes.md`.
 - After approval (answers round): the reload difference and the mail envelope sender are `approved-change` differences, approved by the owner on #197 (sections 10, 14); entry 13 of `docs/design-changes.md`.
+- After approval (answers round): the owner's decision on #197 (item 4, #196): redirects from legacy's three page addresses (sections 1, 3, 6.1, 14, 17; A17; A38 added; DR-15 replaces DR-11 in part); entry 15 of `docs/design-changes.md`.
 - After approval (answers round, the owner on #197 item 7): a seminar refuses bookings at its capacity (B-09 fixed; section 14, A10); entry 17 of `docs/design-changes.md`.

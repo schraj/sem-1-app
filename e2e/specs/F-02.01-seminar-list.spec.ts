@@ -52,6 +52,16 @@ test.describe("[S-02.01.01] See which seminars are coming up", () => {
     expect(signedIn.heading).toBe("Upcoming seminars");
     expect(signedIn.columns).toEqual(signedOut.columns);
   });
+
+  test("an old bookmark of the list's address /index.php shows the list", { tag: ["@A38"] }, async ({ driver }) => {
+    await driver.openSite();
+    const list = await driver.readSeminarList();
+    await driver.openOldBookmark("/index.php");
+    const bookmarked = await driver.readSeminarList();
+    expect(bookmarked.heading).toBe("Upcoming seminars");
+    expect(bookmarked.columns).toEqual(list.columns);
+    expect(seededRows(bookmarked.rows)).toEqual(seededRows(list.rows));
+  });
 });
 
 test.describe("[S-02.01.02] Order of the list", () => {

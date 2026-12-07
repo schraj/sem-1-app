@@ -118,6 +118,17 @@ test.describe("[S-03.01.03] Seminar details on the booking page", () => {
     expect(page.blocks.slice(0, 2)).toEqual([line(copyright), copyright.description]);
   });
 
+  test("an old bookmark of a booking page /signup.php?id= asks a visitor to sign in, then shows that seminar's booking page", { tag: ["@A38", "@A1"] }, async ({ driver }) => {
+    await driver.openOldBookmark(`/signup.php?id=${copyright.number}`);
+    expect((await driver.readPage()).heading).toBe("Sign in");
+    await driver.submitSignIn(fiona.email, fiona.password);
+    const page = await driver.readPage();
+    expect(page.heading).toBe(copyright.title);
+    expect(page.blocks).toEqual([line(copyright), copyright.description, `Name: ${fiona.name}`, CLOSES]);
+    expect(page.buttons).toEqual(["Sign up"]);
+    expect(page.userBox).toBe(signedInAs(fiona.name));
+  });
+
   test("a seminar without a description shows nothing in its place", async ({ driver }) => {
     await driver.signInAs(helen);
     await driver.chooseSeminar(openAccess.title);
