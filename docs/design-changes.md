@@ -279,12 +279,13 @@ On `main` as `ab32d0c` (the squash merge of PR #169); the commits named above ar
 - **Reviewer's class:** `same` (schraj-agentic-reviewer, PR #169 review 6221186682: it documents behaviour already built, `assetNotFound` and `errorHandler`, and changes no statement).
 - **Second reviewer's class:** second reviewer unavailable: Codex usage limit (`docs/second-reviewer-log.md`).
 
-## 13. The reload and the envelope sender are approved-change differences (commits `29553b2`, `5181c77`)
+## 13. The reload and the envelope sender are approved-change differences (commits `29553b2`, `5181c77`, merge `ac3f5ce`)
 
 - **Sections changed:** §10 ("What parity cannot cover": "Reloading a form's result" and "Raw mail headers and
   envelope"), §14 (the paragraph on the operator-directed differences, and the sentence on the regressions not fixed);
   the change logs of DR-02 and DR-07 (their decisions and summaries are unchanged). In commit `5181c77`, §10
-  ("Reloading a form's result") also says which reload specs are exceptions. No statement (A…) changes.
+  ("Reloading a form's result") also says which reload specs are exceptions. The merge `ac3f5ce` of `main` (with
+  entry 14) keeps both entries' lines in DR-07's change log, this entry's first. No statement (A…) changes.
 - **What was approved, quoted:** §10: "it is an operator-directed difference (section 14), and those specs' new-side
   results are listed as exceptions." and "the envelope sender difference is a regression listed with the
   recommendation to keep it (#139)."; §14: "Directed by the operator in the design review (PR #141), each listed in
