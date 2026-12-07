@@ -158,10 +158,12 @@ runs ran the whole legacy suite. The legacy job is again the largest cost (391 o
 ## Red main and waiting, at the last code change (`ci/red-main-report.mjs`)
 
 64 whole-suite runs of `main` read, 2026-12-07T07:20:45Z to 2026-12-07T22:21:38Z; **`main` went red 0 times**, so no
-culprit search ran and no search covered any commits. Two runs on `main` failed without a test result and are not red
+culprit search ran and no search covered any commits. Three runs on `main` failed without a test result and are not red
 under the brief: run 47888045718 at `1b7621c` (#199's merge), where the step `infra: browsers` timed out, and run
 47899806269 at `aa75bb4` (#204's merge), a GitHub start-up failure with no job started; the next whole-suite runs at the
-same commits passed.
+same commits passed. A third, run 47925957267 at `2ec4315` (#208's merge), failed on the legacy job's step
+`infra: browsers`; no later run at that commit exists, and the next run on `main` (at `950937a`, #209's merge)
+passed. It is infrastructure, not red, and was missed when this section was first written.
 
 | runs | count | queued, median | queued, p90 | working, median | working, p90 |
 |---|---|---|---|---|---|
@@ -190,6 +192,7 @@ same commits passed.
 The `parity-full` run on the last code change (run 47930488985, PR #210) took 9 minutes 4 seconds from its first
 job's start to the comparison's end; its legacy job 4 minutes.
 
-Incident, part 3: on PR #212 (documents only) I pushed `b90dbf5` while the run of `7d7b419` was still in its suite jobs
-and its legacy job was still to run, against rule 5 of "CI cost". The concurrency group queued the new run behind it
-instead of cancelling it, so both runs' legacy jobs ran in full.
+Incident, part 3: on PR #212 (documents only) I pushed `b90dbf5` while the legacy job of `7d7b419`'s run
+(47935961034) was running, against rule 5 of "CI cost". The run was cancelled and its legacy job (22:38:41Z to
+22:41:56Z) was paid for nothing. The next push (`898c271`) cancelled the run of `b90dbf5` before its legacy job had
+started.
