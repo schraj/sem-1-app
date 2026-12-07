@@ -1,24 +1,31 @@
 # Spec lint
 
 `node e2e/lint/spec-lint.mjs` checks the parts of the parity suite's rules (CLAUDE.md stage 7, `e2e/` layout) that a
-machine can check. `npm run lint` runs it, and so does the `lint` job in CI. Each rule has a fixture in
-`fixtures/<rule>-…/` that breaks it and nothing else, plus `fixtures/clean/`, which keeps every rule.
-`test/unit/spec-lint.test.ts` checks that each fixture fails on its own rule only, and that the suite in this
-repository passes.
+machine can check. `npm run lint` runs it, and so does the `lint` job in CI. `test/unit/spec-lint.test.ts` holds one
+fixture per way of breaking a rule (each the clean suite with one file changed, written to a temporary folder) and
+checks that each fails on that rule alone; a clean fixture that uses every allowed case passes, and so does the suite
+in this repository.
+
+Where the rules apply: specs (`e2e/specs/`, `e2e/pending/`); drivers (`e2e/drivers/`); helpers (every other `.ts`
+file under `e2e/`, such as `fixtures.ts`); and `playwright.config.ts`.
 
 ## Rules it checks
 
 | Rule | Where | What it refuses | Why |
 |---|---|---|---|
-| R1-no-retries | specs, drivers, fixtures, `playwright.config.ts` | `retries` other than 0; code reading the retry count; `expect(…).toPass()` | No retries on either target: a test that fails and then passes is flaky, not passed |
-| R2-driver-only | specs | imports from anywhere but `../fixtures`; the `page`, `context`, `browser` or `request` fixtures | Specs talk only to a driver |
-| R3-no-interception | drivers | `route`, `routeFromHAR`, `routeWebSocket`, `unroute`, `setExtraHTTPHeaders`, `setOffline` | A driver never intercepts a request or answers one on an application's behalf |
-| R3-test-route-setup-only | drivers | a `/__test/` address outside a setup action (`given…`); reading what a test-only route answers | Setup may use a test-only route on the new application; reading never does |
-| R3-no-assert | drivers | `expect` | Drivers act and read; specs assert |
-| R3-no-fixed-wait | drivers (except `settle.ts`) | `waitForTimeout` | Wait for the page, not the clock |
-| R4-no-target-branch | specs | `….project` | Same spec, same expectation, on both applications |
-| R5-naming | specs | a file not named `F-<feature>-<words>.spec.ts` (one file per feature); a `describe` title not starting `[S-<story>]`; a story from another feature | One spec file per feature; results map back to stories |
-| R6-no-focus | specs | `.only`, `test.skip`, `test.fixme`, `test.fail` | A focused or skipped spec would hide results |
+| R1-no-retries | everywhere | `retries` other than the literal 0 (also quoted or shorthand); code reading the retry count; `expect(…).toPass()` | No retries on either target: a test that fails and then passes is flaky, not passed |
+| R2-driver-only | specs | imports from anywhere but `../fixtures`; any fixture but `driver`, or fixtures not destructured; `.page`, `.context`, `.browser`, `.request` on anything; `as any` | Specs talk only to a driver |
+| R3-no-interception | drivers, helpers | `route`, `routeFromHAR`, `routeWebSocket`, `unroute`, `unrouteAll`, `setExtraHTTPHeaders`, `setOffline` (also as `x["route"]`) | The suite never intercepts a request or answers one on an application's behalf |
+| R3-test-route-setup-only | drivers, helpers | a `/__test/` address (in any part of a string or template) outside a driver's setup action (`given…`); a setup action that reads the answer (`json`, `text`, `body`, `status`, `ok`, `headers`, …) or returns anything | Setup may use a test-only route on the new application; reading never does |
+| R3-no-assert | drivers | `expect` from `@playwright/test`, under any name or through a namespace | Drivers act and read; specs assert |
+| R3-no-fixed-wait | drivers, except `e2e/drivers/settle.ts` | `waitForTimeout`, `setTimeout`, `setInterval` | Wait for the page, not the clock |
+| R4-no-target-branch | specs | `.project`, `.baseURL`, `.metadata`, `test.info()`, the `baseURL` fixture, the test-info parameter | Same spec, same expectation, on both applications |
+| R5-naming | specs | a file not named `F-<feature>-<words>.spec.ts`; two files for one feature in one folder, or a pending file named apart from its feature's file in `specs/`; a `describe` title that is not a literal starting `[S-<story>]`; a story of another feature; a test outside its story's `describe` | One spec file per feature; results map back to stories |
+| R6-no-focus | specs | `.only`, `test.skip`, `test.fixme`, `test.fail` (also as `test["skip"]`); an alias of `test` | A focused or skipped spec would hide results |
+
+Known limits (contrived evasions the lint does not try to follow): an address built by joining strings
+(`"/__" + "test/"`), a member name computed at run time (`x[name]`), code loaded from outside `e2e/`. The part review
+reads the drivers for these.
 
 ## Rules it does not check
 
