@@ -56,5 +56,7 @@ Status-line updates that change no statement (PR #142) are not design changes an
   rule, and a browser drops the leading space from a Location, so only React Router's own guard kept the member on
   the site. The fix refuses spaces at either end; it also sends space-padded in-site paths (`" seminars/3"`, `"/x "`)
   to the list, which no legacy page produces (review 6218267105 noted this departure from A7's letter).
-- **Reviewer's class:** pending.
+- **Reviewer's class:** `stronger` (schraj-agentic-reviewer, PR #156 review 6218385719: it closes the `" //host"`
+  gap; every destination the approved A7 sent to the list still goes there; the only other change, space-padded
+  paths going to the list, is stated here and in D-05).
 - **Second reviewer's class:** second reviewer unavailable: Codex usage limit (`docs/second-reviewer-log.md`).
