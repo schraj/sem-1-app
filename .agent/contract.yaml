@@ -1,6 +1,6 @@
 item: sem1-s7n
 stories: [S-04.03.08, S-04.03.09, S-04.01.04, S-04.02.01, S-04.02.03]
-title: W1 Data foundation - tables, time module, reference-data, sample-data and set-password scripts, sample data at E2E start
+title: W1 Data foundation - tables, time module, reference-data, sample-data and set-password scripts
 tier: full
 tier_reason: >-
   Creates the schema every later item writes to (accounts, seminars, signups, the limiter table) with the database rule
@@ -85,17 +85,9 @@ criteria:
       - kind: unit
         plan: ESLint rule tests on code that breaks each rule outside its module and keeps it inside.
     evidence: [test]
-  - id: AC9
-    text: >-
-      The new application's end-to-end start (ci/start-app.sh) migrates, loads the reference and sample data, and
-      starts the application, so the seeded accounts and seminars of the parity suite exist on it.
-    tests:
-      - kind: e2e
-        plan: The e2e jobs start the application with it; the smoke spec passes on the started application.
-      - kind: integration
-        plan: The sample-data test asserts the seeded rows the suite relies on (e2e/README.md table).
-    evidence: [test]
 out_of_scope:
+  - Loading the sample data in the end-to-end start (ci/start-app.sh). ci/ is a gate path, so that change is its own
+    reviewed pull request, merged right after this one (ledger task in sem1-s7n's notes).
   - Pages and domain rules that read these tables (W2-W7); the cancel token's use on the cancel page (W6).
   - Test-only routes (built only when a spec needs one).
 rollback: >-

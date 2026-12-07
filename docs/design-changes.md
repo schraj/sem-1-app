@@ -25,3 +25,17 @@ Status-line updates that change no statement (PR #142) are not design changes an
 - **Reviewer's class:** `same` (schraj-agentic-reviewer, PR #143 review 6216823850: A9, A10 and the commitments
   are unchanged; the only dropped item, the planned legacy pin, tested nothing in the new application).
 - **Second reviewer's class:** second reviewer unavailable: Codex usage limit (`docs/second-reviewer-log.md`).
+
+## 2. The reference-data script's environment variables (commit `2eb54df`)
+
+- **Sections changed:** 6.3 ("Configuration (environment)"), one row added.
+- **What was approved, quoted:** §5: "`npm run reference-data`: inserts the settings rows with the shipped values (or
+  values given in the environment) where absent; nothing else (A28)." §6.3 listed no variable for those values.
+- **What is now:** §6.3 names `REFERENCE_SITE_NAME`, `REFERENCE_CONTACT_EMAIL`, `REFERENCE_MAIL_FROM` and
+  `REFERENCE_TIMEZONE`, read by the configuration module (`server/config/config.server.ts`, `referenceSettings`) and
+  used only by `scripts/reference-data.ts` for the rows it creates; a row that exists is never changed (A28 unchanged).
+  `.env.example` lists them commented out.
+- **Why, and who found it:** the author (W1, sem1-s7n): §5 promised values from the environment and §6.3, the list of
+  variables, had none; building §5 as approved needed names for them.
+- **Reviewer's class:** pending.
+- **Second reviewer's class:** second reviewer unavailable: Codex usage limit (`docs/second-reviewer-log.md`).
