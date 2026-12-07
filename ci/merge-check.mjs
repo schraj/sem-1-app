@@ -73,7 +73,11 @@ if (files.some(isGate)) {
 const COMPANIONS = [/^test\//, /^\.agent\//, /^package(-lock)?\.json$/];
 const withExceptions = files.includes('e2e/parity-exceptions.yaml') ? [/^e2e\/(specs|pending)\//] : [];
 const firstPipeline = (() => {
-  try { execFileSync('gh', ['api', `repos/${repo}/contents/.github/workflows/ci.yml?ref=${p.base.sha}`], { stdio: 'pipe' }); return false; } catch { return true; }
+  // Exempt only when the base certainly has no workflow (404); any other failure (a rate limit) is not an exemption.
+  try { execFileSync('gh', ['api', `repos/${repo}/contents/.github/workflows/ci.yml?ref=${p.base.sha}`], { stdio: 'pipe' }); return false; } catch (e) {
+    if (/HTTP 404/.test(String(e.stderr ?? ''))) return true;
+    throw new Error(`could not tell whether the base has a pipeline: ${String(e.stderr ?? e).trim()}`, { cause: e });
+  }
 })();
 if (files.some(isGate) && !firstPipeline) {
   const others = files.filter((f) => !isGate(f) && ![...COMPANIONS, ...withExceptions].some((c) => c.test(f)));
