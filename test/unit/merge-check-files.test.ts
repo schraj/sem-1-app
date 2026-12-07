@@ -11,8 +11,8 @@ describe("merge check: files that need the reviewer", () => {
     expect(needsReviewerApproval(["app/routes/home.tsx", "e2e/specs/F-03.01-booking.spec.ts"])).toBe(false);
   });
 
-  it("lets a gate change carry its tests, wiring and contract, and nothing else: not the pending allow-list", () => {
-    expect(besideGates(["ci/pr-kind.mjs", "test/unit/x.test.ts", ".agent/contract.yaml", "package.json"])).toEqual([]);
+  it("lets a gate change carry its tests, wiring and the former contract directory, and nothing else: not the pending allow-list", () => {
+    expect(besideGates(["ci/select-pr-specs.mjs", "test/unit/x.test.ts", ".agent/contract.yaml", "package.json"])).toEqual([]);
     expect(besideGates([".agentic/VERSION", "e2e/pending-allowed.yaml", "e2e/parity-exceptions.yaml", "e2e/specs/F-03.01-booking.spec.ts", "docs/x.md"]))
       .toEqual(["e2e/pending-allowed.yaml", "e2e/parity-exceptions.yaml", "e2e/specs/F-03.01-booking.spec.ts", "docs/x.md"]);
   });

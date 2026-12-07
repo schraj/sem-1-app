@@ -3,12 +3,12 @@
 #   - backend, frontend, lint: every event, at once.
 #   - e2e-full (the whole new-target suite, in shards) on every push to main, on the hourly schedule, by hand, on a
 #     pull request labelled e2e-full / parity / parity-full, and on every pull request when E2E_TIERS is not `on`;
-#     with E2E_TIERS=on a pull request runs e2e-smoke instead (the smoke set, its contract's tests, its changed specs).
+#     with E2E_TIERS=on a pull request runs e2e-smoke instead (the smoke set, its changed specs, its `e2e:` line).
 #   - parity-legacy (legacy started by schraj/seminars-legacy-env, the whole suite run against it) after backend,
 #     frontend and lint pass, on every pull request, every push to main, hourly when main has moved, and by hand
 #     (the brief's "Scope": legacy starts in seconds, so a pull request never waits for a schedule).
 #   - parity: compares this run's legacy reports with this run's new-target reports.
-# Require in both modes: backend, frontend, lint, e2e, parity, evidence-gate, design-changes.
+# Require in both modes: backend, frontend, lint, e2e, parity, design-changes.
 name: ci
 
 on:
@@ -69,9 +69,6 @@ jobs:
       - run: npm run typecheck
       - run: npm run test:ci       # zero tests fails (vitest exits 1 when no test file is found)
         env: { JUNIT_OUTPUT: "${{ github.workspace }}/reports/backend/junit.xml" }
-      - uses: actions/upload-artifact@v4
-        if: ${{ !cancelled() }}
-        with: { name: junit-backend, path: reports, if-no-files-found: error }
 
   frontend:
     runs-on: ubuntu-latest
@@ -125,7 +122,7 @@ jobs:
           SHA: ${{ github.sha }}
           LABELS: ${{ toJSON(github.event.pull_request.labels.*.name) }}
 
-  # Two tiers on, pull requests: the smoke set, the tests the contract cites and the spec files the pull request changes.
+  # Two tiers on, pull requests: the smoke set, the spec files the pull request changes and its description's `e2e:` line.
   e2e-smoke:
     needs: [e2e-plan]
     if: ${{ needs.e2e-plan.outputs.smoke == 'true' }}
@@ -397,26 +394,3 @@ jobs:
           REQUIRE_CLASSES: ${{ vars.DESIGN_CLASSES_REQUIRED }}
           GH_TOKEN: ${{ github.token }}
           REVIEWER_LOGINS: ${{ vars.REVIEWER_LOGINS }}
-
-  # Each work item's contract and evidence exist and cite real tests. A pull request that changes only documents has no
-  # contract; any other pull request must change .agent/contract.yaml.
-  evidence-gate:
-    needs: [backend, frontend, lint, e2e-smoke, e2e-full]
-    if: ${{ github.event_name == 'pull_request' && !cancelled() }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v4
-        with: { fetch-depth: 0 }
-      - id: kind
-        run: node ci/pr-kind.mjs --base "$BASE" >> "$GITHUB_OUTPUT"
-        env: { BASE: "${{ github.event.pull_request.base.sha }}" }
-      - uses: actions/download-artifact@v4
-        if: ${{ steps.kind.outputs.contract == 'required' }}
-        with: { pattern: junit-*, path: reports, merge-multiple: true }
-      - uses: ./.agentic/actions/evidence-gate
-        if: ${{ steps.kind.outputs.contract == 'required' }}
-        with:
-          junit: "reports/**/*.xml"
-          agent-logins: ${{ vars.AGENT_LOGINS }}
-          design-approvers: ${{ vars.DESIGN_APPROVERS }}

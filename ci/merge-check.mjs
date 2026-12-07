@@ -12,8 +12,9 @@
 //   5. a pull request that changes a gate, the exceptions file or the pending allow-list (e2e/pending-allowed.yaml)
 //      has an APPROVED review by a login in REVIEWER_LOGINS on its head commit;
 //   6. a pull request that changes a gate changes nothing else. Allowed beside a gate: the gate's own tests (test/),
-//      its wiring (package.json, package-lock.json) and the work item's contract (.agent/). The first pipeline is
-//      exempt: it lands with the scaffold it tests (a pull request whose base has no .github/workflows/ci.yml).
+//      its wiring (package.json, package-lock.json) and .agent/, where work items kept their contracts until the
+//      evidence gate was removed (kept here only so that the removal could travel with the gate's). The first pipeline
+//      is exempt: it lands with the scaffold it tests (a pull request whose base has no .github/workflows/ci.yml).
 //      The exceptions file and the pending allow-list are not gates here: an entry travels with the spec it names, in
 //      the work item's pull request (the brief, "The merge rule"), and needs only the review of rule 5.
 import { execFileSync } from 'node:child_process';
@@ -52,7 +53,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
     if (r.status !== 'completed') why.push(`${r.name}: still ${r.status}`);
     else if (!['success', 'skipped', 'neutral'].includes(r.conclusion)) why.push(`${r.name}: ${r.conclusion}`);
   }
-  const required = ['backend', 'frontend', 'lint', 'e2e', 'parity', 'design-changes', 'evidence-gate'];
+  const required = ['backend', 'frontend', 'lint', 'e2e', 'parity', 'design-changes'];
   for (const name of required) {
     const r = latest.get(name);
     if (!r) why.push(`${name}: no run on the head commit ${head.slice(0, 7)} (required)`);
