@@ -17,11 +17,11 @@ const junit = (cases: [file: string, title: string, failed?: boolean][]) =>
     .map(([f, t, failed]) => `<testcase classname="${f}" name="${t}">${failed ? "<failure message='x'/>" : ""}</testcase>`)
     .join("")}</testsuite></testsuites>`;
 
-function compare(allowList: string | null, opts: { legacyFails?: boolean; exceptions?: string } = {}) {
+function compare(allowList: string | null, opts: { legacyFails?: boolean; exceptions?: string; noPending?: boolean } = {}) {
   const dir = mkdtempSync(path.join(tmpdir(), "parity-pending-"));
   writeFileSync(path.join(dir, "legacy.xml"), junit([
     ["specs/F-09.01-x.spec.ts", LIVE],
-    ["pending/F-09.01-x.spec.ts", PENDING, opts.legacyFails],
+    ...(opts.noPending ? [] : [["pending/F-09.01-x.spec.ts", PENDING, opts.legacyFails] as [string, string, boolean?]]),
   ]));
   writeFileSync(path.join(dir, "new.xml"), junit([["specs/F-09.01-x.spec.ts", LIVE]]));
   writeFileSync(path.join(dir, "exceptions.yaml"), opts.exceptions ?? "exceptions: []\n");
@@ -41,6 +41,13 @@ describe("parity comparison: specs waiting in e2e/pending/", () => {
     const r = compare(null);
     expect(r.status).toBe(1);
     expect(r.out).toContain("**pending**");
+    expect(r.out).not.toContain("Traceback");
+  });
+
+  it("passes with no allow-list file when no test is pending", () => {
+    const r = compare(null, { noPending: true });
+    expect(r.status).toBe(0);
+    expect(r.out).toContain("1 parity · 0 pending");
   });
 
   it("fails a pending test the allow-list does not name", () => {

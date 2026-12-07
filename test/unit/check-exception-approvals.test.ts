@@ -90,6 +90,23 @@ describe("exception and pending approvals", () => {
     expect(check({ [PEND_FILE]: pendYaml(URL_HERE, "another reason") }, answers("o/app", 5, 50, PEND_FILE, pendYaml(URL_HERE))).status).toBe(1);
   });
 
+  it("treats a missing allow-list as nothing to check, beside an exceptions file that is still checked", () => {
+    const dir = mkdtempSync(path.join(tmpdir(), "approvals-"));
+    mkdirSync(path.join(dir, "e2e"));
+    writeFileSync(path.join(dir, EXC_FILE), excYaml(URL_HERE));
+    writeFileSync(path.join(dir, "fixture.json"), JSON.stringify(answers("o/app", 5, 50, EXC_FILE, excYaml(URL_HERE))));
+    const run = (fixture: string) => spawnSync("uv", ["run", "--quiet", script, EXC_FILE, PEND_FILE], {
+      cwd: dir, encoding: "utf8",
+      env: { ...process.env, GITHUB_REPOSITORY: "o/app", REVIEWER_LOGINS: REVIEWER, GH_API_FIXTURE: path.join(dir, fixture) },
+    });
+    const ok = run("fixture.json");
+    expect(ok.status).toBe(0);
+    expect(ok.stdout).toContain(`${PEND_FILE}: absent; no entries to check`);
+    // the exceptions file is still checked: with no answers from GitHub its entry is refused
+    writeFileSync(path.join(dir, "empty.json"), "{}");
+    expect(run("empty.json").status).toBe(1);
+  });
+
   it("refuses a file that holds both lists", () => {
     const both = `${excYaml(URL_HERE)}pending: []\n`;
     expect(check({ [EXC_FILE]: both }, answers("o/app", 5, 50, EXC_FILE, both)).status).toBe(1);

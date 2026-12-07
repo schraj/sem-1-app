@@ -22,6 +22,7 @@ criteria:
   evidence:
   - test: "test/unit/parity-pending.test.ts::fails a pending test when there is no allow-list"
   - test: "test/unit/parity-pending.test.ts::fails a pending test the allow-list does not name"
+  - test: "test/unit/parity-pending.test.ts::passes with no allow-list file when no test is pending"
   - test: "test/unit/parity-pending.test.ts::passes a pending test the allow-list names by its full title, and does not count it as preserved"
   - test: "test/unit/parity-pending.test.ts::still fails a pending test that fails on legacy, even when allowed"
   - test: "test/unit/parity-pending.test.ts::fails an allow-list entry without a reason, without a review URL, or naming a test outside pending/"
@@ -36,11 +37,13 @@ criteria:
   - test: "test/unit/check-exception-approvals.test.ts::accepts a pending allowance approved by the reviewer on a pull request of this repository that adds it"
   - test: "test/unit/check-exception-approvals.test.ts::refuses a pending allowance that is not the reviewer's approval of it"
   - test: "test/unit/check-exception-approvals.test.ts::refuses a file that holds both lists"
+  - test: "test/unit/check-exception-approvals.test.ts::treats a missing allow-list as nothing to check, beside an exceptions file that is still checked"
   - note: The 19 exceptions on main pass against GitHub with GITHUB_REPOSITORY=schraj/sem-1-app (exit 0).
 - id: AC4
   evidence:
   - test: "test/unit/merge-check-files.test.ts::asks for the reviewer's approval on a pull request that changes the pending allow-list, as for the exceptions file"
-  - test: "test/unit/merge-check-files.test.ts::lets a gate change carry its tests, wiring, contract and the pending allow-list, and nothing else"
+  - test: "test/unit/merge-check-files.test.ts::lets a gate change carry its tests, wiring and contract, and nothing else: not the pending allow-list"
   - note: >-
       .github/workflows/ci.yml - backend installs uv for the gate tests; design-changes passes GH_TOKEN and
-      REVIEWER_LOGINS; parity checks e2e/pending-allowed.yaml's approvals and passes it to the comparison.
+      REVIEWER_LOGINS; parity checks e2e/pending-allowed.yaml's approvals and passes it to the comparison (an absent
+      file allows nothing and has nothing to check).

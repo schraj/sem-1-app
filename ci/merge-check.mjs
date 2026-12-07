@@ -12,8 +12,7 @@
 //   5. a pull request that changes a gate, the exceptions file or the pending allow-list (e2e/pending-allowed.yaml)
 //      has an APPROVED review by a login in REVIEWER_LOGINS on its head commit;
 //   6. a pull request that changes a gate changes nothing else. Allowed beside a gate: the gate's own tests (test/),
-//      its wiring (package.json, package-lock.json), the work item's contract (.agent/) and the pending allow-list
-//      (the comparison's own list, whose change rule 5 already puts under the reviewer's review). The first pipeline is
+//      its wiring (package.json, package-lock.json) and the work item's contract (.agent/). The first pipeline is
 //      exempt: it lands with the scaffold it tests (a pull request whose base has no .github/workflows/ci.yml).
 //      The exceptions file and the pending allow-list are not gates here: an entry travels with the spec it names, in
 //      the work item's pull request (the brief, "The merge rule"), and needs only the review of rule 5.
@@ -23,7 +22,7 @@ import { fileURLToPath } from 'node:url';
 
 const GATES = [/^\.github\/workflows\//, /^ci\//, /^\.agentic\//, /^e2e\/lint\//];
 const REVIEWED_LISTS = ['e2e/parity-exceptions.yaml', 'e2e/pending-allowed.yaml'];
-const COMPANIONS = [/^test\//, /^\.agent\//, /^package(-lock)?\.json$/, /^e2e\/pending-allowed\.yaml$/];
+const COMPANIONS = [/^test\//, /^\.agent\//, /^package(-lock)?\.json$/];
 export const isGate = (f) => GATES.some((g) => g.test(f));
 /** Rule 5: the changed files call for the reviewer's APPROVED review on the head. */
 export const needsReviewerApproval = (files) => files.some((f) => isGate(f) || REVIEWED_LISTS.includes(f));

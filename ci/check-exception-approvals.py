@@ -62,7 +62,11 @@ URL = re.compile(r"^https://github\.com/([\w.-]+)/([\w.-]+)/pull/(\d+)#pullreque
 
 
 def check(rel: str, this_repo: str, reviewers: set[str]) -> tuple[int, int]:
-    """(entries, entries not approved) for one file."""
+    """(entries, entries not approved) for one file. A missing file has no entries (the comparison then allows nothing
+    that file would allow)."""
+    if not Path(rel).is_file():
+        print(f"{rel}: absent; no entries to check")
+        return 0, 0
     doc = yaml.safe_load(Path(rel).read_text(encoding="utf-8")) or {}
     keys = [k for k in FIELDS if k in doc]
     if len(keys) > 1:
