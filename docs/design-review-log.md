@@ -64,3 +64,34 @@ Review by `schraj` on PR #141, state "Approved", review body empty, no inline co
 pull request. The approval is newer than the last commit that changes `docs/system-design.md` or `docs/decisions/`
 (`d759679`, 2026-12-07T06:40:57Z) and than the head commit `648071b` (06:41:13Z). This entry is added after the
 approval, as the brief directs, and changes neither the design nor a decision record.
+
+## Answers round: the owner's decisions (2026-12-07T17:07:47Z)
+
+Not a design review: the operator answered the owner decisions (`docs/owner-decisions.md`) on issue #197
+(https://github.com/schraj/sem-1-app/issues/197#issuecomment-7489817736). Recorded here because items 1, 4, 5, 7 and 8
+change the approved design. Quoted in full:
+
+> My answers to the ten. Items 11 to 33: no answer; keep the assumption you built.
+>
+> 1. **Design changes after approval (#183):** accepted, all twelve, and DR-14.
+> 2. **Reload and envelope sender (#160, D-17, D-19):** count both as `approved-change`. I do not want legacy's reload back.
+> 3. **Lost confirmation mail (#184, #190, B-11):** change the wording of the page when sending fails, so it does not say a confirmation was sent. No other way to cancel in this build.
+> 4. **Old `.php` addresses (#196, D-16):** yes, permanent redirects from the three page addresses (list, sign-in, booking page). Old cancel links: leave as they are.
+> 5. **Shared sign-in allowance (#182, DR-10):** change it. Limit by address and account together, so one person cannot close sign-in for everyone behind an address.
+> 6. **Account lock (#4, #5, #6):** clear the count of wrong passwords when the lock ends. No lock notice: a locked account keeps the same message as a wrong password. Nothing further on #6 beyond what item 5 does.
+> 7. **Capacity (#27, B-09):** fix it. A seminar refuses bookings once its capacity is reached.
+> 8. **Sign-in and the database (#181):** fix it, with item 5: check the password with no connection held.
+> 9. **Merge gates (#185, #186, #187, #189):** yes to the three gate fixes. No branch protection in this run; I will set it for later runs.
+> 10. **Administration pages and dietary needs (#17, #12):** leave as built. No administration pages and no bookings page in this build.
+>
+> I have finished.
+
+What follows from it for the design:
+
+- Item 1 accepts entries 1 to 12 of `docs/design-changes.md` and DR-14. DR-14's status line and the design's status
+  line say so (entry 18).
+- Items 2, 3, 4, 5, 6 and 7 are built through the answers round's pull requests, each with its design-change entry
+  (13 to 17) classed by the reviewer, and new decision records DR-15 (redirects from legacy's addresses, replacing
+  DR-11 in part) and DR-16 (the sign-in key and where the password is checked, replacing DR-10 in part). Both new
+  records are marked "not reviewed by the operator".
+- Item 9 is the gate pull request; item 10 and items 11 to 33 keep what is built.

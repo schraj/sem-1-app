@@ -23,3 +23,10 @@ sem1-xpq bite checks, E2E specs, exceptions, readers (#174)	~36	~8	0	~25 (17 leg
 sem1-1jv npm run dev and README fixes from the newcomer test (#178)	~12	~8	0	0	~8 (the newcomer run)
 sem1-efz HSTS when the site address is https (#194)	~8	6	0	0	0
 sem1-qyb request bodies have a bound (#193; #180, #188)	~30	~22	0	0	~3 (merging main)
+sem1-e3w answers 3: booking page wording when the mail fails (#199)	~40	14	~5	0	0
+sem1-dun answers 2: D-17 and D-19 approved-change (#200)	~40	21	~11	~5 (3 legacy runs)	~3 (merging main)
+sem1-e12 answers 4: redirects from legacy addresses (#201)	~40	32	~8	~3 (3 legacy runs)	~6 (two merges of main)
+sem1-2ld answers 7: refusal at capacity (#203)	~44	28	~20 (review findings)	~10 (6 legacy runs)	~8 (three merges of main)
+sem1-6x6 answers 5, 6, 8: sign-in allowance, password check, count after a lock (#204)	~44	30	~25 (two review rounds and fixes)	0	~8 (three merges of main)
+sem1-96w answers 9: gate hardening (#202)	~40	32	~60 (three review rounds and fixes)	0	~30 (merges, splitting out the allow-list, a stalled run)
+sem1-jkn the empty pending allow-list (#205)	~5	16	~2	0	~3 (the contract the evidence gate asked for)
