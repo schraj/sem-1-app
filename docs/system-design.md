@@ -1,6 +1,8 @@
 # System design: Staff Development Seminars (rewrite)
 
 Status: approved by the operator on PR #141 (review of 2026-12-07T06:44:03Z, round 2; `docs/design-review-log.md`).
+The changes made after that approval, entries 1 to 12 of `docs/design-changes.md` and DR-14, were accepted by the
+operator on #197 (https://github.com/schraj/sem-1-app/issues/197#issuecomment-7489817736); later entries are listed there with their status.
 True at: requirements as published (`requirements/requirements.json`, commit `b685ec2` of this repository); legacy
 commit `cd6344d` of `schraj/seminars-legacy`.
 

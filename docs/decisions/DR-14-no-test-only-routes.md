@@ -1,6 +1,6 @@
 # DR-14: No test-only routes on the new application
 
-Status: not reviewed by the operator. Replaces the test-only routes of [DR-12](DR-12-test-data-setup.md); DR-12's
+Status: accepted by the operator on #197 (2026-12-07T17:07:47Z, https://github.com/schraj/sem-1-app/issues/197#issuecomment-7489817736). Replaces the test-only routes of [DR-12](DR-12-test-data-setup.md); DR-12's
 sample-data script stays as DR-12 decided.
 
 ## Decision
@@ -56,3 +56,5 @@ guard.
 
 - Created in the part review (stage 9), after the operator's approval of the design; logged in
   `docs/design-changes.md`.
+- Status line: the operator accepted this record on #197 (https://github.com/schraj/sem-1-app/issues/197#issuecomment-7489817736), item 1 of the owner decisions; the decision and
+  summary are unchanged. Logged in `docs/design-changes.md` (entry 18).
