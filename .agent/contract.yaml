@@ -1,19 +1,12 @@
-item: sem1-7sp
-title: Spec lint - the parity suite's mechanical rules, each shown failing on a fixture that breaks it
+item: sem1-veo
+title: Spec lint follow-up - no option overrides or environment reads in specs, no kept test-route answers
 tier: light
 tier_reason: >-
-  A gate over test code only (e2e/), with its own fixtures and test; no application code, no data, no user-visible
-  behaviour.
+  A tightening of an existing gate over test code (the reviewer's follow-ups on #145); no application code.
 criteria:
   - id: AC1
-    text: The spec lint fails each fixture that breaks one rule (including the evasions the reviewer found on #145), on that rule only, and passes a fixture that keeps every rule and uses every allowed case.
+    text: The spec lint refuses test.use, process.env and .constructor in specs, baseURL or launchOptions set outside playwright.config.ts, and a setup action that keeps what a test-only route answers; the clean suite and this repository still pass.
     tests:
       - kind: unit
-        plan: Run the lint on each fixture the test writes (the clean suite with one file changed).
-    evidence: [test]
-  - id: AC2
-    text: The suite in this repository passes the spec lint, and `npm run lint` (the CI lint job) runs it.
-    tests:
-      - kind: unit
-        plan: Run the lint on the repository.
+        plan: One fixture per new case, each failing on its rule alone.
     evidence: [test]
