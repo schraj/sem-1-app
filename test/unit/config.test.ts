@@ -52,4 +52,8 @@ describe("configuration", () => {
     expect(readConfig({ ...valid, REFERENCE_SITE_NAME: "Training", REFERENCE_TIMEZONE: "Europe/Dublin", REFERENCE_MAIL_FROM: "" }).referenceSettings)
       .toEqual({ site_name: "Training", timezone: "Europe/Dublin" });
   });
+
+  it("[A28] refuses a reference time zone that names no zone", () => {
+    expect(() => readConfig({ ...valid, REFERENCE_TIMEZONE: "Europe/Lodnon" })).toThrow(/REFERENCE_TIMEZONE must name a time zone/);
+  });
 });

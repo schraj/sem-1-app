@@ -20,6 +20,7 @@ describe("project lint rules", () => {
   it("[A32] refuses pg outside the data-access layer", async () => {
     expect(has(await messages(`import pg from "pg";\nexport const X = pg;\n`, "server/domain/x.server.ts"), "A32")).toBe(true);
     expect(await messages(`import pg from "pg";\nexport const X = pg;\n`, "server/db/x.server.ts")).toEqual([]);
+    expect(has(await messages(`import pg from "pg";\nexport const X = pg;\n`, "server/time/x.server.ts"), "A32")).toBe(true);
   });
 
   it("[A33] refuses opening or ending a transaction outside the one helper", async () => {
@@ -44,6 +45,9 @@ describe("project lint rules", () => {
       `export const X = (d: Date) => d.getHours();\n`,
       `export const X = (d: Date) => d.setDate(1);\n`,
       `export const X = (d: Date) => d.toLocaleDateString();\n`,
+      `export const X = Date.parse("2026-12-14");\n`,
+      `export const X = new Date("2026-12-14T10:00");\n`,
+      "export const X = (d: string) => new Date(`${d}T10:00`);\n",
       `import { DateTime } from "luxon";\nexport const X = DateTime;\n`,
     ]) {
       for (const file of ["server/booking/x.server.ts", "server/db/x.server.ts", "server/config/x.server.ts", "app/routes/x.tsx", "scripts/x.ts"]) {

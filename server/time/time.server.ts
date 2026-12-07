@@ -23,7 +23,12 @@ export function setClock(replacement: (() => Date) | undefined): void {
  */
 export function siteZone(setting: string | null): string {
   if (setting === null) return DEFAULT_ZONE;
-  return IANAZone.isValidZone(setting) ? setting : "UTC";
+  return isZoneName(setting) ? setting : "UTC";
+}
+
+/** Whether this text names a time zone the server knows. */
+export function isZoneName(name: string): boolean {
+  return IANAZone.isValidZone(name);
 }
 
 /** Today's date in this zone, as `YYYY-MM-DD`. */

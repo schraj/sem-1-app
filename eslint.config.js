@@ -15,8 +15,12 @@ const timeSyntax = [
   { selector: "NewExpression[callee.name='Date'][arguments.length=0]", message: TIME },
   { selector: "NewExpression[callee.name='Date'][arguments.length>1]", message: TIME },
   { selector: `CallExpression[callee.property.name=/^(${LOCAL_TIME_METHODS})$/]`, message: TIME },
+  // Reading a date from text: a string without an offset is read in the server's local time.
+  { selector: "CallExpression[callee.object.name='Date'][callee.property.name='parse']", message: TIME },
+  { selector: "NewExpression[callee.name='Date'][arguments.length=1] > :matches(Literal[raw=/^[\"']/], TemplateLiteral).arguments", message: TIME },
 ];
 const LUXON = { name: "luxon", message: TIME };
+const PG = { name: "pg", message: "A32: queries go through server/db." };
 
 // A33: a transaction is opened only by the one helper (server/db/pool.server.ts withTransaction).
 const TX = "A33: open a transaction with withTransaction (server/db/pool.server.ts).";
@@ -56,7 +60,7 @@ export default tseslint.config(
   {
     // The time module reads the clock and uses Luxon (A34).
     files: ["server/time/**"],
-    rules: { "no-restricted-syntax": ["error", ...envSyntax, ...txSyntax], "no-restricted-imports": "off" },
+    rules: { "no-restricted-syntax": ["error", ...envSyntax, ...txSyntax], "no-restricted-imports": restrict([PG]) },
   },
   {
     // The one transaction helper (A33).
@@ -73,7 +77,7 @@ export default tseslint.config(
     files: ["**/*.{ts,tsx}"],
     ignores: ["server/db/**", "server/session/**", "server/time/**", "scripts/**", "test/**", "e2e/**", "ci/**", "playwright.config.ts"],
     rules: {
-      "no-restricted-imports": restrict([{ name: "pg", message: "A32: queries go through server/db." }, LUXON]),
+      "no-restricted-imports": restrict([PG, LUXON]),
     },
   },
   {
@@ -82,7 +86,7 @@ export default tseslint.config(
     rules: {
       "no-restricted-imports": restrict(
         [
-          { name: "pg", message: "A32: queries go through server/db." },
+          PG,
           LUXON,
           { name: "react-router", importNames: ["Link", "NavLink", "useFetcher", "useSubmit", "useNavigate", "useRevalidator", "Await"], message: "A31: links and forms are whole-page requests: use <a> and <Form reloadDocument>." },
         ],
