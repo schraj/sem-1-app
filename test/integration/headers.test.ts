@@ -76,4 +76,15 @@ describe("[A18] [QR-20] security headers on responses the Express layer gives", 
     expect(res.text).toMatch(/^<!DOCTYPE html>.*<p>Sorry, the request could not be completed\.<\/p>.*<\/html>$/s);
     expectSecurityHeaders(res);
   });
+
+  it("[A18] tells browsers to keep to https when the site address is https, and not otherwise", async () => {
+    const app = (https: boolean) => {
+      const bare = express();
+      bare.use(securityHeaders({ https }));
+      bare.get("/", (_req, res) => res.send("ok"));
+      return bare;
+    };
+    expect((await request(app(true)).get("/")).headers["strict-transport-security"]).toBe("max-age=31536000");
+    expect((await request(app(false)).get("/")).headers["strict-transport-security"]).toBeUndefined();
+  });
 });
