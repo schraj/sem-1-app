@@ -127,10 +127,12 @@ docs/                this document, decisions, requirements views, records the r
 
 Boundaries:
 - **Domain logic is apart from page logic** (the operator's direction, DR-02). The rules for signing in, booking,
-  cancelling and listing, and all data access, live in `server/` as plain functions (`signIn`, `signOut`,
+  cancelling and listing, and all data access, live in `server/` as plain functions (`signIn`, `bookingRedirect`,
   `listSeminars`, `seminarForBooking`, `book`, `openCancel`, `confirmCancel`) that take values and return results.
   They know nothing of React, routes or requests, so any page, script or test can call them. A route module only
-  reads the request, calls one domain function, and renders or redirects (A37).
+  reads the request, calls one domain function, and renders or redirects (A37). A route changes the session only
+  through the session API in its load context: sign-in after `signIn` has accepted the attempt, sign-out (which has
+  no rule beyond ending the session) directly.
 - **Only `server/` talks to PostgreSQL, the mail relay and the environment.** The browser receives HTML, React
   Router's scripts and one stylesheet; every form and link is a whole-page request, and the browser calls no API of
   its own (A31).
@@ -242,7 +244,7 @@ Read once at start by `config/`, validated, and refused with a clear message whe
 | `MAX_LOGIN_ATTEMPTS`, `LOCKOUT_MINUTES` | 5, 15 | the account lock (S-04.01.07) |
 | `SIGNUP_CLOSE_HOUR` | 17 | the closing rule (S-04.01.08) |
 | `SIGNIN_ADDRESS_LIMIT`, `SIGNIN_ADDRESS_WINDOW_MINUTES`, `SIGNIN_ADDRESS_BLOCK_MINUTES` | DR-10's figures | the per-address limit |
-| `TRUST_PROXY` | unset (off) | a hop count or a list of proxy addresses when a proxy is in front; `true` is refused at start (A4, A15) |
+| `TRUST_PROXY` | unset (off) | a hop count or a list of proxy addresses when a proxy is in front; `true`, a range wider than /8 (IPv4) or /32 (IPv6), and ranges that together cover every address are refused at start (A4, A15) |
 | `DEBUG` | `false` | shows the database error text before the "not available" sentence (S-04.01.09) |
 | `PORT` | 3000 | listening port |
 | `REFERENCE_SITE_NAME`, `REFERENCE_CONTACT_EMAIL`, `REFERENCE_MAIL_FROM`, `REFERENCE_TIMEZONE` | unset (the shipped values) | the values the reference-data script gives the settings rows it creates (section 5); read only by that script |
@@ -727,5 +729,5 @@ The operator approves these statements and decisions. Everything else is the bui
   DR-11, DR-01); DR-03's reason about Kysely corrected; spike S4 added; spike S1 marked superseded for DR-02.
 - After approval: status line updated to record the operator's approval (no statement changed).
 - After approval: B-10's kind set to `unobservable-fix` as the operator answered on #137 (sections 10, 14, 15); entry 1 of `docs/design-changes.md`.
-- After approval (part review, stage 9): no test-only routes (DR-14 replaces DR-12's routes; sections 3, 4, 6.1, 6.3, 6.4, 8, 9; A15, A16, A18), route components held by integration tests of the rendered HTML (sections 9, 10), the A31 browser check on both applications (section 10); entries 8, 9 and 10 of `docs/design-changes.md`.
-- After approval (part review, stage 9): section 6.1 names the two plain-text answers given before the pages (a missing asset, a client error); entry 11 of `docs/design-changes.md`.
+- After approval (part review, stage 9): no test-only routes (DR-14 replaces DR-12's routes; sections 3, 4, 6.1, 6.3, 6.4, 8, 9; A15, A16, A18), route components held by integration tests of the rendered HTML (sections 9, 10), the A31 browser check on both applications (section 10); entries 9, 10 and 11 of `docs/design-changes.md`.
+- After approval (part review, stage 9): section 6.1 names the two plain-text answers given before the pages (a missing asset, a client error); entry 12 of `docs/design-changes.md`.

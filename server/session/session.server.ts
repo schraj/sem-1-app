@@ -9,6 +9,8 @@ import { db } from "../db/pool.server";
 /** DR-05: a session ends after this many seconds without a request. */
 export const SESSION_IDLE_SECONDS = 1440;
 export const SESSION_COOKIE = "sid";
+/** How often ended sessions are deleted from the store (A19: a session row is kept until the session ends). */
+export const SESSION_PRUNE_SECONDS = 60;
 
 declare module "express-session" {
   interface SessionData {
@@ -33,8 +35,18 @@ export interface SessionApi {
 
 export function sessionMiddleware(): RequestHandler {
   const PgStore = connectPgSimple(session);
+  // Ended sessions are deleted every SESSION_PRUNE_SECONDS exactly; the store would otherwise pick 50-150% of it at
+  // random (connect-pg-simple's pruneSessionRandomizedInterval, which its type definitions do not list).
+  const storeOptions = {
+    pool: db(),
+    tableName: "session",
+    createTableIfMissing: false,
+    ttl: SESSION_IDLE_SECONDS,
+    pruneSessionInterval: SESSION_PRUNE_SECONDS,
+    pruneSessionRandomizedInterval: false,
+  };
   return session({
-    store: new PgStore({ pool: db(), tableName: "session", createTableIfMissing: false, ttl: SESSION_IDLE_SECONDS }),
+    store: new PgStore(storeOptions),
     name: SESSION_COOKIE,
     secret: config().sessionSecret,
     resave: false,

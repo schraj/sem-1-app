@@ -339,4 +339,4 @@ never changed, under 200 records, one writer on legacy; each spec proven on lega
 
 - Created in the design pull request.
 - After approval: status line updated to record the operator's approval.
-- After approval (part review, stage 9): status line names DR-14, which replaces the test-only routes; decision and summary unchanged. Logged in `docs/design-changes.md` (entry 7).
+- After approval (part review, stage 9): status line names DR-14, which replaces the test-only routes; decision and summary unchanged. Logged in `docs/design-changes.md` (entry 9).

@@ -1,35 +1,26 @@
 // The limit on failed sign-ins per client address (A4, DR-10), counted in PostgreSQL by rate-limiter-flexible.
-import { isIPv4, isIPv6 } from "node:net";
+import { isIP } from "node:net";
+import ipaddr from "ipaddr.js";
 import { RateLimiterPostgres, RateLimiterRes } from "rate-limiter-flexible";
 import { config } from "../config/config.server";
 import { db } from "../db/pool.server";
+import { deleteEndedSignInLimits, deleteSpentSignInLimit } from "../db/signInLimits.server";
+import { now } from "../time/time.server";
 
 /**
  * The key a client address is counted under: an IPv4 address as it is (also when it arrives as `::ffff:a.b.c.d`), an
  * IPv6 address by its /64 network, anything else as given.
  */
 export function addressKey(address: string): string {
-  const plain = address.replace(/%.*$/, "");
-  const mapped = /^::ffff:(\d+\.\d+\.\d+\.\d+)$/i.exec(plain);
-  if (mapped) return mapped[1]!;
-  if (isIPv4(plain) || !isIPv6(plain)) return plain;
-  return `${expandIPv6(plain).slice(0, 4).join(":")}::/64`;
+  if (!isIP(address)) return address;
+  const parsed = ipaddr.process(address);
+  if (parsed.kind() === "ipv4") return parsed.toString();
+  const groups = (parsed as ipaddr.IPv6).parts.slice(0, 4).map((g) => g.toString(16).padStart(4, "0"));
+  return `${groups.join(":")}::/64`;
 }
 
-/** The eight groups of an IPv6 address, each as four lower-case hex digits. */
-function expandIPv6(address: string): string[] {
-  let text = address.toLowerCase();
-  const v4 = /(\d+)\.(\d+)\.(\d+)\.(\d+)$/.exec(text);
-  if (v4) {
-    const [a, b, c, d] = v4.slice(1).map(Number) as [number, number, number, number];
-    text = text.slice(0, v4.index) + `${((a << 8) | b).toString(16)}:${((c << 8) | d).toString(16)}`;
-  }
-  const [head, tail] = text.includes("::") ? text.split("::") as [string, string] : [text, undefined];
-  const left = head ? head.split(":") : [];
-  const right = tail ? tail.split(":") : [];
-  const groups = tail === undefined ? left : [...left, ...Array(8 - left.length - right.length).fill("0"), ...right];
-  return groups.map((g) => g.padStart(4, "0"));
-}
+/** How often the counts whose window or block has ended are deleted (A19). */
+export const SIGN_IN_LIMIT_PRUNE_SECONDS = 60;
 
 let limiter: RateLimiterPostgres | undefined;
 
@@ -41,6 +32,8 @@ function addressLimiter(): RateLimiterPostgres {
       storeType: "pool",
       tableName: "sign_in_limits",
       tableCreated: true, // the migration owns the table (spike S2)
+      // The library would keep ended counts for an hour more; pruneSignInLimits deletes them instead (A19).
+      clearExpiredByTimeout: false,
       points: c.signinAddressLimit,
       duration: c.signinAddressWindowMinutes * 60,
       blockDuration: c.signinAddressBlockMinutes * 60,
@@ -50,20 +43,41 @@ function addressLimiter(): RateLimiterPostgres {
 }
 
 /**
- * Takes one unit of this address's allowance before a password is checked. False when the address is blocked; a
- * failure of the store is thrown (the request ends on the error page).
+ * Takes one unit of this address's allowance before a password is checked. False when the address is blocked; the
+ * attempt that starts the block logs it, once (A4). A failure of the store is thrown (the request ends on the error
+ * page).
  */
 export async function takeAttempt(key: string): Promise<boolean> {
+  const l = addressLimiter();
   try {
-    await addressLimiter().consume(key, 1);
+    await l.consume(key, 1);
     return true;
   } catch (rejection) {
-    if (rejection instanceof RateLimiterRes) return false;
-    throw rejection;
+    if (!(rejection instanceof RateLimiterRes)) throw rejection;
+    if (rejection.consumedPoints === l.points + 1) console.log(`sign-in refused: address blocked (${key})`);
+    return false;
   }
 }
 
-/** Gives the unit back after a successful sign-in, so that only failures count. */
+/** Gives the unit back after a successful sign-in, so that only failures count; a count left empty is deleted (A19). */
 export async function giveAttemptBack(key: string): Promise<void> {
-  await addressLimiter().reward(key, 1);
+  const l = addressLimiter();
+  await l.reward(key, 1);
+  await deleteSpentSignInLimit(l.getKey(key));
+}
+
+/** Deletes the counts whose window or block has ended (A19). */
+export async function pruneSignInLimits(): Promise<void> {
+  await deleteEndedSignInLimits(now().getTime());
+}
+
+let pruning: NodeJS.Timeout | undefined;
+
+/** Starts the prune every SIGN_IN_LIMIT_PRUNE_SECONDS, once per process; it never keeps the process alive. */
+export function startSignInLimitPrune(): void {
+  if (pruning) return;
+  pruning = setInterval(() => {
+    pruneSignInLimits().catch((err: unknown) => console.error(`sign-in limit prune failed: ${err instanceof Error ? err.message : String(err)}`));
+  }, SIGN_IN_LIMIT_PRUNE_SECONDS * 1000);
+  pruning.unref();
 }

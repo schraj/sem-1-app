@@ -8,6 +8,7 @@ import { newCancelToken } from "../cancel/token.server";
 import { config } from "../config/config.server";
 import { sendConfirmation } from "../mail/confirmation.server";
 import type { Settings } from "../settings/settings.server";
+import { phpTrim } from "../text.server";
 import { bookingClosed, longDate, now, siteZone } from "../time/time.server";
 
 export const DUPLICATE = "You already have a place on this seminar.";
@@ -28,8 +29,6 @@ export function seminarNumber(text: string): number {
   return Number.isFinite(n) && n > 0 && n <= MAX_ID ? n : 0;
 }
 
-// eslint-disable-next-line no-control-regex
-const TRIMMED = /^[ \t\n\r\0\u000b]+|[ \t\n\r\0\u000b]+$/g;
 /** QR-02: the most a dietary note keeps, in bytes of UTF-8. */
 export const DIETARY_LIMIT_BYTES = 200;
 
@@ -38,7 +37,7 @@ export const DIETARY_LIMIT_BYTES = 200;
  * DIETARY_LIMIT_BYTES, back to the last whole character (legacy's substr() could keep half of one, B-14).
  */
 export function dietaryNote(typed: string): string {
-  const bytes = Buffer.from(typed.replace(TRIMMED, ""), "utf8");
+  const bytes = Buffer.from(phpTrim(typed), "utf8");
   if (bytes.length <= DIETARY_LIMIT_BYTES) return bytes.toString("utf8");
   let end = DIETARY_LIMIT_BYTES;
   while (end > 0 && (bytes[end]! & 0xc0) === 0x80) end--;

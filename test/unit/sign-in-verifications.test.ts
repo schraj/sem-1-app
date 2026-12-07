@@ -9,7 +9,9 @@ const success = vi.fn();
 const take = vi.fn(async () => true);
 const giveBack = vi.fn(async () => undefined);
 
-vi.mock("../../server/auth/password.server", () => ({ verifyPassword: verify }));
+// The stand-in verification is counted as a verification against a hash of its own.
+const standIn = async (password: string) => (await verify("$argon2id$stand-in", password)) && false;
+vi.mock("../../server/auth/password.server", () => ({ verifyPassword: verify, verifyAgainstStandIn: standIn }));
 vi.mock("../../server/db/accounts.server", () => ({ lockAccountForSignIn: lockAccount, recordWrongPassword: wrong, recordSignIn: success }));
 vi.mock("../../server/db/pool.server", () => ({ withTransaction: (work: (tx: object) => Promise<unknown>) => work({}) }));
 vi.mock("../../server/auth/addressLimit.server", () => ({ addressKey: (a: string) => a, takeAttempt: take, giveAttemptBack: giveBack }));

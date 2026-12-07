@@ -137,9 +137,38 @@ Status-line updates that change no statement (PR #142) are not design changes an
 - **Why, and who found it:** the reviewer's economy and fidelity review, finding 6.7 (the middleware is built but §4
   does not list it); the start-up messages are the fix for the audit's departures D4 (A6) and D5 (A8).
 - **Reviewer's class:** `same` (schraj-agentic-reviewer, PR #167 review 6220342784: the entry adds to §4 two mechanisms already built for A6, A7 and A8; no statement, commitment or decision record changes, and nothing protected or tested is lost).
+
+## 8. Sign-out without a domain function; proxy ranges; the limiter's clean-up (commits `4c533a7`, `579c45b`, `69e16d7`)
+
+- **Sections changed:** §4 (Boundaries: the list of domain functions), §6.3 (`TRUST_PROXY` row), DR-10 (change log
+  only).
+- **What was approved, quoted:** §4: "The rules for signing in, booking, cancelling and listing, and all data access,
+  live in `server/` as plain functions (`signIn`, `signOut`, `listSeminars`, `seminarForBooking`, `book`, `openCancel`,
+  `confirmCancel`) that take values and return results." §6.3: "`TRUST_PROXY` | unset (off) | a hop count or a list of
+  proxy addresses when a proxy is in front; `true` is refused at start (A4, A15)". DR-10, Appendix A, alternative (b):
+  "Expired rows are removed by the library's own periodic clean-up (`clearExpiredByTimeout`, default on)."
+- **What is now:**
+  - Sign-out has no domain function: it has no rule beyond ending the session, so the route calls the session API
+    directly, as sign-in does once `signIn` has accepted the attempt (`app/routes/sign-out.tsx:7`,
+    `app/routes/sign-in.tsx:29`); `server/auth/signOut.server.ts`, a pass-through, is removed. The booking gate's rules
+    (A1 and S-01.03.03) are the domain function `bookingRedirect` (`server/auth/access.server.ts:10`), which §4 now
+    lists. A5 and A37 are unchanged.
+  - `TRUST_PROXY` also refuses a range wider than /8 (IPv4) or /32 (IPv6), the same for IPv4-mapped ranges, and a
+    set of ranges that together cover every address (`server/config/config.server.ts`, `trustProxy`), as A4 and A15
+    already require ("a setting that would trust any forwarded address is refused at start").
+  - The library's clean-up is off; the application deletes ended counts every minute and an empty count after a
+    success (`server/auth/addressLimit.server.ts`, `pruneSignInLimits`, `giveAttemptBack`), so A19's "until their
+    window ends" holds. DR-10's alternative text is left as written, with a change-log line.
+  - Tests: `test/unit/config.test.ts` ("[A15] [A4] refuses proxy ranges that would trust any forwarded address, alone
+    or together"), `test/unit/sign-in-rules.test.ts` ("[A1] [A37] who may ask for booking"),
+    `test/integration/sign-in-limit.test.ts` ("[A19] what the limit keeps").
+- **Why, and who found it:** the reviewer's audit at `fc32d23` (`docs/design-audit-claude.md`, D3, D7, D11) and the
+  economy review (`docs/economy-fidelity-claude.md`, 4.1; ledger sem1-7gf).
+- **Commits:** `4c533a7` makes the change; `579c45b` merges main, whose entry 7 also changed §4, keeping both changes (the list of domain functions here, the redirect-Location sentence there); `69e16d7` points DR-10's change-log line at this entry's number.
+- **Reviewer's class:** `stronger` (schraj-agentic-reviewer, PR #168 review 6220388202: §4 only changes the list of domain functions with A5 and A37 holding; §6.3 refuses strictly more TRUST_PROXY settings; DR-10's library clean-up is replaced by a deletion that removes everything the library's did and more).
 - **Second reviewer's class:** second reviewer unavailable: Codex usage limit (`docs/second-reviewer-log.md`).
 
-## 8. No test-only routes: DR-14 replaces DR-12's routes (commits `df6bb06`, `91cfdf3`)
+## 9. No test-only routes: DR-14 replaces DR-12's routes (commits `df6bb06`, `91cfdf3`)
 
 - **Sections changed:** §3 (decisions table: DR-12's row, DR-14 added), §4 (the `testSupport/` line, Express's list,
   the e2e suite's boundary), §6.1 (the `/__test/…` row), §6.3 (the `TEST_ROUTES` row removed), §6.4, §8 (the
@@ -174,7 +203,7 @@ Status-line updates that change no statement (PR #142) are not design changes an
 - **Reviewer's class:** `stronger` (schraj-agentic-reviewer, PR #169 review 6220675589: no route exists and no setting can switch one on, a stricter form of A16's protection, now tested with the switch on and absent; no build-scope criterion loses a test, since each state a route would make is held by integration tests and unreachable on legacy's pages).
 - **Second reviewer's class:** second reviewer unavailable: Codex usage limit (`docs/second-reviewer-log.md`).
 
-## 9. Route components held by integration tests of the rendered HTML (commit `df6bb06`)
+## 10. Route components held by integration tests of the rendered HTML (commit `df6bb06`)
 
 - **Sections changed:** §9 (`frontend`), §10 (the Integration row).
 - **What was approved, quoted:** §9: "`frontend`: the React Router production build, and render tests of the route
@@ -185,10 +214,10 @@ Status-line updates that change no statement (PR #142) are not design changes an
   tests; `test/integration/failures.test.ts`, the not-found and failure pages).
 - **Why, and who found it:** the reviewer, in the economy and fidelity review of the part (6.6, low): no render test
   was built, and the HTML tests hold what they would hold.
-- **Reviewer's class:** `same` (schraj-agentic-reviewer, PR #169 review 6220675589: no commitment named the render tests; the integration tests render each page through Express and React Router and assert its HTML, which holds what a render test would, and entry 10 holds the browser half).
+- **Reviewer's class:** `same` (schraj-agentic-reviewer, PR #169 review 6220675589: no commitment named the render tests; the integration tests render each page through Express and React Router and assert its HTML, which holds what a render test would, and entry 11 holds the browser half).
 - **Second reviewer's class:** second reviewer unavailable: Codex usage limit (`docs/second-reviewer-log.md`).
 
-## 10. A31's browser check runs on both applications (commit `df6bb06`)
+## 11. A31's browser check runs on both applications (commit `df6bb06`)
 
 - **Sections changed:** §10 (the Parity E2E and New-only E2E rows).
 - **What was approved, quoted:** §10: "| New-only E2E | Playwright | page titles and headings (QR-12), no failed
@@ -207,7 +236,7 @@ Status-line updates that change no statement (PR #142) are not design changes an
 - **Reviewer's class:** `stronger` (schraj-agentic-reviewer, PR #169 review 6220675589: the approved single new-only check becomes the same check at the end of every test on both applications, plus a walk of every kind of page; the new-only header check is kept as approved).
 - **Second reviewer's class:** second reviewer unavailable: Codex usage limit (`docs/second-reviewer-log.md`).
 
-## 11. Section 6.1: the plain-text answers given before the pages (commit `eef460b`)
+## 12. Section 6.1: the plain-text answers given before the pages (commit `eef460b`)
 
 - **Sections changed:** §6.1 (two rows added to the table of addresses).
 - **What was approved, quoted:** §6.1: "| `/assets/…`, `/favicon.ico` | no | React Router's scripts, the stylesheet and the
