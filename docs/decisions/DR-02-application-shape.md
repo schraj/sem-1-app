@@ -382,3 +382,4 @@ Read: brief, DR-02-a/b/c, `requirements/requirements.md`, `docs/quality-requirem
 - Created in the design pull request.
 - Design review round 1 (operator, PR #141, before approval): the operator directed React Router ("Let's use react router. Still, domain logic should be separated from page logic so domain logic can be reused across pages."); chosen alternative changed from a to c, with document-level forms and links and server-only domain modules; spike S4 added; Appendix C note added.
 - After approval: status line updated to record the operator's approval.
+- After approval: the owner approved the reload difference (a reload of a form's result sends a GET) as an `approved-change` on #197 (https://github.com/schraj/sem-1-app/issues/197#issuecomment-7489817736; D-17 in `docs/differences.md`). The decision and summary are unchanged; the appendix's attack calls it a regression, as it was classed then. Entry 13 of `docs/design-changes.md`.

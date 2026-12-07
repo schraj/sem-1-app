@@ -15,7 +15,7 @@ e2e/
   drivers/read.ts         page, list and mail readers (one call per page)
   drivers/settle.ts       the one wait after an action
   specs/                  specs of built features (both applications run them)
-  pending/                specs proven on legacy whose feature is not built yet (legacy runs them; new does not)
+  pending/                (empty, not in git) specs proven on legacy whose feature is not built yet (legacy runs them; new does not)
   parity-exceptions.yaml  the reviewer-approved exceptions, one test per entry
   lint/                   the spec lint (its README lists the rules it checks)
 ```
