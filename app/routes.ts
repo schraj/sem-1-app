@@ -8,4 +8,5 @@ export default [
   route("seminars", "routes/seminars.tsx"),
   route("seminars/:number", "routes/seminar.tsx"),
   route("bookings", "routes/bookings.tsx"),
+  route("cancel", "routes/cancel.tsx"),
 ] satisfies RouteConfig;

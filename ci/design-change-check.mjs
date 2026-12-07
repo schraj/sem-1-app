@@ -15,7 +15,28 @@ if (!base) { console.error('usage: design-change-check.mjs --base <sha> --head <
 const git = (...a) => execFileSync('git', a, { encoding: 'utf8' });
 const DESIGN = ['docs/system-design.md', 'docs/decisions'];
 
-const commits = git('log', '--format=%H', `${base}..${head}`, '--', ...DESIGN).split('\n').filter(Boolean);
+// A merge commit is not a design change of its own only when, for every design file it changes, it took one side's
+// change cleanly: with B the merge base of its two parents P1 and P2 and M the result, M equals P2 while P1 equals B,
+// or M equals P1 while P2 equals B, or all three agree. Such a merge only brings in changes made, and logged, on that
+// line. Any other merge (a conflict resolved by hand, a side's change dropped as `-s ours` does, more than two
+// parents) changes the design itself and needs its own entry.
+const blob = (rev, file) => { try { return git('rev-parse', `${rev}:${file}`).trim(); } catch { return null; } };
+function onlyBringsIn(sha) {
+  const parents = git('log', '-1', '--format=%P', sha).trim().split(' ').filter(Boolean);
+  if (parents.length !== 2) return false;
+  const [p1, p2] = parents;
+  const b = git('merge-base', p1, p2).trim();
+  const files = new Set([p1, p2, b].flatMap((r) => git('diff', '--name-only', r, sha, '--', ...DESIGN).split('\n').filter(Boolean)));
+  return [...files].every((f) => {
+    const [m, x, y, base] = [blob(sha, f), blob(p1, f), blob(p2, f), blob(b, f)];
+    return (m === y && x === base) || (m === x && y === base) || (m === x && x === y);
+  });
+}
+// git log with a path hides a merge that matches its first parent there (a side's change dropped), so every merge in
+// the range is examined as well.
+const pathCommits = git('log', '--format=%H', `${base}..${head}`, '--', ...DESIGN).split('\n').filter(Boolean);
+const merges = git('log', '--merges', '--format=%H', `${base}..${head}`).split('\n').filter(Boolean);
+const commits = [...new Set([...pathCommits, ...merges])].filter((sha) => !onlyBringsIn(sha));
 const log = existsSync('docs/design-changes.md') ? readFileSync('docs/design-changes.md', 'utf8') : '';
 const entries = log.split(/^## /m).slice(1);
 // A section is named as `§10`, `section 10`, `10.2`, or `10 ("its title")`; a statement as `A12`; a record as `DR-07`.
