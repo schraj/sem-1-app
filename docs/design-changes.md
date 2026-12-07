@@ -119,7 +119,7 @@ Status-line updates that change no statement (PR #142) are not design changes an
   the approved A21 lacked, weakens nothing, and relates the query limit to DR-06's figure instead of repeating it).
 - **Second reviewer's class:** second reviewer unavailable: Codex usage limit (`docs/second-reviewer-log.md`).
 
-## 7. Section 4: the redirect Location and the start-up messages (commit `PENDING`)
+## 7. Section 4: the redirect Location and the start-up messages (commit `e6ba8c5`)
 
 - **Sections changed:** §4 (the `config/` and `http/` lines of the layout, and the boundary "Express does what is the
   same for every request").
