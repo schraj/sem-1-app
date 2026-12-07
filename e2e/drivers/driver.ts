@@ -97,6 +97,22 @@ export interface Driver {
   readSeminarList(): Promise<SeminarList>;
   /** The mails received for this address since the given moment, oldest first. */
   readMailsTo(email: string, since: Date): Promise<Mail[]>;
+
+  // --- added for e02e04 ---
+  /**
+   * Opens the cancel page by typing a cancel link whose booking reference is this text (any text, as typed), as a
+   * person does with a link copied wrongly or kept from an old mail. It reaches the cancel page without a booking.
+   */
+  openCancelLinkFor(reference: string): Promise<void>;
+  /**
+   * What anyone gets by asking for this address directly, as a browser does when the answer is a file to download
+   * rather than a page to read (a .sql or .txt file in the web root): the status the server answers with and the
+   * text it sends. Used where the point is what the server hands out, which a page reader cannot see (a download).
+   */
+  fetchAddress(address: string): Promise<Fetched>;
 }
+
+/** What the server answered for one address asked for directly: its status and the text of the answer. */
+export type Fetched = { status: number; text: string };
 
 export type DriverClass = new (page: Page, mailURL: string) => Driver;

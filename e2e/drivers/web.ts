@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import type { Account, Driver, Mail, PageView, SeminarList } from "./driver";
+import type { Account, Driver, Fetched, Mail, PageView, SeminarList } from "./driver";
 import { readMailsTo, readPage, readSeminarList, type Regions } from "./read";
 import { settle } from "./settle";
 
@@ -10,6 +10,9 @@ export type Site = {
   bookingAddress(number: string): string;
   /** The address of the sign-in form carrying a destination. */
   signInAddress(destination: string): string;
+  // --- added for e02e04 ---
+  /** The address a cancel link has, with the booking reference as typed. */
+  cancelAddress(reference: string): string;
 };
 
 /**
@@ -76,4 +79,12 @@ export class WebDriver implements Driver {
   readPage(): Promise<PageView> { return readPage(this.page, this.site.regions); }
   readSeminarList(): Promise<SeminarList> { return readSeminarList(this.page, this.site.regions); }
   readMailsTo(email: string, since: Date): Promise<Mail[]> { return readMailsTo(this.page.request, this.mailURL, email, since); }
+
+  // --- added for e02e04 ---
+  openCancelLinkFor(reference: string) { return this.act(() => this.page.goto(this.site.cancelAddress(reference))); }
+  async fetchAddress(address: string): Promise<Fetched> {
+    // The browser's own request context: same cookies, same address resolution; nothing is intercepted or rewritten.
+    const response = await this.page.request.get(address);
+    return { status: response.status(), text: await response.text() };
+  }
 }
