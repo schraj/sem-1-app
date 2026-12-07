@@ -2,15 +2,23 @@ import { isRouteErrorResponse, Links, Meta, Outlet, Scripts, ScrollRestoration, 
 import type { LinksFunction } from "react-router";
 import pico from "@picocss/pico/css/pico.classless.min.css?url";
 import { loadSettings } from "../server/settings/settings.server";
-import { sessionContext } from "./context";
+import { sessionContext, settingsContext } from "./context";
 import { useNonce } from "./nonce";
 import type { Route } from "./+types/root";
 
 export const links: LinksFunction = () => [{ rel: "stylesheet", href: pico }];
 
+/** The settings are read once per request, before any loader or action, so a change made by SQL shows on the next page (A27). */
+export const middleware: Route.MiddlewareFunction[] = [
+  async ({ context }, next) => {
+    context.set(settingsContext, await loadSettings());
+    return next();
+  },
+];
+
 /** What every page's frame shows: the site's name and contact, and who is signed in. */
 export async function loader({ context }: Route.LoaderArgs) {
-  const settings = await loadSettings();
+  const settings = context.get(settingsContext);
   const who = context.get(sessionContext).current();
   return { siteName: settings.siteName, contactEmail: settings.contactEmail, signedInAs: who?.name ?? null };
 }

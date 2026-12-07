@@ -1,4 +1,4 @@
-import { type RouteConfig, route } from "@react-router/dev/routes";
+import { type RouteConfig, index, route } from "@react-router/dev/routes";
 
 // The addresses (DR-11, design section 6.1).
-export default [route("sign-in", "routes/sign-in.tsx")] satisfies RouteConfig;
+export default [index("routes/list.tsx"), route("sign-in", "routes/sign-in.tsx")] satisfies RouteConfig;

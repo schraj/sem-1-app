@@ -48,3 +48,12 @@ export function nowPlusDays(zone: string, days: number): Date {
 export function plusSeconds(moment: Date, seconds: number): Date {
   return new Date(moment.getTime() + seconds * 1000);
 }
+
+const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/** A `YYYY-MM-DD` date as the list writes it, "Mon 14 Dec 2026" (PHP's `D j M Y`, English whatever the locale). */
+export function listDate(date: string): string {
+  const d = DateTime.fromISO(date, { zone: "UTC" });
+  return `${DAYS[d.weekday - 1]} ${d.day} ${MONTHS[d.month - 1]} ${d.year}`;
+}
