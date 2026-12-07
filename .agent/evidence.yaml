@@ -1,137 +1,25 @@
-contract: sem1-2vq
+contract: sem1-03q
 criteria:
 - id: AC1
   evidence:
-  - test: test/integration/booking.test.ts::[A1] sends a visitor who opens any booking page to sign in, with that page as the destination
-  - test: 'test/integration/booking.test.ts::[A1] [S-03.01.13] refuses a submission without a session before anything else: sign-in with /bookings as the destination, nothing booked, no mail'
-  - test: 'test/integration/booking.test.ts::[A1] answers without reading the seminar: a submission without a session is not held up by a lock on the seminar'
-  - test: test/integration/booking.test.ts::[A1] refuses the data requests alike, with the page's own address as the destination
-  - test: test/integration/booking.test.ts::[A1] [S-03.01.01] after signing in from there, the visitor is sent back to the booking page asked for
-  - test: test/integration/booking.test.ts::[A1] [S-03.01.13] after signing in from a refused submission, the person lands on the list
-  - test: test/integration/booking.test.ts::[A1] [S-03.01.01] an account marked inactive books like any other, and a booking is always for the signed-in account
-  - test: e2e/specs/F-03.01-booking.spec.ts::a visitor who opens a booking page is asked to sign in first, also for an unknown or non-numeric seminar number
-  - test: e2e/specs/F-03.01-booking.spec.ts::after signing in from there, the visitor is back on the booking page asked for
-  - test: e2e/specs/F-03.01-booking.spec.ts::the form books for the signed-in member and has no field naming anyone else
-  - test: e2e/specs/F-02.01-seminar-list.spec.ts::leads a visitor who is not signed in to the sign-in form first
-  - test: e2e/specs/F-01.01-sign-in.spec.ts::signing in after being sent from a seminar's booking form arrives at that seminar's booking form
-  - test: e2e/specs/F-01.01-sign-in.spec.ts::once signed in, an account marked inactive opens a seminar's booking form like any other
-  - test: e2e/specs/F-01.03-signed-in-state.spec.ts::opening a seminar's booking form without sign-in asks for sign-in with no explanation, then arrives at that form
-  - test: e2e/specs/F-01.03-signed-in-state.spec.ts::a booking sent without a signed-in session books nothing, sends no mail, and asks for sign-in
-  - test: e2e/specs/F-01.03-signed-in-state.spec.ts::after signing in again the person arrives at the list, not the booking form, and nothing is booked
+  - test: "test/integration/health.test.ts::[A20] [QR-21] answers 200 naming both checks as ok when PostgreSQL answers and the relay can be reached"
+  - test: "test/integration/health.test.ts::[A20] [QR-21] answers 503 naming the database as failing when PostgreSQL cannot be reached"
+  - test: "test/integration/health.test.ts::[A20] [QR-21] answers 503 naming the mail relay as failing when the relay cannot be reached"
 - id: AC2
   evidence:
-  - test: test/unit/booking-rules.test.ts::is read by its leading digits, as PHP's (int) reads it
-  - test: test/unit/booking-rules.test.ts::treats a number too large for a seminar's id as naming no seminar
-  - test: test/integration/booking.test.ts::[A25] sends a signed-in member to the list for no number, 0, text, a number no seminar has, and a submission naming none
-  - test: 'test/integration/booking.test.ts::[A25] reads the number by its leading digits: 1abc opens seminar 1, in the address and in the form'
-  - test: e2e/specs/F-03.01-booking.spec.ts::an address with no seminar number, 0, text, or a number no seminar has leads to the list with no message
-  - test: 'e2e/specs/F-03.01-booking.spec.ts::a number is read by its leading digits: 8abc opens seminar 8'
-  - test: 'e2e/specs/F-03.01-booking.spec.ts::a past seminar is not unknown: its page says sign-up has closed'
+  - test: "test/integration/health.test.ts::[A20] [A24] answers 503 when the relay offers authentication and no credentials are configured"
+  - test: "test/integration/health.test.ts::[A20] [A24] with credentials configured, the relay counts only when it accepts them"
+  - test: "test/integration/health.test.ts::[A20] [A24] [QR-15] the check requires TLS as sending does: a relay without TLS fails it by default"
+  - test: "test/integration/health.test.ts::[A24] warns at start when the relay offers authentication and no credentials are configured, and only then"
 - id: AC3
   evidence:
-  - test: 'test/unit/time.test.ts::[A26] [S-03.01.03] writes a date as PHP''s ''l j F Y'': full weekday, day without a leading zero, full month'
-  - test: test/integration/booking.test.ts::[A25] [A26] shows the title, '<long date> at <time>, <room>', the description, the member's name, the empty field, Sign up and the closing hour
-  - test: test/integration/booking.test.ts::[A25] shows the description with its line breaks, and its markup as text
-  - test: test/integration/booking.test.ts::[A25] shows nothing in the description's place when it is empty or '0'
-  - test: test/integration/booking.test.ts::[A25] [S-03.01.04] shows the account's name as recorded now, which can differ from the one at the top of the page
-  - test: test/integration/booking.test.ts::[A25] [S-03.01.03] opening the page books nothing and shows neither the places left nor an existing place
-  - test: e2e/specs/F-03.01-booking.spec.ts::the page shows the title, the date, time and room, and the description @smoke
-  - test: e2e/specs/F-03.01-booking.spec.ts::a seminar without a description shows nothing in its place
-  - test: e2e/specs/F-03.01-booking.spec.ts::the page shows neither the places left nor that the member already has a place
-  - test: e2e/specs/F-03.01-booking.spec.ts::an open seminar's form shows the member's name, an empty dietary field, a Sign up button and when sign-up closes
-  - test: e2e/specs/F-03.01-booking.spec.ts::the dietary field is empty again when the form is shown after a refusal
-  - test: e2e/specs/F-02.01-seminar-list.spec.ts::leads a signed-in member of staff to the booking form of the seminar chosen, even when it is full
-  - test: e2e/specs/F-01.03-signed-in-state.spec.ts::the list, a booking form and the sign-in form each show Signed in as <name> | Sign out @smoke
-  - test: 'e2e/specs/F-01.03-signed-in-state.spec.ts::what was typed is lost: choosing the seminar again shows an empty form'
+  - test: "test/integration/health.test.ts::[A20] probes within 30 s make no new connection to the relay; a probe at 30 s checks again"
+  - test: "test/integration/health.test.ts::[A20] a relay that has gone away is reported once the reused result is older than 30 s"
+  - test: "test/integration/health.test.ts::[A20] probes that arrive together share one check of the relay"
 - id: AC4
   evidence:
-  - test: test/unit/time.test.ts::[A26] [QR-01] [S-03.01.05] closes at 17:00 on the day before in the site zone, on an ordinary summer and winter day
-  - test: 'test/unit/time.test.ts::[A26] [S-03.01.06] counts the closing hour as elapsed hours from midnight: 18:00 BST before the spring change, 16:00 GMT before the autumn one'
-  - test: test/unit/time.test.ts::[A26] counts an hour above 24 into the seminar's own day, as legacy's arithmetic does
-  - test: test/unit/time.test.ts::[A26] [S-03.01.05] is closed from the closing instant on, not before
-  - test: test/integration/booking.test.ts::[A26] [QR-01] is open until the closing instant and closed from it on, for the page and for a submission
-  - test: test/integration/booking.test.ts::[A10] [A26] judges closing with the time read after the seminar's lock is granted
-  - test: test/integration/booking.test.ts::[A26] a seminar dated in the past is closed, not unknown
-  - test: e2e/specs/F-03.01-booking.spec.ts::a seminar dated today is still listed with Sign up, and its page says sign-up has closed, with a link back and no form
-  - test: e2e/specs/F-03.01-booking.spec.ts::a past seminar's page says sign-up has closed too
-  - test: e2e/specs/F-03.01-booking.spec.ts::Back to the list on a closed seminar's page leads to the list
-  - test: e2e/specs/F-02.01-seminar-list.spec.ts::leads to 'Sign-up for this seminar has closed.' for a seminar whose booking has closed
+  - test: "test/integration/health.test.ts::[A20] [A18] carries the security headers, is not stored, sets no cookie, and names no host, address, user or secret"
+  - test: "test/integration/health.test.ts::[A20] answers the same through HEAD and with a trailing query, and needs no sign-in"
 - id: AC5
   evidence:
-  - test: test/unit/booking-rules.test.ts::[A13] [S-03.01.07] is trimmed of space, tab, line feed, carriage return, NUL and vertical tab at both ends, nothing else
-  - test: test/unit/booking-rules.test.ts::[A13] [QR-02] keeps a note of at most 200 bytes whole
-  - test: test/unit/booking-rules.test.ts::[A13] [QR-02] cuts a longer note to its first 200 bytes, after the trim, so it can end in a space
-  - test: test/unit/booking-rules.test.ts::[A13] [QR-02] cuts back to the last whole character when byte 200 falls inside one (B-14 fixed)
-  - test: test/integration/booking.test.ts::[A11] [A13] [QR-04] stores the seminar, the account, its name now, the trimmed and cut note, the time and only the token's hash
-  - test: test/integration/booking.test.ts::[A13] cuts a note back to the last whole character within 200 bytes (B-14 fixed)
-  - test: 'test/integration/booking.test.ts::[A25] [S-03.01.11] answers with the result page itself: the details, the confirmation sentence, Back to the list, no form; the note shown nowhere'
-  - test: test/integration/booking.test.ts::[A13] [S-03.01.07] accepts an empty note
-- id: AC6
-  evidence:
-  - test: test/integration/booking.test.ts::[A9] refuses a second booking with the duplicate message and the form again, empty; no mail
-  - test: 'test/integration/booking.test.ts::[A9] [A12] a cancelled booking does not count: the member can book again, and the cancelled one stays stored'
-  - test: 'test/integration/booking.test.ts::[A10] checks for a duplicate before the capacity: a member with a place on an over-full seminar gets the duplicate message'
-  - test: test/integration/booking.test.ts::[A9] [QR-09] [S-03.01.12] ten simultaneous submissions from two sessions of one member give one booking and one mail
-  - test: test/integration/booking.test.ts::[A9] the database itself refuses a second active booking for one member and seminar
-  - test: test/unit/booking-unique-refusal.test.ts::[A9] [S-03.01.08] reads as the duplicate message, with the form again, and sends no mail
-  - test: test/unit/booking-unique-refusal.test.ts::[A9] any other database failure is not taken for a duplicate
-  - test: e2e/specs/F-03.01-booking.spec.ts::a booking for a seminar the member already has a place on is refused, and the form is shown again
-  - test: e2e/specs/F-03.02-confirmation-mail.spec.ts::a refused booking sends no mail
-- id: AC7
-  evidence:
-  - test: test/integration/booking.test.ts::[A10] takes capacity + 1 places and refuses the next with the full message, the form again and no mail
-  - test: test/integration/booking.test.ts::[A10] does not count cancelled bookings
-  - test: test/integration/booking.test.ts::[A10] [QR-10] [S-03.01.12] twelve members booking a seminar of capacity 4 at the same moment take exactly 5 places and get 5 mails
-  - test: test/integration/booking.test.ts::[A10] [A22] [S-03.01.10] with the waiting list switched on, a booking over capacity stores nothing, sends no mail and shows the error page with status 500
-  - test: test/integration/booking.test.ts::[A10] [A22] [A33] a wait for the seminar's lock longer than 5 seconds ends in the error page, nothing stored; the next booking goes through
-- id: AC8
-  evidence:
-  - test: test/integration/booking.test.ts::[A11] [A13] [QR-04] stores the seminar, the account, its name now, the trimmed and cut note, the time and only the token's hash
-  - test: 'test/integration/booking.test.ts::[A25] [S-03.01.11] answers with the result page itself: the details, the confirmation sentence, Back to the list, no form; the note shown nowhere'
-  - test: test/integration/booking.test.ts::[A11] gives each booking its own link, a booking made again after cancelling included
-- id: AC9
-  evidence:
-  - test: 'test/unit/confirmation-mail.test.ts::[A29] [A17] [QR-13] is legacy''s message byte for byte: To, Subject, From, Content-Type, the body line by line, CR LF, an empty line after the sign-off'
-  - test: test/unit/confirmation-mail.test.ts::[A17] builds the link from the site address as configured, with no slash added or removed
-  - test: test/unit/confirmation-mail.test.ts::[A29] [QR-13] keeps a non-ASCII title as UTF-8 text in the subject and the body, unencoded
-  - test: test/unit/confirmation-mail.test.ts::[A29] makes a control character in the recipient or the subject a space and drops trailing white space, as PHP's mail() does
-  - test: test/unit/confirmation-mail.test.ts::[A29] makes a control character in the sender setting a space, so the setting cannot add a header (unobservable-fix)
-  - test: test/unit/confirmation-mail.test.ts::[A29] the envelope sender is the address inside the sender setting, or none when it has no address
-  - test: test/integration/booking.test.ts::[A29] [QR-13] sends one mail per accepted booking, to the member only, as legacy composes it, with the configured sender
-  - test: test/integration/booking.test.ts::[A17] [QR-17] builds the cancel link from the configured site address whatever the request's Host or X-Forwarded-Host
-  - test: test/integration/booking.test.ts::[A29] [QR-13] sends a non-ASCII title as UTF-8 in the subject and body, labelled charset=utf-8
-  - test: 'test/integration/booking.test.ts::[A29] [A27] reads the sender setting on the request: a change by SQL applies to the next mail, its control characters made spaces'
-  - test: test/integration/booking.test.ts::[A29] sends with an empty envelope sender when the sender setting holds no address
-  - test: e2e/specs/F-03.02-confirmation-mail.spec.ts::a refused booking sends no mail
-  - note: The F-03.02 tests that book (content, headers, link) pass on the new application one at a time with the sample data reloaded before each (local run, recorded in the pull request); they stay pending until the cancel page can tidy up after them (W6).
-- id: AC10
-  evidence:
-  - test: test/integration/booking.test.ts::[A23] [QR-06] keeps the booking and shows the same page when the relay refuses the mail; one log line, nothing retried
-  - test: test/integration/booking.test.ts::[A19] [QR-08] writes no token, note or query string to the log while booking
-  - test: test/integration/booking-mail-failure.test.ts::[A23] [QR-06] [A19] with the relay's port closed, the booking stands, the page is the same, one log line, no note in it
-  - test: test/integration/booking-mail-failure.test.ts::[A23] [QR-06] with a relay that accepts the connection and never answers, the wait ends after the greeting timeout; one attempt, no retry
-- id: AC11
-  evidence:
-  - test: 'test/integration/mail-transport.test.ts::[A24] [QR-15] by default TLS is required: a relay that offers no STARTTLS receives nothing'
-  - test: test/integration/mail-transport.test.ts::[A24] [QR-15] with TLS required, the connection is upgraded with STARTTLS and the message arrives unchanged
-  - test: test/integration/mail-transport.test.ts::[A24] [QR-15] with SMTP_REQUIRE_TLS=false STARTTLS is still used whenever the relay offers it
-  - test: test/integration/mail-transport.test.ts::[A24] with SMTP_REQUIRE_TLS=false and a relay without TLS (the local mail catcher), the message is sent
-  - test: test/integration/mail-transport.test.ts::[A24] [QR-15] configured credentials are sent over TLS and the relay authenticates them
-  - test: 'test/integration/mail-transport.test.ts::[A24] [QR-15] with credentials, TLS is required even when SMTP_REQUIRE_TLS=false: a relay without TLS gets neither the credentials nor the mail'
-  - test: test/integration/mail-transport.test.ts::[A24] [QR-15] credentials the relay refuses stop the mail
-  - test: test/integration/mail-transport.test.ts::[A24] [QR-15] with credentials configured, a relay that offers no authentication receives nothing
-  - test: 'test/integration/mail-transport.test.ts::[A24] [QR-15] the relay''s certificate is verified: one no trusted authority signed receives nothing'
-- id: AC12
-  evidence:
-  - test: test/integration/booking.test.ts::[A10] [A22] [S-03.01.10] with the waiting list switched on, a booking over capacity stores nothing, sends no mail and shows the error page with status 500
-  - test: test/integration/booking.test.ts::[A10] [A22] [A33] a wait for the seminar's lock longer than 5 seconds ends in the error page, nothing stored; the next booking goes through
-  - test: test/integration/booking.test.ts::[A25] [A22] for an account removed by SQL while signed in, shows an empty name as legacy does; a submission gets the error page and stores nothing
-  - test: test/unit/eslint-rules.test.ts::[A33] refuses opening or ending a transaction outside the one helper
-- id: AC13
-  evidence:
-  - test: test/unit/eslint-rules.test.ts::[A37] refuses page code importing the data-access layer or a server module that is not *.server
-  - test: test/unit/eslint-rules.test.ts::[A32] refuses pg outside the data-access layer
-  - note: 'npm run lint is clean on this branch (the CI lint job runs it): the routes call openBookingPage and book only; rules and queries are in server/booking and server/db.'
-- id: AC14
-  evidence:
-  - test: test/integration/booking.test.ts::[A8] refuses a booking sent from another site with 403, as a page and as a data request; nothing booked, no mail
+  - test: "test/unit/eslint-rules.test.ts::[A32] refuses pg outside the data-access layer"
