@@ -3,10 +3,12 @@ import { describe, expect, it } from "vitest";
 import { DIETARY_LIMIT_BYTES, dietaryNote, seminarNumber } from "../../server/booking/booking.server";
 
 describe("[A25] [S-03.01.02] the seminar number", () => {
-  it("is read by its leading digits, as PHP's (int) reads it", () => {
+  it("is read as PHP's (int) reads it: its leading number, cut toward zero", () => {
     const cases: Array<[string, number]> = [
       ["7", 7], ["8abc", 8], ["007", 7], [" 8", 8], ["\t\n8", 8], ["+8", 8], ["8.9", 8], ["8 9", 8],
       ["", 0], ["abc", 0], ["0", 0], ["a8", 0], ["-3", 0], [".8", 0], ["+", 0],
+      ["1e1", 10], ["1E1", 10], ["0.8e1", 8], [".8e1", 8], ["8e0abc", 8], ["8e", 8], ["8e+", 8], ["80e-1", 8],
+      ["8.", 8], ["1e-1", 0], ["-1e1", 0], ["1e10", 0], ["1e400", 0],
     ];
     for (const [text, n] of cases) expect(seminarNumber(text), JSON.stringify(text)).toBe(n);
   });
