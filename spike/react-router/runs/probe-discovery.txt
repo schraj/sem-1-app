@@ -1,0 +1,2 @@
+http://localhost:39548 ["GET fetch /__manifest?paths=%2F%2C%2Fbook%2C%2Fbook%2F1%2C%2Fbook%2F2&version=e10cb2f9"]
+http://localhost:39540 []

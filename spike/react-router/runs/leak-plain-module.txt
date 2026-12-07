@@ -1,0 +1,61 @@
+The `envFile` option is deprecated, please use `envDir: false` instead.
+The `envFile` option is deprecated, please use `envDir: false` instead.
+The `envFile` option is deprecated, please use `envDir: false` instead.
+The `envFile` option is deprecated, please use `envDir: false` instead.
+The `envFile` option is deprecated, please use `envDir: false` instead.
+The `envFile` option is deprecated, please use `envDir: false` instead.
+The `envFile` option is deprecated, please use `envDir: false` instead.
+vite v8.4.1 building client environment for production...
+transforming...
+[plugin rolldown:vite-resolve] Module "node:crypto" has been externalized for browser compatibility, imported by "<spike>/app/domain/booking.ts". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.
+[plugin rolldown:vite-resolve] Module "node:crypto" has been externalized for browser compatibility, imported by "<spike>/app/domain/booking.ts". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.
+✓ 43 modules transformed.
+rendering chunks...
+computing gzip size...
+build-leak2/client/.vite/manifest.json                       3.51 kB │ gzip:  0.58 kB
+build-leak2/client/assets/pico.classless.min-BqOFUbiA.css   72.79 kB │ gzip: 10.18 kB
+build-leak2/client/assets/dberror-resource-BvRk9kiK.js       0.00 kB │ gzip:  0.02 kB
+build-leak2/client/assets/dberror-vul3G2dj.js                0.14 kB │ gzip:  0.14 kB
+build-leak2/client/assets/thrown-response-vul3G2dj.js        0.14 kB │ gzip:  0.14 kB
+build-leak2/client/assets/boom-DCjLjRob.js                   0.20 kB │ gzip:  0.17 kB
+build-leak2/client/assets/mismatch-DDAJSLQo.js               0.20 kB │ gzip:  0.19 kB
+build-leak2/client/assets/logout-CIzA09SD.js                 0.24 kB │ gzip:  0.21 kB
+build-leak2/client/assets/book-BrT0Cz2y.js                   0.69 kB │ gzip:  0.38 kB
+build-leak2/client/assets/home-Cimm072v.js                   1.15 kB │ gzip:  0.52 kB
+build-leak2/client/assets/login-Bkizra2I.js                  1.16 kB │ gzip:  0.53 kB
+build-leak2/client/assets/root-CgBOZmHm.js                   1.61 kB │ gzip:  0.74 kB
+build-leak2/client/assets/jsx-runtime-D36Yrorg.js          129.62 kB │ gzip: 42.76 kB
+build-leak2/client/assets/entry.client-CMmcpcBg.js         214.32 kB │ gzip: 67.11 kB
+
+✓ built in 114ms
+The `envFile` option is deprecated, please use `envDir: false` instead.
+  ⚠️  Future Flag Warning: Route middleware support is changing in React Router v8.
+     You can use the `future.v8_middleware` flag to opt in early.
+     -> https://reactrouter.com/v7/upgrading/future#futurev8_middleware
+  ⚠️  Future Flag Warning: Route module splitting behavior is changing in React Router v8.
+     You can use the `future.v8_splitRouteModules` flag to opt in early.
+     -> https://reactrouter.com/v7/upgrading/future#futurev8_splitroutemodules
+  ⚠️  Future Flag Warning: Vite Environment API usage is changing in React Router v8.
+     You can use the `future.v8_viteEnvironmentApi` flag to opt in early.
+     -> https://reactrouter.com/v7/upgrading/future#futurev8_viteenvironmentapi
+  ⚠️  Future Flag Warning: Request handling behavior is changing in React Router v8.
+     You can use the `future.v8_passThroughRequests` flag to opt in early.
+     -> https://reactrouter.com/v7/upgrading/future#futurev8_passthroughrequests
+  ⚠️  Future Flag Warning: Data request URL formats are changing in React Router v8.
+     You can use the `future.v8_trailingSlashAwareDataRequests` flag to opt in early.
+     -> https://reactrouter.com/v7/upgrading/future#futurev8_trailingslashawaredatarequests
+The `envFile` option is deprecated, please use `envDir: false` instead.
+vite v8.4.1 building ssr environment for production...
+transforming...
+✓ 18 modules transformed.
+rendering chunks...
+
+✓ 1 asset cleaned from React Router server build.
+build-leak2/client/assets/pico.classless.min-BqOFUbiA.css
+
+computing gzip size...
+build-leak2/server/.vite/manifest.json                      0.58 kB │ gzip:  0.25 kB
+build-leak2/server/assets/pico.classless.min-BqOFUbiA.css  72.79 kB │ gzip: 10.18 kB
+build-leak2/server/index.js                                22.67 kB │ gzip:  4.92 kB
+
+✓ built in 33ms

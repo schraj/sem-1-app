@@ -1,0 +1,37 @@
+The `envFile` option is deprecated, please use `envDir: false` instead.
+The `envFile` option is deprecated, please use `envDir: false` instead.
+The `envFile` option is deprecated, please use `envDir: false` instead.
+The `envFile` option is deprecated, please use `envDir: false` instead.
+The `envFile` option is deprecated, please use `envDir: false` instead.
+The `envFile` option is deprecated, please use `envDir: false` instead.
+The `envFile` option is deprecated, please use `envDir: false` instead.
+vite v8.4.1 building client environment for production...
+transforming...
+✓ 41 modules transformed.
+✗ Build failed in 76ms
+Build failed with 1 error:
+
+[plugin react-router:dot-server]
+Error: Server-only module referenced by client
+
+    '../domain/secret.server' imported by route 'app/routes/mismatch.tsx'
+
+  React Router automatically removes server-code from these exports:
+    `loader`, `action`, `middleware`, `headers`
+
+  But other route exports in 'app/routes/mismatch.tsx' depend on '../domain/secret.server'.
+
+  See https://reactrouter.com/explanation/code-splitting#removal-of-server-code
+    at PluginContextImpl.resolveId (<spike>/node_modules/@react-router/dev/dist/vite.js:4358:17)
+    at aggregateBindingErrorsIntoJsError (file://<spike>/node_modules/rolldown/dist/shared/error-z4CTM_u3.mjs:110:18)
+    at unwrapBindingResult (file://<spike>/node_modules/rolldown/dist/shared/error-z4CTM_u3.mjs:78:128)
+    at RolldownBuild.#build (file://<spike>/node_modules/rolldown/dist/shared/rolldown-CiTwiklC.mjs:121:26)
+    at buildEnvironment (file://<spike>/node_modules/vite/dist/node/chunks/node.js:35240:66)
+    at Object.build (file://<spike>/node_modules/vite/dist/node/chunks/node.js:35680:19)
+    at buildEnvironment (<spike>/node_modules/@react-router/dev/dist/cli/index.js:2153:5)
+    at viteBuild (<spike>/node_modules/@react-router/dev/dist/cli/index.js:2184:3)
+    at build (<spike>/node_modules/@react-router/dev/dist/cli/index.js:2050:10)
+    at build2 (<spike>/node_modules/@react-router/dev/dist/cli/index.js:2388:5)
+    at run2 (<spike>/node_modules/@react-router/dev/dist/cli/index.js:2719:7) {
+  errors: [Getter/Setter]
+}

@@ -1,0 +1,37 @@
+{
+  "name": "spike-react-router",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "react-router build",
+    "build:dev": "NODE_ENV=development react-router build --mode development",
+    "start": "NODE_ENV=production tsx server.ts",
+    "typecheck": "react-router typegen && tsc"
+  },
+  "dependencies": {
+    "@picocss/pico": "^2.1.1",
+    "@react-router/express": "^7.18.7",
+    "@react-router/node": "^7.18.7",
+    "connect-pg-simple": "^10.0.0",
+    "express": "^5.3.0",
+    "express-session": "^1.19.0",
+    "isbot": "^5.2.5",
+    "pg": "^8.23.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router": "^7.18.7"
+  },
+  "devDependencies": {
+    "@react-router/dev": "^7.18.7",
+    "@types/connect-pg-simple": "^7.0.3",
+    "@types/express": "^5.0.6",
+    "@types/express-session": "^1.19.0",
+    "@types/node": "^26.6.11",
+    "@types/pg": "^8.23.1",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.1"
+  }
+}
