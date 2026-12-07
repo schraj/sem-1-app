@@ -1,11 +1,51 @@
-contract: sem1-7sp
+contract: sem1-s7n
 criteria:
-  - id: AC1
-    evidence:
-      - artifact: e2e/COVERAGE.md
-  - id: AC2
-    evidence:
-      - artifact: docs/parity-proofs.md
-  - id: AC3
-    evidence:
-      - test: test/unit/spec-lint.test.ts::passes the suite in this repository
+- id: AC1
+  evidence:
+  - test: test/integration/schema.test.ts::[S-04.02.01] gives a seminar inserted with only title and date a capacity of 20 and empty description, time and room
+  - test: test/integration/schema.test.ts::[S-04.02.01] refuses a seminar date that is not a real date (#138)
+  - test: test/integration/schema.test.ts::[S-04.02.03] keeps an account inserted with address, hash and name, active, with an empty department and no failed sign-ins
+  - test: test/integration/schema.test.ts::[A9] refuses a second active booking for the same account and seminar
+  - test: test/integration/schema.test.ts::[A9] allows a new booking once the earlier one is cancelled, and keeps both
+  - test: test/integration/schema.test.ts::[A9] allows the same account on another seminar and another account on the same seminar
+  - test: test/integration/schema.test.ts::creates the limiter table in the layout the limiter library expects (spike S2)
+- id: AC2
+  evidence:
+  - test: test/integration/reference-data.test.ts::[A28] [QR-19] creates the five settings with the shipped values on an empty database, and no account, seminar or booking
+  - test: test/integration/reference-data.test.ts::[A28] changes no value that exists when run again, and recreates only a missing row
+  - test: test/integration/reference-data.test.ts::[A28] uses the values the environment gives for the rows it creates
+  - test: test/unit/config.test.ts::[A28] reads the reference-data values only from their own variables
+- id: AC3
+  evidence:
+  - test: test/integration/sample-data.test.ts::[S-04.03.09] loads legacy's settings, accounts, seminars and bookings, numbered from 1, in place of what was there
+  - test: 'test/integration/sample-data.test.ts::[S-04.03.09] seeds what the parity suite relies on: Ethics in Fieldwork full, Ruth inactive, Marek''s booking cancelled'
+- id: AC4
+  evidence:
+  - test: test/integration/sample-data.test.ts::[S-04.03.08] [A15] refuses to run unless ALLOW_SAMPLE_DATA is exactly yes, and changes nothing
+  - test: test/integration/sample-data.test.ts::[S-04.03.08] leaves the old data in place when loading fails part-way (one transaction)
+  - test: test/integration/sample-data.test.ts::[A15] is not switched on in the example configuration a live install copies
+  - test: test/unit/config.test.ts::[A15] the example configuration a live install copies weakens nothing
+- id: AC5
+  evidence:
+  - test: test/unit/password.test.ts::[A14] [QR-22] stores a salted argon2id hash with DR-05's parameters, never the password
+  - test: test/unit/password.test.ts::[A14] verifies the password exactly as typed
+  - test: test/unit/password.test.ts::[A14] [A2] treats a stored value that is not a readable hash as matching nothing, its own text included
+  - test: test/integration/sample-data.test.ts::[A14] [QR-22] stores every sample password only as a DR-05 argon2id hash that verifies, and no stored value equals a password
+- id: AC6
+  evidence:
+  - test: test/integration/set-password.test.ts::[A14] stores an argon2id hash of the password read from standard input on the account with exactly that address
+  - test: test/integration/set-password.test.ts::[A14] sets it on every account with that address and says how many
+  - test: test/integration/set-password.test.ts::[A14] refuses a password given as an argument, and changes nothing
+  - test: test/integration/set-password.test.ts::[A14] fails, changing nothing, for an address no account has or an empty password
+- id: AC7
+  evidence:
+  - test: test/unit/time.test.ts::[A26] [S-04.01.04] uses Europe/London when the setting is missing, the named zone when valid, and UTC otherwise
+  - test: test/unit/time.test.ts::[A26] gives today's date in the zone, which differs from UTC's around midnight in summer
+  - test: test/unit/time.test.ts::[A26] reads now from the application clock, which tests replace
+  - test: test/unit/time.test.ts::[A26] counts days on the calendar, across the clock changes
+- id: AC8
+  evidence:
+  - test: test/unit/eslint-rules.test.ts::[A32] refuses pg outside the data-access layer
+  - test: test/unit/eslint-rules.test.ts::[A33] refuses opening or ending a transaction outside the one helper
+  - test: test/unit/eslint-rules.test.ts::[A34] refuses the clock, local-time dates and Luxon outside the time module
+  - test: test/unit/eslint-rules.test.ts::[A35] refuses reading the environment outside the configuration module, however it is reached

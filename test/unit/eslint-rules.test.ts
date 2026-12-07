@@ -1,4 +1,4 @@
-// The project's lint rules (eslint.config.js) catch what they are for: A31, A32, A35 and A37.
+// The project's lint rules (eslint.config.js) catch what they are for: A31 to A35 and A37.
 import { ESLint } from "eslint";
 import { describe, expect, it } from "vitest";
 
@@ -20,6 +20,38 @@ describe("project lint rules", () => {
   it("[A32] refuses pg outside the data-access layer", async () => {
     expect(has(await messages(`import pg from "pg";\nexport const X = pg;\n`, "server/domain/x.server.ts"), "A32")).toBe(true);
     expect(await messages(`import pg from "pg";\nexport const X = pg;\n`, "server/db/x.server.ts")).toEqual([]);
+  });
+
+  it("[A33] refuses opening or ending a transaction outside the one helper", async () => {
+    for (const code of [
+      `export const f = (c: { query(s: string): void }) => c.query("BEGIN");\n`,
+      `export const f = (c: { query(s: string): void }) => c.query("  start transaction");\n`,
+      "export const f = (c: { query(s: string): void }) => c.query(`COMMIT`);\n",
+      `export const f = (c: { query(s: string): void }) => c.query("ROLLBACK");\n`,
+    ]) {
+      expect(has(await messages(code, "server/db/x.server.ts"), "A33"), code).toBe(true);
+      expect(has(await messages(code, "scripts/x.ts"), "A33"), code).toBe(true);
+    }
+    expect(await messages(`export const f = (c: { query(s: string): void }) => c.query("BEGIN");\n`, "server/db/pool.server.ts")).toEqual([]);
+    expect(await messages(`export const f = (c: { query(s: string): void }) => c.query("SELECT 1");\n`, "server/db/x.server.ts")).toEqual([]);
+  });
+
+  it("[A34] refuses the clock, local-time dates and Luxon outside the time module", async () => {
+    for (const code of [
+      `export const X = Date.now();\n`,
+      `export const X = new Date();\n`,
+      `export const X = new Date(2026, 0, 1);\n`,
+      `export const X = (d: Date) => d.getHours();\n`,
+      `export const X = (d: Date) => d.setDate(1);\n`,
+      `export const X = (d: Date) => d.toLocaleDateString();\n`,
+      `import { DateTime } from "luxon";\nexport const X = DateTime;\n`,
+    ]) {
+      for (const file of ["server/booking/x.server.ts", "server/db/x.server.ts", "server/config/x.server.ts", "app/routes/x.tsx", "scripts/x.ts"]) {
+        expect(has(await messages(code, file), "A34"), `${file}: ${code}`).toBe(true);
+      }
+      expect(await messages(code, "server/time/time.server.ts"), code).toEqual([]);
+    }
+    expect(await messages(`export const X = (d: Date) => d.toISOString() + new Date(0).getTime();\n`, "server/booking/x.server.ts")).toEqual([]);
   });
 
   it("[A35] refuses reading the environment outside the configuration module, however it is reached", async () => {

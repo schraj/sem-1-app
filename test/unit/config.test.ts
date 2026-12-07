@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { ConfigError, readConfig } from "../../server/config/config.server";
 
@@ -37,5 +38,18 @@ describe("configuration", () => {
   it("[A16] switches the test-only routes on only for exactly `on`", () => {
     for (const v of ["ON", "true", "1", "yes", " on"]) expect(readConfig({ ...valid, TEST_ROUTES: v }).testRoutes, v).toBe(false);
     expect(readConfig({ ...valid, TEST_ROUTES: "on" }).testRoutes).toBe(true);
+  });
+
+  it("[A15] the example configuration a live install copies weakens nothing", () => {
+    const example = readFileSync(".env.example", "utf8");
+    for (const v of ["ALLOW_SAMPLE_DATA", "TEST_ROUTES", "SMTP_REQUIRE_TLS", "SIGNIN_ADDRESS_LIMIT", "DEBUG"]) {
+      expect(example, v).not.toMatch(new RegExp(`^\\s*${v}=`, "m"));
+    }
+  });
+
+  it("[A28] reads the reference-data values only from their own variables", () => {
+    expect(readConfig(valid).referenceSettings).toEqual({});
+    expect(readConfig({ ...valid, REFERENCE_SITE_NAME: "Training", REFERENCE_TIMEZONE: "Europe/Dublin", REFERENCE_MAIL_FROM: "" }).referenceSettings)
+      .toEqual({ site_name: "Training", timezone: "Europe/Dublin" });
   });
 });

@@ -6,6 +6,25 @@ import globals from "globals";
 
 const restrict = (paths, patterns = []) => ["error", { paths, patterns }];
 
+// A34: one part of the server (server/time) reads the clock and does date arithmetic; nothing else reads the clock,
+// builds a date from local-time parts, or uses a local-time Date method.
+const TIME = "A34: dates and the clock go through server/time.";
+const LOCAL_TIME_METHODS = "getDate|getDay|getMonth|getFullYear|getYear|getHours|getMinutes|getSeconds|getMilliseconds|getTimezoneOffset|setDate|setMonth|setFullYear|setYear|setHours|setMinutes|setSeconds|setMilliseconds|toLocaleDateString|toLocaleTimeString|toLocaleString|toDateString|toTimeString";
+const timeSyntax = [
+  { selector: "CallExpression[callee.object.name='Date'][callee.property.name='now']", message: TIME },
+  { selector: "NewExpression[callee.name='Date'][arguments.length=0]", message: TIME },
+  { selector: "NewExpression[callee.name='Date'][arguments.length>1]", message: TIME },
+  { selector: `CallExpression[callee.property.name=/^(${LOCAL_TIME_METHODS})$/]`, message: TIME },
+];
+const LUXON = { name: "luxon", message: TIME };
+
+// A33: a transaction is opened only by the one helper (server/db/pool.server.ts withTransaction).
+const TX = "A33: open a transaction with withTransaction (server/db/pool.server.ts).";
+const txSyntax = [
+  { selector: "CallExpression[callee.property.name='query'] > Literal.arguments:first-child[value=/^\\s*(BEGIN|START\\s+TRANSACTION|COMMIT|ROLLBACK|END)\\b/i]", message: TX },
+  { selector: "CallExpression[callee.property.name='query'] > TemplateLiteral.arguments:first-child[quasis.0.value.raw=/^\\s*(BEGIN|START\\s+TRANSACTION|COMMIT|ROLLBACK|END)\\b/i]", message: TX },
+];
+
 // A35: the environment is read in one place, however it is reached (`process.env.X`, `process["env"]`,
 // `const { env } = process`).
 const ENV = "A35: read configuration through server/config.";
@@ -25,19 +44,36 @@ export default tseslint.config(
       "@typescript-eslint/no-unused-vars": ["error", { argsIgnorePattern: "^_" }],
       // A35: the environment is read in one place.
       "no-restricted-properties": ["error", { object: "process", property: "env", message: ENV }],
-      "no-restricted-syntax": ["error", ...envSyntax],
+      "no-restricted-syntax": ["error", ...envSyntax, ...timeSyntax, ...txSyntax],
+      "no-restricted-imports": restrict([LUXON]),
     },
   },
   {
-    files: ["server/config/**", "playwright.config.ts", "e2e/**", "ci/**", "scripts/**/*.test.ts", "test/**"],
-    rules: { "no-restricted-properties": "off", "no-restricted-syntax": "off" },
+    // The configuration module reads the environment (A35); the other rules still apply.
+    files: ["server/config/**"],
+    rules: { "no-restricted-properties": "off", "no-restricted-syntax": ["error", ...timeSyntax, ...txSyntax] },
+  },
+  {
+    // The time module reads the clock and uses Luxon (A34).
+    files: ["server/time/**"],
+    rules: { "no-restricted-syntax": ["error", ...envSyntax, ...txSyntax], "no-restricted-imports": "off" },
+  },
+  {
+    // The one transaction helper (A33).
+    files: ["server/db/pool.server.ts"],
+    rules: { "no-restricted-syntax": ["error", ...envSyntax, ...timeSyntax] },
+  },
+  {
+    // Tooling and tests are outside the application's rules.
+    files: ["playwright.config.ts", "e2e/**", "ci/**", "test/**"],
+    rules: { "no-restricted-properties": "off", "no-restricted-syntax": "off", "no-restricted-imports": "off" },
   },
   {
     // A32: only the data-access layer talks to PostgreSQL.
     files: ["**/*.{ts,tsx}"],
-    ignores: ["server/db/**", "server/session/**", "scripts/**", "test/**"],
+    ignores: ["server/db/**", "server/session/**", "server/time/**", "scripts/**", "test/**", "e2e/**", "ci/**", "playwright.config.ts"],
     rules: {
-      "no-restricted-imports": restrict([{ name: "pg", message: "A32: queries go through server/db." }]),
+      "no-restricted-imports": restrict([{ name: "pg", message: "A32: queries go through server/db." }, LUXON]),
     },
   },
   {
@@ -47,6 +83,7 @@ export default tseslint.config(
       "no-restricted-imports": restrict(
         [
           { name: "pg", message: "A32: queries go through server/db." },
+          LUXON,
           { name: "react-router", importNames: ["Link", "NavLink", "useFetcher", "useSubmit", "useNavigate", "useRevalidator", "Await"], message: "A31: links and forms are whole-page requests: use <a> and <Form reloadDocument>." },
         ],
         [{ group: ["**/server/db/*", "**/server/db/**"], message: "A37: pages call domain functions, never the data-access layer." }],
@@ -54,6 +91,8 @@ export default tseslint.config(
       "no-restricted-syntax": [
         "error",
         ...envSyntax,
+        ...timeSyntax,
+        ...txSyntax,
         { selector: "JSXOpeningElement[name.name='Form']:not(:has(JSXAttribute[name.name='reloadDocument']))", message: "A31: every <Form> is a whole-page request (reloadDocument)." },
         { selector: "ImportDeclaration[importKind!='type'][source.value=/server\\/(?!.*\\.server$)/]", message: "A37: pages import only *.server modules (or types) from server/." },
       ],
