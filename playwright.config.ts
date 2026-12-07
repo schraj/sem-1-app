@@ -26,6 +26,9 @@ export default defineConfig({
   projects: Object.entries(cfg.targets).map(([name, t]) => ({
     name,
     use: { baseURL: (t.baseURLEnv && process.env[t.baseURLEnv]) || t.baseURL },
+    // A test only one application can run carries @legacy-only or @new-only in its title and is listed in
+    // e2e/parity-exceptions.yaml with its reason; the other application does not run it.
+    grepInvert: name === "legacy" ? /@new-only/ : /@legacy-only/,
     metadata: {
       driver: t.driver,
       mailURL: (t.mailURLEnv && process.env[t.mailURLEnv]) || t.mailURL,
