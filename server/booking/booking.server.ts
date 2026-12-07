@@ -14,6 +14,12 @@ import { bookingClosed, longDate, now, siteZone } from "../time/time.server";
 export const DUPLICATE = "You already have a place on this seminar.";
 export const FULL = "Sorry, this seminar is full.";
 
+/**
+ * A seminar is full once its active bookings have reached its capacity: the list then says "Full" and a booking is
+ * refused (the owner's answer on #197; legacy refused only past the capacity, B-09, D-23).
+ */
+export const isFull = (activeBookings: number, capacity: number): boolean => activeBookings >= capacity;
+
 /** The largest number a seminar's id column holds; a larger number names no seminar. */
 const MAX_ID = 2_147_483_647;
 
@@ -95,10 +101,10 @@ type Decision =
 /**
  * A booking submission by a signed-in account (S-03.01.05 to S-03.01.12). Under the seminar's lock, with "now" read
  * after it is granted: the seminar must exist, booking must not have closed, the account must have no active booking
- * on it, and the active bookings must not already exceed the capacity (so capacity + 1 can be taken, B-09 kept). Over
- * capacity with the waiting list switched on, nothing is stored and the request fails (legacy's waiting-list branch
- * writes to a table that does not exist). The confirmation is sent after the booking is committed, and the result
- * tells whether the relay took it; a booking stands either way (A23).
+ * on it, and the seminar must not be full (its active bookings below its capacity). Full with the waiting list switched
+ * on, nothing is stored and the request fails (legacy's waiting-list branch writes to a table that does not exist). The
+ * confirmation is sent after the booking is committed, and the result tells whether the relay took it; a booking
+ * stands either way (A23).
  */
 export async function book(input: { number: string; accountId: number; dietary: string; settings: Settings }): Promise<BookingResult> {
   const closeHour = config().signupCloseHour;
@@ -115,8 +121,8 @@ export async function book(input: { number: string; accountId: number; dietary: 
       if (bookingClosed(seminar.seminar_date, zone, closeHour)) return { kind: "closed", seminar };
       const dietary = dietaryNote(input.dietary);
       if (who && (await hasActiveBooking(tx, seminar.id, who.id))) return { kind: "refused", seminar, name: who.name, message: DUPLICATE };
-      if ((await countActiveBookings(tx, seminar.id)) > seminar.capacity) {
-        if (input.settings.waitlistEnabled === "1") throw new Error("booking over capacity with the waiting list switched on");
+      if (isFull(await countActiveBookings(tx, seminar.id), seminar.capacity)) {
+        if (input.settings.waitlistEnabled === "1") throw new Error("booking on a full seminar with the waiting list switched on");
         return { kind: "refused", seminar, name: who?.name ?? "", message: FULL };
       }
       // An account removed by SQL while signed in cannot be booked for (legacy's insert fails on its empty account id).

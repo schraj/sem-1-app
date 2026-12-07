@@ -74,10 +74,11 @@ says to fix (listed in `docs/differences.md`); **floor** = the operator's floor 
   per seminar, whatever the timing of their requests. Legacy checks and then inserts in separate statements; two
   sign-ins of one account submitting at once created two bookings and two mails (R-150, B-10). Test: integration test
   that submits the same member's booking concurrently and finds one booking and one mail.
-- **QR-10 The capacity rule holds at the same moment (legacy rule, fix of its race).** Legacy accepts a booking while the
-  active bookings number at most the capacity (so capacity + 1 places can be taken, R-004, B-09; kept as legacy has it).
-  The new application applies that same rule atomically: concurrent bookings never take more than capacity + 1 places.
-  Test: integration test with concurrent bookings by different members for the last place.
+- **QR-10 The capacity rule holds at the same moment (fix of legacy's rule and of its race).** Legacy accepts a booking
+  while the active bookings number at most the capacity (so capacity + 1 places can be taken, R-004, B-09). The owner
+  decided on #197 (item 7) that a seminar refuses bookings once its capacity is reached (D-23). The new application
+  refuses once the active bookings have reached the capacity, atomically: concurrent bookings never take more than the
+  capacity. Test: integration test with concurrent bookings by different members for the last places.
 
 ## Sessions
 

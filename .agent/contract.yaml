@@ -1,48 +1,48 @@
-item: sem1-e12
-stories: [S-01.01.10, S-02.01.01, S-03.01.01, S-03.01.02, S-03.01.03, S-04.03.10]
-title: Answers round - permanent redirects from legacy's three page addresses (#196, D-16; the owner on #197)
+item: sem1-2ld
+stories: [S-03.01.09, S-03.01.10, S-03.01.12]
+title: Answers round - a seminar refuses bookings once its capacity is reached (#27, B-09; the owner on #197, item 7)
 tier: standard
 tier_reason: >-
-  The owner answered item 4 on #197: legacy's list, sign-in and booking page addresses (/index.php, /login.php,
-  /signup.php) redirect permanently to the new ones; old cancel links stay as they are. One Express middleware before
-  the session (server/http/legacyAddresses.server.ts) answers GET and HEAD of the three paths with a 301 whose Location
-  is a path built from a fixed table and the request's query only. It touches the address statements (A17, A38 new),
-  the headers (A18) and the sign-in-first rule (A1) through the booking page it hands on to; a new decision record
-  (DR-15) replaces DR-11 in part. Every other address, and any form sent to an old one, answers as before.
-design: [A38, A17, A18, A1]
+  The owner answered #197 item 7: fix B-09. The booking rule under the seminar's lock (server/booking/booking.server.ts)
+  refuses once the active bookings have reached the capacity instead of only when they exceed it; the waiting-list
+  branch follows the same condition, as legacy ties them. The list's "Full" (taken >= capacity) already agrees and is
+  unchanged. A10 (a commitment) and QR-10 change wording; design-change entry 17 and approved-change D-23 record it.
+  Parity specs that relied on capacity + 1 become @legacy-only pins with @new-only counterparts and exception entries.
+design: [A10]
 criteria:
   - id: AC1
     text: >-
-      A GET or HEAD of /index.php (any query) answers 301 to /; of /login.php answers 301 to /sign-in with the query
-      carried as it is, so a next in the address reaches the sign-in form; of /signup.php answers 301 to
-      /seminars/<the last id, encoded as one path segment>, or /seminars when there is no id, so the booking page's own
-      reading decides and an unreadable or unknown id ends at the list.
+      [A10] A booking on a seminar with capacity - 1 active bookings is accepted; once the active bookings number the
+      capacity, the next is refused with legacy's full message, the form shown again, nothing stored and no mail.
+      Cancelled bookings do not count.
     tests:
       - kind: integration
-        plan: supertest against the whole application, signed in and out, following each Location.
+        plan: book a seminar of capacity 2 with two members (both accepted), then a third (refused, form, no row, no mail); cancel one, the refused member can book.
+      - kind: e2e
+        plan: on the new application, a member without a place on the seeded full seminar (4 of 4) is refused with the full message (@new-only); the legacy pin of capacity + 1 keeps running on legacy (@legacy-only).
     evidence: [test]
   - id: AC2
     text: >-
-      Every Location is a path on this site (one leading slash, no scheme or host), never built from Host or forwarded
-      headers; no query to an old address makes it lead off the site; the redirect carries the security headers and
-      sets no session cookie.
+      [A10] [QR-10] Simultaneous bookings by different members never take more places than the capacity.
     tests:
       - kind: integration
-        plan: Host and X-Forwarded-Host set to another site; ids and next values of //host, /\host, https://host, CR LF.
+        plan: twelve members book a seminar of capacity 4 at the same moment; exactly 4 booked, 8 refused as full, 4 rows, 4 mails.
     evidence: [test]
   - id: AC3
     text: >-
-      Not redirected: /cancel.php, /logout.php, legacy's other files and other spellings of the three paths answer
-      404 as before; a form sent to an old address gets the 405 failure page any unknown address gives a form.
+      [A10] With the waiting list switched on, a booking on a seminar whose active bookings have reached the capacity
+      stores nothing, sends no mail and shows the error page; with it off the same booking is refused as full.
     tests:
       - kind: integration
-        plan: GET of each address and POST of each old page address.
+        plan: seminar of capacity 1 with one booking; waiting list on, a second member gets status 500 and the error page.
     evidence: [test]
   - id: AC4
     text: >-
-      A person following an old bookmark sees the same page on both applications: /login.php the sign-in form,
-      /index.php the list, /signup.php?id= sign-in and then that seminar's booking page.
+      [A10] Regression: the duplicate check still comes before the capacity check: a member with a place on a full
+      seminar gets the duplicate message, not the full one.
     tests:
+      - kind: integration
+        plan: seminar of capacity 1 booked by the member; the member books again and gets the duplicate message.
       - kind: e2e
-        plan: one parity test in each of F-01.01, F-02.01 and F-03.01 through the driver's openOldBookmark, proven on legacy three times.
+        plan: a seeded member with a place on the seeded full seminar gets the duplicate message (runs on both applications).
     evidence: [test]

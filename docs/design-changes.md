@@ -373,3 +373,33 @@ On `main` as `ab32d0c` (the squash merge of PR #169); the commits named above ar
   page addresses (list, sign-in, booking page). Old cancel links: leave as they are."
 - **Reviewer's class:** `stronger` (schraj-agentic-reviewer, PR #201 review 6226981836: decided by the owner on #197; it adds commitment A38, held by integration and parity tests, and extends A17 to the redirects, while everything an earlier commitment protected or tested stays protected and tested).
 - **Second reviewer's class:** second reviewer unavailable: Codex usage limit (`docs/second-reviewer-log.md`).
+
+## 17. A10 and section 14: a seminar refuses bookings at its capacity (commits `291abc8`, `8be9733`; merges `0ff7538`, `9a7f4d1`, `428e59b`, both sides kept)
+
+- **Sections changed:** §16 A10 [commitment] (the capacity rule and the waiting-list branch); §14 (B-09 moves from
+  "Kept although it looks wrong" to a new list "Decided by the owner on #197"); the change log of
+  `docs/system-design.md`; DR-06's status line (a pointer to its change log and D-23) and change log (its summary and
+  decision are not edited).
+- **What was approved, quoted:** A10: "The number of active bookings must not already exceed the capacity, so
+  capacity + 1 places can be taken (B-09 kept). When the seminar is over capacity and `waitlist_enabled` is "1",
+  nothing is stored, no mail is sent, and the error page of A22 is shown."; §14: "Kept although it looks wrong (the
+  defects rule; #140): B-06 for sign-out, B-07, B-09, B-11, …"; DR-06's summary: "full (refuse only when active
+  bookings already exceed capacity, B-09 kept)".
+- **What is now:** A10 (still a commitment): the number of active bookings must be below the capacity; once it has
+  reached the capacity the booking is refused with legacy's full message, so at most the capacity is taken, also by
+  simultaneous bookings; the seminar is full by the same condition under which the list shows "Full"; full with
+  `waitlist_enabled` = "1" gives the error page, nothing stored, no mail. Built in `server/booking/booking.server.ts`
+  (`isFull`, used by `book` under the seminar's lock and by `server/seminars/list.server.ts` for "Full"). Tests:
+  `test/unit/booking-rules.test.ts` ("[A10] is not full at capacity - 1 active bookings, and full at the capacity and
+  past it"); `test/integration/booking.test.ts` ("[A10] accepts a booking while the active bookings are below the
+  capacity, up to capacity - 1 before it", "[A10] refuses once the active bookings have reached the capacity, with the
+  full message, the form again and no mail", "[A10] [QR-10] [S-03.01.12] twelve members booking a seminar of capacity
+  4 at the same moment take exactly 4 places and get 4 mails", "[A10] [A22] [S-03.01.10] with the waiting list switched
+  on, a booking on a seminar at capacity stores nothing, sends no mail and shows the error page with status 500");
+  `e2e/specs/F-03.01-booking.spec.ts` ("a seminar the list shows as Full refuses a booking with the full message, shows
+  the form again and sends no mail @new-only", with legacy's capacity + 1 kept as `@legacy-only` pins). Difference
+  D-23 (`approved-change`).
+- **Why, and who found it:** the owner on #197, item 7 (https://github.com/schraj/sem-1-app/issues/197#issuecomment-7489817736):
+  "fix it. A seminar refuses bookings once its capacity is reached." (B-09, #27).
+- **Reviewer's class:** `stronger` (schraj-agentic-reviewer, PR #203 review 6227138410: A10 still holds the lock, legacy's order, the duplicate-before-full rule, the full message with the form, the waiting-list error page and the lock wait, all still tested; its bound under simultaneous bookings tightens from capacity + 1 to the capacity; the refusal at "Full" was decided by the owner on #197 item 7, D-23).
+- **Second reviewer's class:** second reviewer unavailable: Codex usage limit (`docs/second-reviewer-log.md`).

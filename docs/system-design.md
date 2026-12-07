@@ -483,7 +483,12 @@ Not fixes, listed as regressions with a recommendation: the administrator's SQL 
 instead of epoch numbers, `password_hash` set by the password script, empty text instead of `NULL` for optional
 columns; #138). Not a fix, an `approved-change` approved by the owner on #197: the mail envelope sender (#139).
 
-Kept although it looks wrong (the defects rule; #140): B-06 for sign-out, B-07, B-09, B-11 (except its wording: a
+Decided by the owner on #197 (https://github.com/schraj/sem-1-app/issues/197#issuecomment-7489817736), each an
+`approved-change` in `docs/differences.md`:
+- B-09: a seminar refuses bookings once its active bookings have reached its capacity, where legacy took capacity + 1
+  (A10, D-23).
+
+Kept although it looks wrong (the defects rule; #140): B-06 for sign-out, B-07, B-11 (except its wording: a
 failed send is said on the page, D-21; a member whose mail was lost still has no other way to cancel), B-12 (as a
 failure), B-13, B-15, B-17, B-18, B-22, inactive accounts signing in (Q-01), the account lock's re-lock behaviour
 (D-01, Q-02).
@@ -585,9 +590,11 @@ kind of test that will hold it; the trace names the tests. **[commitment]** mark
 - **A10 [commitment] The booking rules hold at the moment of writing.** A booking is written only inside one
   transaction that holds a lock on the seminar's row. Under that lock the rules are checked in legacy's order, with
   "now" read after the lock is granted. The seminar must exist, else the list. It must not be closed (A26). The
-  member must have no active booking on it (A9's message). The number of active bookings must not already exceed the
-  capacity, so capacity + 1 places can be taken (B-09 kept). When the seminar is over capacity and
-  `waitlist_enabled` is "1", nothing is stored, no mail is sent, and the error page of A22 is shown. A wait for the
+  member must have no active booking on it (A9's message). The number of active bookings must be below the capacity:
+  once it has reached the capacity the booking is refused with legacy's full message, so at most the capacity is ever
+  taken, also by simultaneous bookings (the owner's decision on #197, D-23; legacy took capacity + 1, B-09). The seminar
+  is full by the same condition under which the list shows "Full". When the seminar is full and `waitlist_enabled` is
+  "1", nothing is stored, no mail is sent, and the error page of A22 is shown. A wait for the
   lock longer than DR-06's figure ends in the error page of A22. Every exit ends the transaction. Check: unit,
   integration, parity.
 - **A11 [commitment] Only the holder of a booking's link can see or cancel it.** Each booking gets a random token of
@@ -764,3 +771,4 @@ The operator approves these statements and decisions. Everything else is the bui
 - After approval (part review, stage 9): section 6.1 names the two plain-text answers given before the pages (a missing asset, a client error); entry 12 of `docs/design-changes.md`.
 - After approval (answers round): the reload difference and the mail envelope sender are `approved-change` differences, approved by the owner on #197 (sections 10, 14); entry 13 of `docs/design-changes.md`.
 - After approval (answers round): the owner's decision on #197 (item 4, #196): redirects from legacy's three page addresses (sections 1, 3, 6.1, 14, 17; A17; A38 added; DR-15 replaces DR-11 in part); entry 15 of `docs/design-changes.md`.
+- After approval (answers round, the owner on #197 item 7): a seminar refuses bookings at its capacity (B-09 fixed; section 14, A10); entry 17 of `docs/design-changes.md`.
