@@ -14,3 +14,8 @@ export const settingsContext = createContext<Settings>();
 export const clientAddressContext = createContext<string>();
 /** Sends a redirect's Location exactly as given, unresolved (the destination after sign-in, A7). */
 export const redirectLocationContext = createContext<RedirectLocation>();
+/**
+ * Set by the error hook (entry.server.tsx) when a loader or action failed because the database cannot be reached; the
+ * root middleware then answers with the database sentence instead of the page (A21).
+ */
+export const databaseFailureContext = createContext<{ error: unknown } | null>(null);

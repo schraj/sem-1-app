@@ -7,6 +7,7 @@ import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import { startApp, type TestApp } from "../support/app";
 import { freshDb, type TestDb } from "../support/db";
 import { stallableProxyTo } from "../support/stallProxy";
+import { uncaughtDuring } from "../support/uncaught";
 import { startRelay, testCertificate, type TestRelay } from "../support/smtp";
 import { verifyRelay } from "../../server/mail/transport.server";
 import { relayWarningAtStart } from "../../server/mail/relayHealth.server";
@@ -183,6 +184,24 @@ describe("[A20] [QR-21] a database that stops answering on an open connection", 
     own = undefined;
   });
 
+  it("[A20] [QR-21] a connection lost during the check's own query answers 503, stops nothing, and the next check answers 200", async () => {
+    own = await freshDb();
+    const url = new URL(own.url);
+    proxy = await stallableProxyTo({ host: url.hostname, port: Number(url.port) });
+    url.hostname = "127.0.0.1";
+    url.port = String(proxy.port);
+    relay = await startRelay();
+    t = await appWithRelayAt(relay.port, { DATABASE_URL: url.toString() });
+    proxy.cutOn("SELECT 1");
+    const uncaught = await uncaughtDuring(async () => {
+      const res = await probe();
+      expect(res.status).toBe(503);
+      expect(res.text).toBe('{"status":"unhealthy","checks":{"database":"failing","mailRelay":"ok"}}');
+    });
+    expect(uncaught).toEqual([]);
+    expect((await probe()).status).toBe(200);
+  }, 30_000);
+
   it("[A20] [QR-21] answers 503 naming the database as failing within the check's limit, and keeps no stuck connection", async () => {
     own = await freshDb();
     const url = new URL(own.url);
@@ -193,6 +212,7 @@ describe("[A20] [QR-21] a database that stops answering on an open connection", 
     t = await appWithRelayAt(relay.port, { DATABASE_URL: url.toString() });
     const { DATABASE_CHECK_LIMIT_MS } = await t.load<DbHealth>("./server/db/health.server.ts");
     expect(DATABASE_CHECK_LIMIT_MS).toBe(5_000);
+    expect(DATABASE_CHECK_LIMIT_MS).toBe((await t.load<Pool>("./server/db/pool.server.ts")).CONNECT_LIMIT_MS);
     const pool = (await t.load<Pool>("./server/db/pool.server.ts")).db();
 
     // The first probe leaves an open, idle connection in the pool; then the database stops answering on it.

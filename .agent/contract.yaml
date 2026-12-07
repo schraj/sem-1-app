@@ -1,85 +1,68 @@
-item: sem1-d01
-title: Part review fixes G1 - sign-in and access departures (A1, A2, A4, A15, A19, A36, A37; economy 3.2, 4.1, 4.2)
-tier: full
+item: sem1-2nv
+stories: [S-04.03.01, S-04.03.02, S-03.01.07]
+title: Part review fixes G2 - failures (A21 after the settings read, the failure page and the database answer each drawn once, one query time limit, a NUL in the note)
+tier: standard
 tier_reason: >-
-  Access and secrets: fixes to commitments found departing by the reviewer's audit at fc32d23. The sign-in
-  destination of a data request (A1), the time an attempt against an unreadable stored hash takes (A2), the proxy
-  setting that decides the client address the attempt limit counts (A4, A15), how long limiter and session rows are
-  kept (A19), and the module edges between page and domain code (A36, A37). It touches server/auth, the session
-  store's options, the proxy check in server/config, one new data-access module for the limiter's rows, and the
-  sign-in, sign-out, booking-page and bookings routes. No migration; no user-visible change on a page or form.
-design: [A1, A2, A4, A15, A19, A36, A37]
-design_approval: "#141"
+  Stage 9 audit and economy findings on the failure paths: the error hook that design section 4 and spike S4 name
+  (entry.server.tsx handleError marking the request, the root middleware replacing the response), the database answer
+  built in one function for Express and the pages, the failure page's content in one component for both renderers, the
+  health check on pg's per-query limit with one timeout detector, and the dietary note's NUL characters. Code areas:
+  app/entry.server.tsx, app/root.tsx, app/failurePage.tsx, server/http/errors.server.ts, server/db/health.server.ts,
+  server/db/pool.server.ts, server/booking/booking.server.ts (dietaryNote). No migration, no session or data change.
+design: [A13, A20, A21, A22, A36]
 criteria:
   - id: AC1
     text: >-
-      [A1] A data request for a booking page (GET /seminars/1.data, with or without ?_routes=…) or a booking
-      submission (POST /bookings.data) without a session is refused with the redirect to sign-in whose `next` is
-      exactly the page's own address (/seminars/1, /bookings): no `.data` suffix and no `_routes` parameter; other
-      query parameters are kept.
+      A21: when PostgreSQL stops being reachable after the settings read of a request (the connection is cut during
+      the page's own query), the answer is only the database sentence with status 200, never the 500 page: on the list,
+      a seminar's booking page, a booking post, the cancel page, a sign-in post, and a page's data request.
     tests:
       - kind: integration
-        plan: The A1 data-request test asserts the exact sign-in address for the GET (with and without _routes) and the POST.
-      - kind: unit
-        plan: The page address of a data request URL, for /seminars/1.data, /_root.data, _routes alongside another parameter.
+        plan: test/integration/failures.test.ts, a proxy that cuts the connection when a chosen query passes through, one case per route.
     evidence: [test]
   - id: AC2
     text: >-
-      [A2] A sign-in against an account whose stored value is not a readable hash fails, and takes one full password
-      verification (against the stand-in hash), as an unknown address does.
+      A21: a page's own query that passes the query limit after the settings read also gives the sentence, and the
+      stuck connection is discarded.
     tests:
-      - kind: unit
-        plan: verifyPassword with an unreadable stored value returns false and runs one argon2 verification that completes (the stand-in hash).
+      - kind: integration
+        plan: test/integration/failures.test.ts, the proxy stalls when the list's query passes through.
     evidence: [test]
   - id: AC3
     text: >-
-      [A4] [A15] The application refuses to start when the proxy setting would trust any forwarded address: a range
-      shorter than /8 (IPv4) or /32 (IPv6), the same for IPv4-mapped ranges, a set of ranges that together cover
-      every address of a family, or a value that is not a hop count, a named set (loopback, linklocal, uniquelocal),
-      an address or a range. Single addresses, narrow ranges and the named sets are accepted.
+      A22 and A36: the failure page's content (title, heading, sentence) is drawn by one component, used by the page
+      before the pages and by the pages' error boundary; both still give status 500 and a whole page in the layout, and
+      a failure that is not the database's still gives that page, not the sentence.
     tests:
-      - kind: unit
-        plan: readConfig with 0.0.0.0/0, 0.0.0.0/1 with 128.0.0.0/1, ::/0, ::/1 with 8000::/1, ::ffff:0:0/96, 10.0.0.0/7, a netmask form and a word refused; 10.0.0.1, 10.0.0.0/8, 2001:db8::/32, loopback accepted.
+      - kind: integration
+        plan: test/integration/failures.test.ts, the existing A22 cases plus one comparing the two renderers' title and main.
     evidence: [test]
   - id: AC4
     text: >-
-      [A4] One log line records that an address was blocked, once per block: the refusal that crosses the allowance
-      logs it; later refusals in the same block do not.
+      A21 and A36: the database answer (log line, status, body, debug text first) is built by one function used by the
+      Express handler and the root middleware; the debug and escaping behaviour is unchanged.
     tests:
       - kind: integration
-        plan: Attempts past the allowance from one address; the log holds the block line once.
+        plan: the existing A21 cases in test/integration/failures.test.ts (Express path and pages path, debug on and off).
     evidence: [test]
   - id: AC5
     text: >-
-      [A19] A successful sign-in from an address with no failure leaves no row for the address; a failure row is
-      deleted within one minute after its window (or block) ends; session rows are pruned within one minute after the
-      session ends.
+      A20 and A21: one mechanism limits a database query and one function recognises a query that passed its limit:
+      the health check uses pg's per-query limit with what is left of its own limit, and still answers 503 within
+      that limit (5 s) for a database that stops answering on an open connection or never completes a connection,
+      leaving no stuck connection.
     tests:
       - kind: integration
-        plan: A success leaves no sign_in_limits row; a row past its expiry is removed by the prune and a live one kept; the running application schedules the count prune and the session prune at 60 s, and each scheduled callback deletes an ended row and keeps a live one.
+        plan: test/integration/health.test.ts, the two A20 database cases unchanged.
     evidence: [test]
   - id: AC6
     text: >-
-      [A36] [A37] PHP's trim is defined once and used by sign-in and booking; the sign-in destination functions take
-      plain values (the `next` cookie value, the address's and the form's parameters), not a request; the booking
-      access rules (a session is needed; a GET of /bookings goes to the list) are a domain function the page
-      middleware calls; sign-in and sign-out reach the session the same way, through the session API from the route,
-      with no pass-through domain module.
+      A13: a dietary note with a NUL character inside it is booked, as legacy books it (legacy shows "your place is
+      booked"), and is stored without the NUL characters (PostgreSQL text cannot hold one); the trim and the cut are
+      unchanged.
     tests:
       - kind: unit
-        plan: The destination rules' unit tests with plain values; the booking access function's cases.
+        plan: test/unit/booking-rules.test.ts, dietaryNote with NUL inside.
       - kind: integration
-        plan: The existing A1, A5, A7 and sign-out integration tests pass unchanged in their assertions.
-      - kind: e2e
-        plan: F-01.01, F-01.02, F-01.03 and F-03.01 on the new application.
+        plan: test/integration/booking.test.ts, a booking post with dietary=a%00b stores the booking.
     evidence: [test]
-rollback: >-
-  Nothing is deployed in this run. Revert the squashed commit; no migration is added. Rows the prune removed were
-  expired and no longer read; sessions keep working across the revert.
-data_checks:
-  - The prune deletes only sign_in_limits rows whose expiry has passed, and after a success only the address's row
-    whose count is back to zero; a live failure count is kept (the attempt limit is unchanged).
-  - Session rows are deleted only after they have expired (connect-pg-simple's prune).
-out_of_scope:
-  - The failure page drawn two ways (A36's second item), A21 and the database time limits - fix group G2.
-  - Test-only routes, A18 and A31 E2E checks - G3; A6 and A8 - G4.

@@ -1,38 +1,39 @@
-contract: sem1-d01
+contract: sem1-2nv
 criteria:
 - id: AC1
   evidence:
-  - test: 'test/integration/booking.test.ts::[A1] refuses the data requests alike, with the page''s own address as the destination'
-  - test: 'test/unit/sign-in-rules.test.ts::[A1] reads a page''s data request as the page''s own address'
-  - note: "The integration test failed first on fc32d23 with next=%2Fseminars%2F1.data (the whole target is now compared, not a prefix). After review 6220388202 it also covers /seminars/1/_.data (next=/seminars/1/, failed first with /seminars/1/_) and /seminars/1.data?%zz=1 (a redirect, not the 500 the first fix gave); the unit test has /_.data in place of /_root.data."
+  - test: "test/integration/failures.test.ts::[A21] [QR-05] the list: a connection lost during the page's own query gives only the sentence, status 200"
+  - test: "test/integration/failures.test.ts::[A21] [QR-05] a seminar's booking page: a connection lost during the page's own query gives only the sentence, status 200"
+  - test: "test/integration/failures.test.ts::[A21] [QR-05] a booking post: a connection lost during the page's own query gives only the sentence, status 200"
+  - test: "test/integration/failures.test.ts::[A21] [QR-05] the cancel page: a connection lost during the page's own query gives only the sentence, status 200"
+  - test: "test/integration/failures.test.ts::[A21] [QR-05] a cancel post: a connection lost during the page's own query gives only the sentence, status 200"
+  - test: "test/integration/failures.test.ts::[A21] [QR-05] a sign-in post: a connection lost during the page's own query gives only the sentence, status 200"
+  - test: "test/integration/failures.test.ts::[A21] [QR-05] a page's data request: a connection lost during the page's own query gives only the sentence, status 200"
+  - note: "Each of these failed on main (b85a6e0) with status 500 and the error page, and passes with the error hook (run locally with the app and server changes stashed)."
 - id: AC2
   evidence:
-  - test: 'test/unit/password.test.ts::[A2] takes one full verification for an unreadable stored value, as for an unknown address'
-  - test: 'test/unit/sign-in-verifications.test.ts::[A2] an unknown address takes one verification and changes no account'
-  - note: "The unit test failed first: an unreadable value ran no verification to the end."
+  - test: "test/integration/failures.test.ts::[A21] [QR-05] the page's own query passing the query limit gives only the sentence, and the connection is discarded"
 - id: AC3
   evidence:
-  - test: 'test/unit/config.test.ts::[A15] [A4] refuses proxy ranges that would trust any forwarded address, alone or together'
-  - test: 'test/unit/config.test.ts::[A15] [A4] accepts a hop count, the proxies'' addresses, narrow ranges and the named sets'
-  - test: 'test/unit/config.test.ts::[A15] [A4] refuses a proxy setting that would trust any forwarded address'
+  - test: "test/integration/failures.test.ts::[A22] [A36] the failure page before the pages and the one inside them show the same title and main part"
+  - test: "test/integration/failures.test.ts::[A22] [QR-07] a failing query in a reachable database gives status 500 and a whole page in the layout (B-19 fixed)"
+  - test: "test/integration/failures.test.ts::[A22] [QR-07] a failure before the pages (the session store's table missing) gives status 500 and a whole page"
 - id: AC4
   evidence:
-  - test: 'test/integration/sign-in-limit.test.ts::[A4] logs the block once, not on each refusal while it lasts'
-  - test: 'test/integration/sign-in-limit.test.ts::[A4] logs one line naming the blocked address, without the email'
+  - test: "test/integration/failures.test.ts::[A21] [QR-05] answers every page with only the sentence, status 200, headers kept"
+  - test: "test/integration/failures.test.ts::[A21] [S-04.01.09] with the debug setting on, the error text comes first, as text"
+  - test: "test/integration/failures.test.ts::[A21] [S-04.01.09] the error text is shown as text: markup in it is escaped, never run"
+  - test: "test/integration/failures.test.ts::[A21] [QR-05] the list: a connection lost during the page's own query gives only the sentence, status 200"
 - id: AC5
   evidence:
-  - test: 'test/integration/sign-in-limit.test.ts::[A19] keeps nothing for an address whose sign-ins succeed'
-  - test: 'test/integration/sign-in-limit.test.ts::[A19] removes a count once its window or block has ended, and keeps the counts still running'
-  - test: 'test/integration/housekeeping.test.ts::[A19] deletes the failed-sign-in counts whose window has ended, every minute from the start'
-  - test: 'test/integration/housekeeping.test.ts::[A19] deletes ended sessions every minute once sessions are in use'
-  - note: "The housekeeping tests fail with startSignInLimitPrune() removed from server/app.ts, and with pruneSessionInterval removed or left randomised (each tried locally); the constants-only test they replace is removed."
+  - test: "test/integration/health.test.ts::[A20] [QR-21] answers 503 naming the database as failing within the check's limit, and keeps no stuck connection"
+  - test: "test/integration/health.test.ts::[A20] [QR-21] answers 503 naming the database as failing within the check's limit when a connection never completes"
+  - test: "test/integration/failures.test.ts::[A33] a transaction whose query passes the limit fails once, within the limit, and its connection is discarded"
+  - test: "test/integration/health.test.ts::[A20] [QR-21] a connection lost during the check's own query answers 503, stops nothing, and the next check answers 200"
+  - test: "test/integration/failures.test.ts::[A21] [A33] a transaction whose connection is lost fails with the loss, raises no uncaught error, and its connection is discarded"
+  - note: "Both fail (an uncaught 'Connection terminated unexpectedly' collected) when the 'error' listener is removed from databaseAnswers or withTransaction respectively; run locally 2026-12-07T11:58Z. The health limit is the pool's connection limit (CONNECT_LIMIT_MS), asserted in the A20 stall test."
 - id: AC6
   evidence:
-  - test: 'test/unit/sign-in-rules.test.ts::[A1] sends a visitor without a session to sign in, back to the address asked for, before anything else'
-  - test: 'test/unit/sign-in-rules.test.ts::[A1] [S-01.03.03] answers a signed-in member, except that asking for the submission address leads to the list'
-  - test: 'test/unit/sign-in-rules.test.ts::[A36] removes the characters PHP''s trim() removes at either end, and nothing else'
-  - test: 'test/unit/sign-in-rules.test.ts::[A7] reads the destination from the cookie named next, else the form, else the address, else the list'
-  - test: 'test/integration/booking.test.ts::[A1] sends a visitor who opens any booking page to sign in, with that page as the destination'
-  - test: 'test/integration/sign-out.test.ts::[A5] [S-01.02.01] deletes the session row and goes to the list with no message'
-  - test: 'e2e/specs/F-01.02-sign-out.spec.ts::after signing out, the booking form asks for sign-in again'
-  - note: "Whole new-target suite run locally on the branch: 145 passed (reports/junit-e2e-g1.xml, not committed); unit and integration 310 passed; lint and typecheck clean."
+  - test: "test/unit/booking-rules.test.ts::[A13] [S-03.01.07] keeps a note with NUL characters inside it, without them (PostgreSQL text cannot hold one)"
+  - test: "test/integration/booking.test.ts::[A13] [S-03.01.07] books a note with a NUL character inside it, as legacy does, and stores it without the NUL"
+  - note: "Legacy, 2026-12-07T11:05Z, under the legacy lock: signed in as the seeded member, posted dietary=sem-1-g2-a%00b to signup.php for seminars 6 and 7; both answered 'Thank you, your place is booked.' Legacy reset before and after. Legacy never shows the note on a page or in the mail (signup.php:20-47), so dropping the NUL is not observable."
