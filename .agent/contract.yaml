@@ -1,19 +1,30 @@
-item: sem1-qyb
-stories: []
-title: Fix round - request bodies have a bound (findings #180, #188)
+item: sem1-e3w
+stories: [S-03.02.04, S-03.01.11]
+title: Answers round - the booking page says when the confirmation could not be sent (#184, #190; owner on #197)
 tier: standard
 tier_reason: >-
-  Closing-review findings #180 and #188 (medium): Express parses no body and pages read the form from the request
-  stream, with no bound, so anyone could post hundreds of megabytes to /sign-in or /cancel and exhaust memory. One
-  middleware before the session refuses a body declared larger than legacy's PHP limit (8 MB) or sent without a
-  declared length. No form a person can fill in comes near it; no page, statement or parity result changes.
-design: [A18]
+  The owner's answer on #197 (item 3): when sending fails, the booking result page must not say a confirmation was
+  sent; no other way to cancel. The send already completes before the page is rendered (in the request, after the
+  commit, with DR-07's time limits); the sender now tells the booking whether the relay took the mail, and the page
+  words the result accordingly. Touches server/mail/confirmation.server.ts, server/booking/booking.server.ts,
+  app/bookingPage.tsx and statement A23 (a commitment); an approved-change difference (D-21). No data, schema, route
+  or parity spec changes: legacy cannot show a relay failure from its pages.
+design: [A23, QR-06, A19]
 criteria:
   - id: AC1
     text: >-
-      A POST to any address with a body declared larger than 8 MiB is answered 413 before the body is read, with no
-      session written; one sent without a declared length (chunked) is answered 411; an ordinary form still works.
+      When the relay cannot be reached, refuses the mail, or does not answer within DR-07's time limits, the booking
+      stands, the failure is logged once with neither the note nor the token, nothing is retried, and the page says
+      "Thank you, your place is booked. The confirmation could not be sent to <email>." and not that one was sent.
     tests:
       - kind: integration
-        plan: real HTTP requests to /sign-in, /cancel and /bookings with a 9 MiB declared body (only its start sent), a chunked body, and an ordinary form.
+        plan: booking with the relay's port closed, a listener that never answers, and a relay refusing the recipient; assert page text, stored booking, one log line, one connection.
+    evidence: [test]
+  - id: AC2
+    text: >-
+      When the relay takes the mail, the page keeps legacy's wording "Thank you, your place is booked. A confirmation
+      has been sent to <email>." and nothing is logged.
+    tests:
+      - kind: integration
+        plan: booking with a relay that accepts the mail; assert legacy's wording and one message received.
     evidence: [test]

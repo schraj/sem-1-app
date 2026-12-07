@@ -9,7 +9,7 @@ Sources: `docs/system-design.md` sections 7, 8 and 14 (approved on PR #141), `do
 **Status:** written before the work items; each entry says which work item builds it, and the work item adds its
 tests and exceptions. True at the commit that last changed this file.
 
-## approved-change: the operator's floor and the new look
+## approved-change: the operator's floor, the new look and the owner's decisions
 
 | Id | Difference | Item | Built by | Tests |
 |---|---|---|---|---|
@@ -17,6 +17,7 @@ tests and exceptions. True at the commit that last changed this file.
 | D-02 | Every response carries a content security policy, forbids framing and content sniffing, and is marked not to be stored; legacy sends none of these headers. | QR-20; B-20; A18 | scaffold (#144) and every page | A18 |
 | D-03 | Repeated sign-in attempts from one network address are limited (DR-10's figures), besides legacy's per-account lock; past the limit every attempt from that address gets the one failure message. Legacy has no limit by address (S-01.01.06 AC2). | QR-14; DR-10 | W3 | QR-14 |
 | D-04 | A health address (`/health`) answers 200 or 503 naming its checks; legacy has none. The application also warns at start when the mail relay offers authentication and no credentials are configured (A24). | QR-21; A20; A24 | W7b (sem1-03q) | QR-21; `test/integration/health.test.ts` |
+| D-21 | When the confirmation mail could not be handed to the relay (unreachable, refused, or no answer within DR-07's time limits), the booking result page says "Thank you, your place is booked. The confirmation could not be sent to <email>." instead of legacy's "… A confirmation has been sent to <email>.". The booking still stands, the failure is logged, nothing is retried, and no other way to cancel is added. When the mail is sent, the page is legacy's. Legacy cannot show a relay failure from its pages, so this is held by integration tests, not a parity spec. | B-11 (#184, #190); the owner on #197 (https://github.com/schraj/sem-1-app/issues/197#issuecomment-7489817736): "change the wording of the page when sending fails, so it does not say a confirmation was sent. No other way to cancel in this build."; A23, QR-06 | answers round (sem1-e3w) | A23, QR-06; `test/integration/booking-mail-failure.test.ts`, `test/integration/booking.test.ts` |
 
 ## legacy-bug: defects fixed, each with a legacy pin and a test of the new behaviour
 
