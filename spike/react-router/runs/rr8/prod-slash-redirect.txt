@@ -1,0 +1,47 @@
+PASS A1 GET / 200 html
+PASS A2 hydrated
+PASS A3 body > header, main, footer -- ["header","main","footer"]
+PASS A4 Pico loaded and applied -- rules=300 main max-width=1200px button cursor=pointer
+   inline scripts: [
+ "classic:((storageKey, restoreKey) => { if (!window.histo",
+ "classic:window.__reactRouterContext = {\"basename\":\"/\",\"fut",
+ "module:import \"/assets/manifest-c87be951.js\"; import * as",
+ "classic:window.__reactRouterContext.streamController.enque",
+ "classic:window.__reactRouterContext.streamController.close"
+]
+PASS C link-rd-1 -> document GET -- [{"method":"GET","type":"document","nav":true,"main":true,"url":"/book/1"}]
+PASS C a-1 -> document GET -- [{"method":"GET","type":"document","nav":true,"main":true,"url":"/book/1"}]
+PASS C link-spa-1 (no reloadDocument) is a client navigation (contrast) -- ["GET script /assets/book-Cb2mHqio.js","GET fetch /book/1.data"]
+PASS D0 anonymous session cookie exists before sign-in
+PASS D1 wrong password: POST is a main-frame document navigation -- POST 200
+PASS D1b error shown on the POST result
+PASS D2 sign-in: POST document navigation, 200, no redirect -- url=/login
+PASS D3 result page rendered by the POST
+PASS D4 session regenerated (id changed, old row gone) -- before=yjlykp after=NrrxfD cookieChanged=true
+FAIL D5 reload re-sends the POST -- methods=GET count 2->NaN status=200 h1=Sign in
+PASS E1 session persisted (PG store): home shows the user
+PASS E2 session row in PostgreSQL -- rows=1
+PASS F1 sign-out POST document, page rendered
+PASS F2 cookie cleared and session row destroyed
+PASS F3 home shows not signed in
+PASS G1 empty name: error on POST result
+PASS G2 booking confirmed on POST result
+PASS H1 <Form reloadDocument> in index route posts to /?index and reaches the index action -- action=/?index
+PASS H2 plain <form method=post> in index route (no action attr) -> POST / -- status=405 h1=405 Method Not Allowed
+PASS I1 loader throws -> 500 full page from root ErrorBoundary -- status=500 h1=Something went wrong errorMessageInHtml=false
+PASS I2 action throws -> 500 full page from root ErrorBoundary -- status=500 h1=Something went wrong errorMessageInHtml=false
+PASS J /dberror -- status=200 type=text/html; charset=utf-8 bare=false body="<!DOCTYPE html><html lang=\"en\"><head><meta charSet=\"utf-8\"/><meta name=\"viewport"
+PASS J /dberror-resource -- status=200 type=text/html; charset=utf-8 bare=true body="Database not available. Please try again later."
+PASS J /thrown-response -- status=503 type=text/html; charset=utf-8 bare=false body="<!DOCTYPE html><html lang=\"en\"><head><meta charSet=\"utf-8\"/><meta name=\"viewport"
+PASS K1 //login served as /login (after hydration) -- status=200 h1=Sign in url=/login
+PASS K2 /book//2 served as /book/2 (after hydration) -- status=200 h1=Advanced Pottery url=/book/2?x=a//b
+PASS M1 document GET, loader throws -> bare text 200 -- status=200 type=text/html; charset=utf-8 body="Database not available. Please try again later."
+PASS M2 document POST, action throws -> bare text 200 -- status=200 body="Database not available. Please try again later."
+PASS Z1 no .data / __manifest fetch except the deliberate non-reloadDocument Link -- [{"method":"GET","type":"fetch","nav":false,"main":true,"url":"/book/1.data"}]
+PASS Z2 no console errors/warnings (the 405/500 Failed-to-load-resource lines of H2/I1/I2 excluded) -- ["[error] / Failed to load resource: the server responded with a status of 405 (Method Not Allowed)","[error] /boom?where=loader Failed to load resource: the server responded with a status of 500 (Internal Server Error)","[error] /boom Failed to load resource: the server responded with a status of 500 (Internal Server Error)"]
+PASS Z3 no CSP violations -- []
+PASS Z4 no failed requests -- []
+   HTTP>=400: ["405 /","500 /boom?where=loader","500 /boom"]
+PASS L1 probe: deliberate mismatch is reported in console -- ["[error] /mismatch recoverable Error: Minified React error #418; visit https://react.dev/errors/418?args[]=text&args[]= for the full message or use the non-minified dev environment for full errors and additional helpful warnings.\n    at va (http://localhost:39554/assets/entry.client-DD_MpqJ5.js:8:31976)\n    at ya (http://localhost:39554/assets/entry.client-DD_MpqJ5.js:8:32981)\n    at Cl (http:
+
+prod-slash-redirect: 36/37 passed

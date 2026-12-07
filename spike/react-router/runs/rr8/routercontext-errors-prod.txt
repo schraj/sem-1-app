@@ -1,0 +1,4 @@
+   4 [errors] GET root: Error "Unexpected Server Error" instanceof DatabaseUnavailableError=false
+   1 [errors] GET root: ErrorResponseImpl "undefined" instanceof DatabaseUnavailableError=false
+   3 [errors] POST root: Error "Unexpected Server Error" instanceof DatabaseUnavailableError=false
+   4 [errors] POST root: ErrorResponseImpl "undefined" instanceof DatabaseUnavailableError=false

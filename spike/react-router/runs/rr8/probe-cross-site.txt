@@ -1,0 +1,10 @@
+doc POST, no Origin, no Sec-Fetch-Site                     -> 200 text/html; charset=utf-8 | <header>=1 | body=<main><h1>Sign in</h1><p id="state">anonymous</p><p id="error">Wrong email or password.</p><form id="login-form" data-di
+doc POST, Origin=app, Sec-Fetch-Site same-origin           -> 200 text/html; charset=utf-8 | <header>=1 | body=<main><h1>Sign in</h1><p id="state">anonymous</p><p id="error">Wrong email or password.</p><form id="login-form" data-di
+doc POST, Origin=evil (Host=app)                           -> 400 text/plain;charset=UTF-8 | <header>=0 | body=Bad Request
+doc POST, Origin=evil, Host=evil.example                   -> 403 text/html; charset=utf-8 | <header>=1 | body=<main><h1>403<!-- --> </h1><p>Forbidden: cross-site request</p></main>
+doc POST, Origin=app, Sec-Fetch-Site cross-site            -> 403 text/html; charset=utf-8 | <header>=1 | body=<main><h1>403<!-- --> </h1><p>Forbidden: cross-site request</p></main>
+doc POST, Origin=app, Sec-Fetch-Site same-site             -> 403 text/html; charset=utf-8 | <header>=1 | body=<main><h1>403<!-- --> </h1><p>Forbidden: cross-site request</p></main>
+.data POST, Origin=app (allowed)                           -> 200 text/x-script; charset=utf-8 | <header>=0 | body=[{"_1":2},"data",{"_3":4,"_5":6,"_7":8,"_9":10},"ok",false,"email","a@b.c","error","Wrong email or password.","postCount
+.data POST, Origin=evil (Host=app)                         -> 400 text/x-script; charset=utf-8 | <header>=0 | body=[{"_1":2},"error",["SanitizedError",3,4,-7],"Error","Unexpected Server Error"] 
+.data POST, Origin=evil, Host=evil.example                 -> 403 text/x-script; charset=utf-8 | <header>=0 | body=[{"_1":2},"error",["ErrorResponse",3,4,5],"Forbidden: cross-site request",403,""] 
+.data POST, Origin=app, Sec-Fetch-Site cross-site          -> 403 text/x-script; charset=utf-8 | <header>=0 | body=[{"_1":2},"error",["ErrorResponse",3,4,5],"Forbidden: cross-site request",403,""] 

@@ -1,0 +1,3 @@
+no client JS, history.state = null reload -> POST
+no client JS + one replaceState(same state) -> reload -> GET
+hydrated RR, history.state = {"key":"ehjls6mtgjo","idx":0} reload -> GET

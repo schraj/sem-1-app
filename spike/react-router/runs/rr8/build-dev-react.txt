@@ -1,0 +1,47 @@
+PASS A1 GET / 200 html
+PASS A2 hydrated
+PASS A3 body > header, main, footer -- ["header","main","footer"]
+PASS A4 Pico loaded and applied -- rules=300 main max-width=1200px button cursor=pointer
+   inline scripts: [
+ "classic:((storageKey, restoreKey) => { if (!window.histo",
+ "classic:window.__reactRouterContext = {\"basename\":\"/\",\"fut",
+ "module:import \"/assets/manifest-64164538.js\"; import * as",
+ "classic:window.__reactRouterContext.streamController.enque",
+ "classic:window.__reactRouterContext.streamController.close"
+]
+PASS C link-rd-1 -> document GET -- [{"method":"GET","type":"document","nav":true,"main":true,"url":"/book/1"}]
+PASS C a-1 -> document GET -- [{"method":"GET","type":"document","nav":true,"main":true,"url":"/book/1"}]
+PASS C link-spa-1 (no reloadDocument) is a client navigation (contrast) -- ["GET script /assets/book-DqUSqKi5.js","GET fetch /book/1.data"]
+PASS D0 anonymous session cookie exists before sign-in
+PASS D1 wrong password: POST is a main-frame document navigation -- POST 200
+PASS D1b error shown on the POST result
+PASS D2 sign-in: POST document navigation, 200, no redirect -- url=/login
+PASS D3 result page rendered by the POST
+PASS D4 session regenerated (id changed, old row gone) -- before=-LGHfC after=awuGeu cookieChanged=true
+FAIL D5 reload re-sends the POST -- methods=GET count 2->NaN status=200 h1=Sign in
+PASS E1 session persisted (PG store): home shows the user
+PASS E2 session row in PostgreSQL -- rows=1
+PASS F1 sign-out POST document, page rendered
+PASS F2 cookie cleared and session row destroyed
+PASS F3 home shows not signed in
+PASS G1 empty name: error on POST result
+PASS G2 booking confirmed on POST result
+PASS H1 <Form reloadDocument> in index route posts to /?index and reaches the index action -- action=/?index
+PASS H2 plain <form method=post> in index route (no action attr) -> POST / -- status=405 h1=405 Method Not Allowed
+FAIL I1 loader throws -> 500 full page from root ErrorBoundary -- status=500 h1=Something went wrong errorMessageInHtml=true
+FAIL I2 action throws -> 500 full page from root ErrorBoundary -- status=500 h1=Something went wrong errorMessageInHtml=true
+PASS J /dberror -- status=200 type=text/html; charset=utf-8 bare=false body="<!DOCTYPE html><html lang=\"en\"><head><meta charSet=\"utf-8\"/><meta name=\"viewport"
+PASS J /dberror-resource -- status=200 type=text/html; charset=utf-8 bare=true body="Database not available. Please try again later."
+PASS J /thrown-response -- status=503 type=text/html; charset=utf-8 bare=false body="<!DOCTYPE html><html lang=\"en\"><head><meta charSet=\"utf-8\"/><meta name=\"viewport"
+FAIL K1 //login served as /login (after hydration) -- status=200 h1=404 Not Found url=//login
+FAIL K2 /book//2 served as /book/2 (after hydration) -- status=200 h1=404 Not Found url=/book//2?x=a//b
+PASS M1 document GET, loader throws -> bare text 200 -- status=200 type=text/html; charset=utf-8 body="Database not available. Please try again later."
+PASS M2 document POST, action throws -> bare text 200 -- status=200 body="Database not available. Please try again later."
+PASS Z1 no .data / __manifest fetch except the deliberate non-reloadDocument Link -- [{"method":"GET","type":"fetch","nav":false,"main":true,"url":"/book/1.data"}]
+FAIL Z2 no console errors/warnings (the 405/500 Failed-to-load-resource lines of H2/I1/I2 excluded) -- ["[error] / Failed to load resource: the server responded with a status of 405 (Method Not Allowed)","[error] /boom?where=loader Failed to load resource: the server responded with a status of 500 (Internal Server Error)","[error] /boom Failed to load resource: the server responded with a status of 500 (Internal Server Error)","[error] //login Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozilla.org/en-US/docs/Web/HTML/Element/template).","[error] //login recoverable Error: Hydration failed because the server rendered text didn't match the client. As a result this tree will be regenerated on the client. This can happen if a SSR-ed Client Component used:\n\n- A server/client branch `if (typeof window !== 'undefined')`.\n- Variable input such as `Date.now()` or `Math.random()` which changes each time it's called.\n- Date formatting in a user's locale which doesn't match the server.\n- External changing data without sending a snapshot of it along with the HTML.\n- Invalid HTML tag nesting.\n\nIt can also happen if the client has a browser extension installed which messes with the HTML before React loaded.\n\nhttps://react.dev/link/hydration-mismatch\n\n  ...\n    <wa routes={[...]} manifest={{root:{...}, ...}} state={{...}} isStatic={false} onError={undefined} ...>\n      <dr location={{pathname:\"...\", ...}} revalidation=\"idle\" component={<v>} error={{status:404, ...}} ...>\n        <v>\n          <html lang=\"en\">\n            <head>\n            <body>\n              <header>\n              <main>\n                <h1>\n+                 404\n-                 Sign in\n                  ...\n                ...\n              ...\n\n    at ui (http://localhost:39555/assets/entry.client-D9sYY-IT.js:65:2553)\n    at wc (http://localhost:39555/assets/entry.client-D9sYY-IT.js:134:5848)\n    at w (http://localhost:39555/assets/entry.client-D9sYY-IT.js:21:108)\n    at Nu (http://localhost:39555/assets/entry.client-D9sYY-IT.js:147:48401)\n    at ku (http://localhost:39555/assets/entry.client-D9sYY-IT.js:147:47490)\n    at Ou (http://localhost:39555/assets/entry.client-D9sYY-IT.js:147:47348)\n    at Du (http://localhost:39555/assets/entry.client-D9sYY-IT.js:147:47209)\n    at du (http://localhost:39555/assets/entry.client-D9sYY-IT.js:147:38678)\n    at fd (http://localhost:39555/assets/entry.client-D9sYY-IT.js:169:2065)\n    at MessagePort.t (http://localhost:39555/assets/entry.client-D9sYY-IT.js:1:546)","[error] /book//2?x=a//b Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozilla.org/en-US/docs/Web/HTML/Element/template).","[error] /book//2?x=a//b recoverable Error: Hydration failed because the server rendered text didn't match the client. As a result this tree will be regenerated on the client. This can happen if a SSR-ed Client Component used:\n\n- A server/client branch `if (typeof window !== 'undefined')`.\n- Variable input such as `Date.now()` or `Math.random()` which changes each time it's called.\n- Date formatting in a user's locale which doesn't match the server.\n- External changing data without sending a snapshot of it along with the HTML.\n- Invalid HTML tag nesting.\n\nIt can also happen if the client has a browser extension installed which messes with the HTML before React loaded.\n\nhttps://react.dev/link/hydration-mismatch\n\n  ...\n    <wa routes={[...]} manifest={{root:{...}, ...}} state={{...}} isStatic={false} onError={undefined} ...>\n      <dr location={{pathname:\"...\", ...}} revalidation=\"idle\" component={<v>} error={{status:404, ...}} ...>\n        <v>\n          <html lang=\"en\">\n            <head>\n            <body>\n              <header>\n              <main>\n                <h1>\n+                 404\n-                 Advanced Pottery\n                  ...\n                ...\n              ...\n\n    at ui (http://localhost:39555/assets/entry.client-D9sYY-IT.js:65:2553)\n    at wc (http://localhost:39555/assets/entry.client-D9sYY-IT.js:134:5848)\n    at w (http://localhost:39555/assets/entry.client-D9sYY-IT.js:21:108)\n    at Nu (http://localhost:39555/assets/entry.client-D9sYY-IT.js:147:48401)\n    at ku (http://localhost:39555/assets/entry.client-D9sYY-IT.js:147:47490)\n    at Ou (http://localhost:39555/assets/entry.client-D9sYY-IT.js:147:47348)\n    at Du (http://localhost:39555/assets/entry.client-D9sYY-IT.js:147:47209)\n    at du (http://localhost:39555/assets/entry.client-D9sYY-IT.js:147:38678)\n    at fd (http://localhost:39555/assets/entry.client-D9sYY-IT.js:169:2065)\n    at MessagePort.t (http://localhost:39555/assets/entry.client-D9sYY-IT.js:1:546)"]
+PASS Z3 no CSP violations -- []
+PASS Z4 no failed requests -- []
+   HTTP>=400: ["405 /","500 /boom?where=loader","500 /boom"]
+PASS L1 probe: deliberate mismatch is reported in console -- ["[error] /mismatch Encountered a script tag while rendering React component. Scripts inside React components are never executed when rendering on the client. Consider using template tag instead (https://developer.mozilla.org/en-US/docs/Web/HTML/Element/template).","[error] /mismatch recoverable Error: Hydration failed because the server rendered text didn't match the client. As a result this tree
+
+build-dev-react: 31/37 passed

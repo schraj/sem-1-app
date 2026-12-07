@@ -1,0 +1,8 @@
+entry.server variant: GET /dbdown                  -> 200 text/html; charset=utf-8 | body=Database not available. Please try again later.
+entry.server variant: POST /dbdown                 -> 200 text/html; charset=utf-8 | body=Database not available. Please try again later.
+entry.server variant: GET /dbdown.data             -> 500 text/x-script; charset=utf-8 | body=[{"_1":2},"routes/dbdown",{"_3":4},"error",["SanitizedError",5,6,-7],"Error","Unexpected Server Error"] 
+entry.server variant: POST /dbdown.data            -> 500 text/x-script; charset=utf-8 | body=[{"_1":2},"error",["SanitizedError",3,4,-7],"Error","Unexpected Server Error"] 
+middleware variant: GET /dbdown                    -> 200 text/html; charset=utf-8 | body=Database not available. Please try again later.
+middleware variant: POST /dbdown                   -> 200 text/html; charset=utf-8 | body=Database not available. Please try again later.
+middleware variant: GET /dbdown.data               -> 200 text/html; charset=utf-8 | body=Database not available. Please try again later.
+middleware variant: POST /dbdown.data              -> 200 text/html; charset=utf-8 | body=Database not available. Please try again later.

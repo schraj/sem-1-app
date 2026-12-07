@@ -1,0 +1,6 @@
+   1 [errors] GET root: DatabaseUnavailableError "database unavailable" instanceof DatabaseUnavailableError=true
+   1 [errors] GET root: Error "loader exploded SECRET_DETAIL" instanceof DatabaseUnavailableError=false
+   1 [errors] GET root: ErrorResponseImpl "undefined" instanceof DatabaseUnavailableError=false
+   1 [errors] POST root: DatabaseUnavailableError "database unavailable" instanceof DatabaseUnavailableError=true
+   1 [errors] POST root: Error "action exploded SECRET_DETAIL" instanceof DatabaseUnavailableError=false
+   1 [errors] POST root: ErrorResponseImpl "undefined" instanceof DatabaseUnavailableError=false

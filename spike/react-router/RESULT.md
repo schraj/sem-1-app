@@ -142,3 +142,76 @@ If reload-of-a-POST-result re-sending the POST is a behaviour to keep, the hydra
 against it. Two clean options: (a) React Router 7 framework mode **without `<Scripts/>`** (server-only
 rendering, no client JS, CSP `script-src 'self'`), which passed every check; or (b) the plain
 Express + React SSR of `spike/ssr-hydrate`, which has no client router to call `replaceState` (reload-re-POST was not tested in that spike).
+
+## React Router 8
+
+Re-run on **react-router, @react-router/dev, @react-router/express, @react-router/node 8.5.3** (latest), TypeScript 7.0.2, everything else as above (Node 26.13.0, React 19.3.1, Vite 8.4.1, Express 5.3.0, PostgreSQL 17.12, Playwright 1.65.2). Code in `rr8/` (a copy of the v7 app, ported); outputs in `runs/rr8/`. Same `verify.mjs` plus checks M1/M2 (database unavailable).
+
+| Run file | Result (v8) | Same as v7? |
+|---|---|---|
+| `runs/rr8/prod.txt` | 33/37: D5, K1, K2, Z2 fail (Z2 only from the two slash-rewrite pages) | yes |
+| `runs/rr8/prod-slash-redirect.txt` | 36/37: only D5 fails, zero console errors and CSP violations | yes |
+| `runs/rr8/prod-no-scripts-csp-self-only.txt` | **35/35** | yes |
+| `runs/rr8/prod-patch-history.txt` | D5 passes; K1/K2/Z2 fail | yes |
+| `runs/rr8/prod-csp-no-inline.txt` | 5 inline scripts blocked, never hydrates | yes |
+| `runs/rr8/build-dev-react.txt` | as prod, plus the error message serialized in development (I1/I2) | yes |
+| `runs/rr8/build-dev-react-plain-links.txt` | `<Links />` **without** the nonce workaround: no nonce hydration warning | **changed** (fixed in 8.5.3) |
+| `runs/rr8/prod-dbdown-in-middleware.txt` | as prod; M1/M2 pass | new |
+
+### 1. Points 1–8
+
+All eight answers stay the same. What changed in the code:
+
+- **Context (point 1).** `getLoadContext` must return a `RouterContextProvider` (middleware is always on; a plain object is an error). Values are typed keys made with `createContext<T>()` and read with `context.get(key)`. `AppLoadContext` module augmentation is gone. The session pattern is unchanged: the `sessionContext` value is the same `{ userId, signIn (regenerate), signOut (destroy + clearCookie) }` object closing over `req`. D0–F3 pass.
+- **New gotcha: context keys must be the same objects.** `server.ts` imported `app/context.ts` itself, and the build bundles its own copy, so every request failed with **"No value found for context"** (HTTP 500 on every page). Fix used: `entry.server.tsx` re-exports the keys and `server.ts` reads them from `build.entry.module`. (Alternative: build the Express server through Vite so there is one module instance.)
+- `meta` gets `loaderData` instead of `data`; `entry.server`'s 5th argument is the `RouterContextProvider`.
+- **Point 7:** the `<Links nonce>` workaround is no longer needed. React Router 8.5.3 suppresses nonce hydration warnings from `<ServerRouter nonce>` (changelog), and the development React build showed none with a plain `<Links />`.
+- Point 8: unchanged. `booking.ts` is not in the client bundle, and the root `middleware` export is stripped from the client too (grep).
+- `splitRouteModules` is now on by default. There is an extra shared `lib-*.js` chunk, with no effect on any check.
+
+### 2. Reload of a POST result once hydrated
+
+**Still a GET.** D5 fails in prod, dev and slash-redirect runs, and passes with no client JS or with the history patch. `runs/rr8/probe-replacestate.txt`: hydrated `history.state = {"key":…, "idx":0}` → reload sends GET. A single `replaceState` on a POST entry is enough.
+
+### 3. Inline scripts and nonce
+
+**Same five inline scripts**, all with the nonce: ScrollRestoration, `window.__reactRouterContext = …`, the module import script, `streamController.enqueue(…)` and `streamController.close()`. The nonce pattern is unchanged (to `ServerRouter`, `renderToPipeableStream`, `<Scripts>`, `<ScrollRestoration>`), and the CSP is the same exact header. With `script-src 'self'` only, the scripts are blocked; with `<Scripts/>` omitted, zero violations.
+
+### 4. Built-in CSRF check
+
+**Still 400 on a foreign `Origin`**, and it runs **before** middleware, loaders and actions. It sits in `handleDocumentRequest` and `singleFetchAction` ahead of the router query. A document POST gets a plain **`text/plain` "Bad Request"**, **not** the ErrorBoundary. A `.data` POST gets 400 with a turbo-stream sanitized error. The comparison is still against `request.url`, which the Express adapter builds from `Host` + `req.originalUrl` (unchanged). `allowedActionOrigins` is the config escape.
+
+### 5. `.data` endpoints and route discovery
+
+**Unchanged.** `GET /book/1.data` → 200 `text/x-script` with turbo-stream loader data; `POST /login.data` runs the action. Lazy discovery still fetches `/__manifest?paths=…` after hydration; `routeDiscovery: { mode: "initial" }` stops it (`runs/rr8/probe-discovery.txt`). Trailing-slash-aware `.data` URLs are now the default.
+
+### 6. Requirements and former future flags
+
+- **Node ≥ 22.22.0** (engines of all four packages). **React ≥ 19.2.7.** **TypeScript `^5.1 || ^6 || ^7`** (7.0.2 used; v7 of React Router capped at 6). **Vite 7 or 8** (Environment API build always on). Packages are **ESM-only**; `react-router-dom` is removed.
+- Flags that became defaults: **middleware (`v8_middleware`) is always on**, and `context` is always a `RouterContextProvider`. This is the only one that changed code here. `v8_passThroughRequests` (loaders get the raw request; use `url` for the normalized one), `v8_viteEnvironmentApi`, `v8_trailingSlashAwareDataRequests`, `splitRouteModules` (now a top-level option, default true). No future-flag warnings any more; the build's `future` object lists only `unstable_*` flags.
+
+### 7. Bare text when a loader/action threw `DatabaseUnavailableError` (entry.server)
+
+- **`routerContext.errors` does not exist.** The errors are at `routerContext.staticHandlerContext.errors`, keyed by the boundary route (`root`). **In production they are already sanitized** before `handleRequest` runs: `Error "Unexpected Server Error"`, `instanceof DatabaseUnavailableError` = **false** (`runs/rr8/routercontext-errors-prod.txt`). In development the original error is there and `instanceof` is true (`routercontext-errors-dev.txt`). An `instanceof` check on `routerContext` therefore works only in development.
+- **What works:** export `handleError` from `entry.server.tsx`. React Router calls it with the **original** error and the **same `RouterContextProvider`** before `handleRequest`. It sets a flag (`context.set(dbDownContext, true)`), and `handleRequest` returns `new Response("Database not available. Please try again later.", { status: 200 })` when the flag is set.
+  - Document GET (M1): 200, body exactly the sentence, no script.
+  - Document POST (M2, from a hydrated page's form): 200, exactly the sentence.
+  - Both pass in every v8 run, including dev and no-scripts.
+- **`.data` requests never reach `handleRequest`.** `GET /dbdown.data` and `POST /dbdown.data` return **500 turbo-stream "Unexpected Server Error"** (`runs/rr8/probe-dbdown.txt`). `entry.server` has a separate `handleDataRequest(response, { context })` hook for those.
+- **One place for both:** the root route `middleware` does `const res = await next(); if (context.get(dbDownContext)) return bareText;`. It covers document GET and POST and `.data` GET and POST: all four 200 with the exact sentence (`DBDOWN_IN_MIDDLEWARE=1`, port 39558). `handleError` still sets the flag.
+
+### 8. Cross-site refusal in root middleware (follow-up)
+
+`app/root.tsx` exports `middleware`. For non-GET/HEAD requests it throws `new Response("Forbidden: cross-site request", { status: 403 })` when `Origin` is present and is not the configured `APP_ORIGIN` (env, never derived from `Host`), or when `Sec-Fetch-Site` is `cross-site` or `same-site`. A request without `Origin` is allowed (curl). The whole verify suite ran with it active, and same-origin browser POSTs passed. Results with headers set by curl (`runs/rr8/probe-cross-site.txt`):
+
+| Request | Status | Body |
+|---|---|---|
+| document POST, `Origin` = app, `Sec-Fetch-Site: same-origin` | 200 | normal page |
+| document POST, `Origin` = evil, `Host` = app | **400** | `text/plain` "Bad Request" (React Router's built-in check; middleware never ran; **no ErrorBoundary**) |
+| document POST, `Origin` = evil, `Host` = evil (built-in check passes) | **403** | **complete page from the root ErrorBoundary** (`header`/`main`/`footer`, "403 / Forbidden: cross-site request") |
+| document POST, `Origin` = app, `Sec-Fetch-Site: cross-site` or `same-site` | **403** | complete ErrorBoundary page |
+| `.data` POST, `Origin` = app | 200 | turbo-stream action data |
+| `.data` POST, `Origin` = evil, `Host` = app | **400** | turbo-stream `SanitizedError` "Unexpected Server Error" |
+| `.data` POST, `Origin` = evil, `Host` = evil, or `Sec-Fetch-Site: cross-site` | **403** | turbo-stream `ErrorResponse` (403, "Forbidden: cross-site request"), **not** an HTML page |
+
+**Order:** React Router's built-in origin check runs **first**, and its 400 is a bare response, not the ErrorBoundary. The middleware only sees requests that pass it: an `Origin` that matches the `Host`-derived URL, or a `Sec-Fetch-Site` problem. A thrown 403 `Response` in middleware renders the full ErrorBoundary page for documents. For `.data` it is serialized, because the client router would render it. With `reloadDocument` everywhere, the app itself never calls `.data`.
