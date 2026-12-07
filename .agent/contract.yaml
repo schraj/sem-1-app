@@ -15,8 +15,9 @@ criteria:
   - id: AC1
     text: >-
       With classes required, a design-change entry passes only when its reviewer's class line cites `PR #<n> review
-      <id>` of a review in this repository whose author is in REVIEWER_LOGINS (never AGENT_LOGINS) and whose body
-      contains the class word; a pending class, a missing citation, a review by another login, a body without the
+      <id>` of a review in this repository whose author is in REVIEWER_LOGINS (never AGENT_LOGINS), on the pull
+      request whose commits include a commit the entry's heading names, and whose body states the class as a class
+      (numbered `Design-change entry <n>: <class>` for this entry when the review numbers its classes); a pending class, a missing citation, a review by another login, a body without the
       class, an unreadable review or an empty REVIEWER_LOGINS fails. All twelve entries on main pass against GitHub.
     tests:
       - kind: unit

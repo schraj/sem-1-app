@@ -6,9 +6,17 @@
 // is no exemption: a commit that changes the design is a design change.
 // With REQUIRE_CLASSES=on (from the end of the part review), every entry must also have a reviewer's class, given by
 // the reviewer and not by the entry's author: its line `- **Reviewer's class:** `same|stronger|weaker` (…, PR #<n>
-// review <id>…)` cites a pull-request review in this repository (GITHUB_REPOSITORY), and GitHub must show that review
-// written by a login in REVIEWER_LOGINS (never AGENT_LOGINS) with the class word in its body. A class of `pending`,
-// no citation, or a review that cannot be read or does not hold fails.
+// review <id>…)` cites a pull-request review in this repository (GITHUB_REPOSITORY), and GitHub must show that:
+//   - the review is written by a login in REVIEWER_LOGINS (never AGENT_LOGINS);
+//   - the review is on the pull request that made the change: that pull request's commits include a commit the
+//     entry's heading names;
+//   - the review states the class as a class, not in passing prose. A review that uses the form
+//     `Design-change entry <n>: <class>` must state it so for this entry's number <n>; an older review must state it
+//     as `class: <class>`, `classed <class>` or `Design change <n> (…): <class>` (CLASS_STATED below).
+// A class of `pending`, no citation, or a review that cannot be read or does not hold fails.
+// What it cannot tell: an older review that classes several entries of one pull request differently, without this
+// entry's number, lets the entry's author pick any of the classes that review gives. Reviews from now on number each
+// class (`Design-change entry <n>: <class> — …`), which closes that.
 //   GH_TOKEN=… GITHUB_REPOSITORY=owner/repo REVIEWER_LOGINS=login[,login] REQUIRE_CLASSES=on \
 //     node ci/design-change-check.mjs --base <sha> --head <sha>
 // GH_API_FIXTURE=<file.json> answers the GitHub API from a file ({ "<api path>": <response>, … }); the tests use it.
@@ -49,13 +57,29 @@ const entries = log.split(/^## /m).slice(1);
 // A bare number is not enough ("a few, maybe 3 lines" names nothing).
 const NAMES_A_PART = /(§\s*\d+|\bsections?\s+\d+|\b\d{1,2}(\.\d+)+\b|\b\d{1,2}\s+\(["“]|\bA\d+\b|\bDR-\d+\b)/;
 // The GitHub API, or the fixture file that stands in for it in the tests: [response, error].
-function ghApi(p) {
+// A list answer is read page by page (`paginate`) and flattened.
+function ghApi(p, { paginate = false } = {}) {
   if (process.env.GH_API_FIXTURE) {
     const all = JSON.parse(readFileSync(process.env.GH_API_FIXTURE, 'utf8'));
     return Object.hasOwn(all, p) ? [all[p], ''] : [null, 'HTTP 404: Not Found (fixture)'];
   }
-  try { return [JSON.parse(execFileSync('gh', ['api', p], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] })), '']; }
-  catch (e) { return [null, String(e.stderr ?? e).trim().split('\n')[0]]; }
+  const args = paginate ? ['api', '--paginate', '--slurp', p] : ['api', p];
+  try {
+    const out = JSON.parse(execFileSync('gh', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 64 << 20 }));
+    return [paginate ? out.flat() : out, ''];
+  } catch (e) { return [null, String(e.stderr ?? e).trim().split('\n')[0]]; }
+}
+const CLASSES = '(same|stronger|weaker)';
+// The numbered form reviews use from now on: `Design-change entry <n>: <class>`.
+const CLASS_NUMBERED = new RegExp(`design[- ]change entry (\\d+):\\s*\`?${CLASSES}\\b`, 'gi');
+// The forms of the older reviews: `class: same`, `Class: \`stronger\``, `is classed \`same\``,
+// `Design change 2 (…): \`same\``. A class word in prose ("the same text") is not a class statement.
+const CLASS_STATED = new RegExp(`(?:class(?:ed)?\\W{0,6}|design[- ]change[^\\n]{0,120}?\\):\\s*)\`?${CLASSES}\\b`, 'gi');
+/** Whether a review body states class `cls` for entry number `n`. */
+function statesClass(body, n, cls) {
+  const numbered = [...body.matchAll(CLASS_NUMBERED)];
+  if (numbered.length) return numbered.some((m) => m[1] === String(n) && m[2].toLowerCase() === cls);
+  return [...body.matchAll(CLASS_STATED)].some((m) => m[1].toLowerCase() === cls);
 }
 // The reviewer's class line of an entry, with its continuation lines joined (null when it has none).
 function classLine(entry) {
@@ -74,6 +98,8 @@ function classProblems(all, { repo, reviewers }) {
   const out = [];
   for (const e of all) {
     const title = e.split('\n')[0];
+    const number = title.match(/^(\d+)\./)?.[1];
+    const shas = [...title.matchAll(/`([0-9a-f]{7,40})`/g)].map((m) => m[1]);
     const line = classLine(e);
     const cls = line?.match(/^- \*\*Reviewer's class:\*\*\s*`(same|stronger|weaker)`/)?.[1];
     if (!cls) { out.push(`${title}: no class \`same\`, \`stronger\` or \`weaker\` (${line ? line.slice(0, 80) : 'no class line'})`); continue; }
@@ -85,7 +111,13 @@ function classProblems(all, { repo, reviewers }) {
     if (!review) { out.push(`${title}: PR #${cite[1]} review ${cite[2]} could not be read in ${repo} (${err})`); continue; }
     const who = review.user?.login;
     if (!reviewers.includes(who)) { out.push(`${title}: PR #${cite[1]} review ${cite[2]} is by ${who}, not by ${reviewers.join(' or ')}`); continue; }
-    if (!new RegExp(`\\b${cls}\\b`, 'i').test(review.body ?? '')) out.push(`${title}: PR #${cite[1]} review ${cite[2]} does not give the class \`${cls}\``);
+    const [commits, cerr] = ghApi(`repos/${repo}/pulls/${cite[1]}/commits?per_page=100`, { paginate: true });
+    if (!commits) { out.push(`${title}: the commits of PR #${cite[1]} could not be read (${cerr})`); continue; }
+    if (!commits.some((c) => shas.some((s) => String(c.sha ?? '').startsWith(s)))) {
+      out.push(`${title}: PR #${cite[1]} is not the pull request of this change: none of its commits is named in the heading (${shas.join(', ') || 'no commit named'})`);
+      continue;
+    }
+    if (!statesClass(review.body ?? '', number, cls)) out.push(`${title}: PR #${cite[1]} review ${cite[2]} does not state the class \`${cls}\` for entry ${number}`);
   }
   return out;
 }

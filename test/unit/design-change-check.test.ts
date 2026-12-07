@@ -134,6 +134,18 @@ describe("design-change check", () => {
     "repos/o/app/pulls/6/reviews/60": review(AGENT, "Design-change entry 1 class: `same`."),
     "repos/o/app/pulls/7/reviews/70": review(REVIEWER, "Design-change entry 1 class: `stronger`."),
     "repos/other/app/pulls/5/reviews/50": review(REVIEWER, "Design-change entry 1 class: `same`."),
+    // on the right pull request, "same" only in prose
+    "repos/o/app/pulls/5/reviews/52": review(REVIEWER, "A9 and A10 have the same text on main and on the branch."),
+    // the numbered form, for this entry and for another
+    "repos/o/app/pulls/5/reviews/54": review(REVIEWER, "Design-change entry 1: same — nothing protected changes."),
+    "repos/o/app/pulls/5/reviews/53": review(REVIEWER, "Design-change entry 2: same — nothing protected changes."),
+    "repos/o/app/pulls/5/reviews/55": review(REVIEWER, "Design-change entry 2: same — x.\n\nClass: `same`, as before."),
+    // a review by the reviewer on another pull request, stating the class
+    "repos/o/app/pulls/8/reviews/80": review(REVIEWER, "Design-change entry 1 class: `same`."),
+    "repos/o/app/pulls/5/commits?per_page=100": [{ sha: "0000000aaaa" }, { sha: "abc1234def5678" }],
+    "repos/o/app/pulls/6/commits?per_page=100": [{ sha: "abc1234def5678" }],
+    "repos/o/app/pulls/7/commits?per_page=100": [{ sha: "abc1234def5678" }],
+    "repos/o/app/pulls/8/commits?per_page=100": [{ sha: "fff9999eee" }],
   };
   function classed(classLine: string, env: Record<string, string> = {}) {
     const dir = mkdtempSync(path.join(tmpdir(), "design-class-"));
@@ -166,7 +178,30 @@ describe("design-change check", () => {
   });
 
   it("fails a class that cites no review", () => {
-    expect(classed("- **Reviewer's class:** `same` (written by the author)").status).toBe(1);
+    const r = classed("- **Reviewer's class:** `same` (written by the author)");
+    expect(r.status).toBe(1);
+    expect(r.err).toContain("the class cites no review");
+  });
+
+  it("fails a class whose review is on a pull request that does not hold the entry's commit", () => {
+    const r = classed("- **Reviewer's class:** `same` (PR #8 review 80)");
+    expect(r.status).toBe(1);
+    expect(r.err).toContain("PR #8 is not the pull request of this change");
+  });
+
+  it("fails a class the cited review gives only in prose, not as a class statement", () => {
+    const r = classed("- **Reviewer's class:** `same` (PR #5 review 52)");
+    expect(r.status).toBe(1);
+    expect(r.err).toContain("does not state the class `same` for entry 1");
+  });
+
+  it("passes a class stated in the numbered form for this entry, and fails one numbered for another entry", () => {
+    expect(classed("- **Reviewer's class:** `same` (PR #5 review 54)").status).toBe(0);
+    const other = classed("- **Reviewer's class:** `same` (PR #5 review 53)");
+    expect(other.status).toBe(1);
+    expect(other.err).toContain("does not state the class `same` for entry 1");
+    // a review that numbers its classes is read by its numbers only
+    expect(classed("- **Reviewer's class:** `same` (PR #5 review 55)").status).toBe(1);
   });
 
   it("fails a class whose review is by a login outside REVIEWER_LOGINS, even one in AGENT_LOGINS", () => {
@@ -178,12 +213,16 @@ describe("design-change check", () => {
   it("fails a class the cited review does not give", () => {
     const r = classed("- **Reviewer's class:** `same` (PR #7 review 70)");
     expect(r.status).toBe(1);
-    expect(r.err).toContain("does not give the class `same`");
+    expect(r.err).toContain("does not state the class `same` for entry 1");
   });
 
   it("fails a class whose review cannot be read in this repository", () => {
-    expect(classed("- **Reviewer's class:** `same` (PR #5 review 51)").status).toBe(1);
-    expect(classed("- **Reviewer's class:** `same` (PR #5 review 50)", { GITHUB_REPOSITORY: "o/elsewhere" }).status).toBe(1);
+    const missing = classed("- **Reviewer's class:** `same` (PR #5 review 51)");
+    expect(missing.status).toBe(1);
+    expect(missing.err).toContain("PR #5 review 51 could not be read in o/app");
+    const elsewhere = classed("- **Reviewer's class:** `same` (PR #5 review 50)", { GITHUB_REPOSITORY: "o/elsewhere" });
+    expect(elsewhere.status).toBe(1);
+    expect(elsewhere.err).toContain("could not be read in o/elsewhere");
   });
 
   it("fails every class when REVIEWER_LOGINS is empty or GITHUB_REPOSITORY is not set", () => {

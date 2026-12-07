@@ -17,14 +17,14 @@ const junit = (cases: [file: string, title: string, failed?: boolean][]) =>
     .map(([f, t, failed]) => `<testcase classname="${f}" name="${t}">${failed ? "<failure message='x'/>" : ""}</testcase>`)
     .join("")}</testsuite></testsuites>`;
 
-function compare(allowList: string | null, opts: { legacyFails?: boolean; summary?: boolean } = {}) {
+function compare(allowList: string | null, opts: { legacyFails?: boolean; exceptions?: string } = {}) {
   const dir = mkdtempSync(path.join(tmpdir(), "parity-pending-"));
   writeFileSync(path.join(dir, "legacy.xml"), junit([
     ["specs/F-09.01-x.spec.ts", LIVE],
     ["pending/F-09.01-x.spec.ts", PENDING, opts.legacyFails],
   ]));
   writeFileSync(path.join(dir, "new.xml"), junit([["specs/F-09.01-x.spec.ts", LIVE]]));
-  writeFileSync(path.join(dir, "exceptions.yaml"), "exceptions: []\n");
+  writeFileSync(path.join(dir, "exceptions.yaml"), opts.exceptions ?? "exceptions: []\n");
   const allowed = path.join(dir, "pending-allowed.yaml");
   if (allowList !== null) writeFileSync(allowed, allowList);
   const r = spawnSync("uv", ["run", "--quiet", script, "compare", "--result", `legacy=${dir}/legacy.xml`,
@@ -60,10 +60,22 @@ describe("parity comparison: specs waiting in e2e/pending/", () => {
   });
 
   it("fails an allow-list entry without a reason, without a review URL, or naming a test outside pending/", () => {
-    expect(compare(entry(`pending/F-09.01-x.spec.ts :: ${PENDING}`, `    approval: ${APPROVAL}\n`)).status).toBe(1);
+    const noReason = compare(entry(`pending/F-09.01-x.spec.ts :: ${PENDING}`, `    approval: ${APPROVAL}\n`));
+    expect(noReason.status).toBe(1);
+    expect(noReason.out).toContain("pending allow-list #1");
+    expect(noReason.out).toContain("missing reason");
     expect(compare(entry(`pending/F-09.01-x.spec.ts :: ${PENDING}`, "    reason: r\n    approval: pending\n")).status).toBe(1);
     const outside = compare(entry(`specs/F-09.01-x.spec.ts :: ${LIVE}`));
     expect(outside.status).toBe(1);
     expect(outside.out).toContain("pending allow-list #1");
+  });
+
+  it("does not let an exception excuse a pending test: only the allow-list can", () => {
+    const exceptions = `exceptions:\n  - test: "pending/F-09.01-x.spec.ts :: ${PENDING}"\n    kind: one-side-only\n` +
+      `    difference: D-01\n    reason: legacy only\n    approval: ${APPROVAL}\n`;
+    const r = compare("pending: []\n", { exceptions });
+    expect(r.status).toBe(1);
+    expect(r.out).toContain("**pending**");
+    expect(r.out).toContain("Stale exceptions");
   });
 });

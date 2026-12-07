@@ -7,6 +7,9 @@ criteria:
   - test: "test/unit/design-change-check.test.ts::fails a class that cites no review"
   - test: "test/unit/design-change-check.test.ts::fails a class whose review is by a login outside REVIEWER_LOGINS, even one in AGENT_LOGINS"
   - test: "test/unit/design-change-check.test.ts::fails a class the cited review does not give"
+  - test: "test/unit/design-change-check.test.ts::fails a class whose review is on a pull request that does not hold the entry's commit"
+  - test: "test/unit/design-change-check.test.ts::fails a class the cited review gives only in prose, not as a class statement"
+  - test: "test/unit/design-change-check.test.ts::passes a class stated in the numbered form for this entry, and fails one numbered for another entry"
   - test: "test/unit/design-change-check.test.ts::fails a class whose review cannot be read in this repository"
   - test: "test/unit/design-change-check.test.ts::fails every class when REVIEWER_LOGINS is empty or GITHUB_REPOSITORY is not set"
   - note: >-
@@ -20,6 +23,7 @@ criteria:
   - test: "test/unit/parity-pending.test.ts::passes a pending test the allow-list names by its full title, and does not count it as preserved"
   - test: "test/unit/parity-pending.test.ts::still fails a pending test that fails on legacy, even when allowed"
   - test: "test/unit/parity-pending.test.ts::fails an allow-list entry without a reason, without a review URL, or naming a test outside pending/"
+  - test: "test/unit/parity-pending.test.ts::does not let an exception excuse a pending test: only the allow-list can"
 - id: AC3
   evidence:
   - test: "test/unit/check-exception-approvals.test.ts::accepts an exception approved by the reviewer on a pull request of this repository that adds it"
