@@ -13,22 +13,10 @@ then stands under its row lock. Once an account's lock has ended, its count of w
 
 ## Summary
 
-- **Chosen (the owner, #197 items 5, 6 and 8):** the allowance (DR-10's figures) is kept per pair of client address
-  (IPv6 by /64) and account address as sign-in matches it (trimmed, ASCII lower-cased; stored only as its SHA-256).
-  One person's failures block only that account's sign-in from that address. The account is read, the password
-  verified with no connection held, then the row is re-read under its lock: a lock that began meanwhile, or a password
-  changed meanwhile, refuses without counting, so the count stays exact. When the count has reached the maximum and
-  the lock's minutes have passed since the last wrong password (or no time is recorded), the next wrong password
-  counts as the first. A locked account keeps legacy's one message.
-- **Costs:** one client address may now try many different accounts, each up to the allowance (before: the allowance
-  in all); guessing across accounts is limited only by each account's lock and each pair's allowance. Someone who
-  knows an address can still keep that account locked, with five wrong passwords per lock instead of one. Each
-  non-blocked attempt makes one more short query. S-01.01.05's re-lock becomes an `approved-change` (D-22).
-- **Rejected:** keeping the per-address key (DR-10; a shared office address loses sign-in to one person, #182); a way
-  through for the right password on a blocked address (it would let a guesser learn the right password by the way
-  through); verifying under the lock (#181: a burst holds every connection).
-- **Revisit if** guessing across many accounts from one address shows in the logs, or the owner wants a lock that an
-  attacker cannot extend (Q-04).
+- **Chosen (the owner, #197 items 5, 6 and 8):** the allowance (DR-10's figures) is kept per pair of client address (IPv6 by /64) and account address as sign-in matches it (trimmed, ASCII lower-cased; stored only as its SHA-256), so one person's failures block only that account's sign-in from that address. The password is verified with no connection held; then the account's row is re-read under its lock (the same locking read for every attempt, unknown and locked accounts included), and a lock that began meanwhile, or a password changed meanwhile, refuses without counting, so the count stays exact. Once the count has reached the maximum and the lock's minutes have passed since the last wrong password (or no time is recorded), the next wrong password counts as the first. A locked account keeps legacy's one message.
+- **Costs:** one client address may now try many accounts, each up to the allowance (before: the allowance in all). Guessing on one account is faster: legacy re-locks at each wrong password after a first lock, about 96 guesses a day per account (one per 15 minutes); now five per lock, about 480 a day, and with the per-address total gone they may come from any number of addresses (from one address the account lock, not the allowance, is the binding limit). Keeping an account locked from outside takes five wrong passwords per lock instead of one. `sign_in_limits` holds one row per client address and typed email in a window. S-01.01.05's re-lock becomes an `approved-change` (D-22).
+- **Rejected:** keeping the per-address key (DR-10; a shared office address loses sign-in to one person, #182); a way through for the right password on a blocked address (a guesser learns the password by the way through); verifying under the lock (#181: a burst holds every connection).
+- **Revisit if** guessing across many accounts, or many guesses on one account, show in the logs, or the owner wants a lock that an attacker cannot extend (Q-04).
 
 ## Read first in the briefing
 
@@ -67,6 +55,14 @@ The owner chose on #197 among the options the answers round put to him (`docs/ow
 - **The key.** `test/integration/sign-in-limit.test.ts` ("[A4] [QR-14] one account's used-up allowance does not refuse
   another account's sign-in from the same client address", and the same allowance for the address in another case or
   with spaces); `test/unit/sign-in-rules.test.ts` ("[A4] the key an allowance is counted under (DR-16)").
+- **The row lock, deterministically.** `test/integration/sign-in-row-lock.test.ts`: a second connection holds the
+  account's row while an attempt waits at it, then changes the count or locks the account; a wrong password counts
+  from what the holder left, and the right password is refused once the holder locked the account. Both fail in every
+  run without the row lock. The same file races twelve simultaneous attempts with a lock that has just ended: the
+  count ends at exactly the maximum, with or without the right password among them; both fail when the count is
+  taken from the first read.
+- **The same round trips for every attempt (A2).** `test/unit/sign-in-verifications.test.ts` ("[A2] [A3] makes the
+  same locking read for every attempt that reaches the transaction, unknown and locked accounts included").
 - **The count after a lock.** `test/integration/sign-in.test.ts` ("[A3] [S-01.01.05] the count starts again from zero
   when the lock ends …", "… the fifth wrong password locks again …", and a count at the maximum with no time recorded).
 - **Not shown on a browser:** the parity suite cannot wait out a 15-minute lock, and its sign-in limit is raised for
@@ -76,3 +72,5 @@ The owner chose on #197 among the options the answers round put to him (`docs/ow
 ## Change log
 
 - Created by the answers round (ledger sem1-6x6), from the owner's answers on #197; design-change entry 16.
+- Review of PR #204 (schraj-agentic-reviewer, review 6227204450): the same locking read for every attempt; the
+  row-lock and lock-end race tests; the guessing-rate cost of D-22 and the table's growth stated in the summary.

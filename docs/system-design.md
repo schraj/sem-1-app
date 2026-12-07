@@ -369,6 +369,8 @@ vitest, Playwright, ESLint). Nothing here would block adopting a standard later.
 | The two-address test of the limiter cannot run on the runner | spike S2 |
 | A database restart stops the process (an unhandled pool error) | an integration test restarts the database under the running app |
 | Guessing across many accounts from one address, each up to the allowance (DR-16's cost) | many blocked-address log lines naming one client address (A4); the README gives the SQL that clears an address's blocks |
+| Guessing on one account at five per lock period from many addresses (D-22 with DR-16's key) | many `POST /sign-in` lines answered 200 (each a failure) in the request log; an account whose `failed_logins` reaches the maximum again and again; members reporting that their right password is refused |
+| `sign_in_limits` grows with the distinct emails typed from one address within a window (DR-16's key) | the table's row count; rows are deleted once their window ends (A19), and each attempt costs a password verification |
 | Behind a TLS-terminating proxy without trusted proxies, the `Secure` cookie is never set | the start-up warning (A6) |
 | The database-unavailable sentence depends on React Router's error hook and root middleware, which a later version may change | the integration test of A21 on a page and on its data request |
 | Settings read per request become slow | request duration in the log; one indexed read per request |
@@ -522,8 +524,8 @@ kind of test that will hold it; the trace names the tests. **[commitment]** mark
   locked (A3). The password verifies against the stored hash exactly as typed; a stored value that is not a readable
   hash is a failed attempt. Every other outcome leaves the session as it was and answers with the same status, the
   same page and the same message, with the email shown as trimmed and lower-cased above and the password empty. Every
-  failure that A4 does not refuse takes one password verification, whether the email exists or the account is locked,
-  so the time taken reveals neither; a refusal under A4 takes none, whatever the email.
+  failure that A4 does not refuse takes one password verification and the same database reads, whether the email
+  exists or the account is locked, so the time taken reveals neither; a refusal under A4 takes none, whatever the email.
   A success clears the account's count and records the time of sign-in. Check: unit, integration, parity.
 - **A3 [commitment] The account lock is legacy's, except that its count starts again once a lock ends, and it holds
   under concurrent attempts.** Each wrong password for an existing, unlocked account adds one to its count and records
@@ -752,5 +754,5 @@ The operator approves these statements and decisions. Everything else is the bui
 - After approval (part review, stage 9): no test-only routes (DR-14 replaces DR-12's routes; sections 3, 4, 6.1, 6.3, 6.4, 8, 9; A15, A16, A18), route components held by integration tests of the rendered HTML (sections 9, 10), the A31 browser check on both applications (section 10); entries 9, 10 and 11 of `docs/design-changes.md`.
 - After approval (part review, stage 9): section 6.1 names the two plain-text answers given before the pages (a missing asset, a client error); entry 12 of `docs/design-changes.md`.
 - After approval (answers round, the owner on #197): DR-16 replaces DR-10's key and where the password is checked, and
-  the count starts again when a lock ends (sections 3, 5, 6.3, 8, 12, 14, 15, 17; A2, A3, A4, A19); entry 16 of
-  `docs/design-changes.md`.
+  the count starts again when a lock ends (sections 3, 5, 6.3, 8, 12, 14, 15, 17; A2, A3, A4, A19); after the
+  review of PR #204, A2's same database reads and two risks in section 12; entry 16 of `docs/design-changes.md`.
