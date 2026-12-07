@@ -11,10 +11,12 @@ criteria:
   - id: AC1
     text: >-
       [A20] [QR-21] /health answers 200 when PostgreSQL answers a query and the mail relay can be reached, and 503 when
-      either cannot; the one-line JSON body names each check and its result.
+      either cannot; the one-line JSON body names each check and its result. The database check, connect and query
+      together, has a limit of its own (5 s): past it the database counts as failing and the stuck connection is
+      destroyed, not returned to the pool.
     tests:
       - kind: integration
-        plan: The app with a reachable test relay (200, both ok); with the database stopped (503, database failing); with the relay closed (503, relay failing).
+        plan: The app with a reachable test relay (200, both ok); with the database stopped (503, database failing); with the relay closed (503, relay failing); a proxy to PostgreSQL that stops answering on an open pooled connection (503 within the limit, no connection kept).
     evidence: [test]
   - id: AC2
     text: >-

@@ -1,15 +1,19 @@
 // GET /health (A20, QR-21; A24, DR-07): 200 only when PostgreSQL answers and the mail relay can be reached (and accepts
 // the configured credentials, or offers no login when none are set); the relay's result reused for at most 30 s; the
 // answer carries the security headers, sets no cookie, and names no host, address, user or secret.
+import net, { type AddressInfo } from "node:net";
 import request from "supertest";
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import { startApp, type TestApp } from "../support/app";
+import { freshDb, type TestDb } from "../support/db";
 import { startRelay, testCertificate, type TestRelay } from "../support/smtp";
 import { verifyRelay } from "../../server/mail/transport.server";
 import { relayWarningAtStart } from "../../server/mail/relayHealth.server";
 import type { Config } from "../../server/config/config.server";
 
 type Time = typeof import("../../server/time/time.server");
+type Pool = typeof import("../../server/db/pool.server");
+type DbHealth = typeof import("../../server/db/health.server");
 
 /** A port nothing listens on: a relay or database that cannot be reached. */
 const CLOSED_PORT = "1";
@@ -164,4 +168,74 @@ describe("[A20] [A18] the health answer itself", () => {
     expect((await request(t.app).head("/health")).status).toBe(200);
     expect((await request(t.app).get("/health?x=1")).status).toBe(200);
   });
+});
+
+/**
+ * A TCP proxy to PostgreSQL that can stop answering: once stalled it keeps every connection open and forwards nothing
+ * in either direction, as a database (or the network to it) that hangs without closing anything.
+ */
+async function stallableProxyTo(target: { host: string; port: number }) {
+  let stalled = false;
+  const sockets = new Set<net.Socket>();
+  const server = net.createServer((client) => {
+    const upstream = net.connect(target.port, target.host);
+    for (const s of [client, upstream]) {
+      sockets.add(s);
+      s.on("error", () => undefined);
+    }
+    client.on("data", (d) => void (stalled || upstream.write(d)));
+    upstream.on("data", (d) => void (stalled || client.write(d)));
+    client.on("close", () => upstream.destroy());
+    upstream.on("close", () => client.destroy());
+  });
+  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  return {
+    port: (server.address() as AddressInfo).port,
+    stall: () => void (stalled = true),
+    close: () => {
+      for (const s of sockets) s.destroy();
+      return new Promise<void>((resolve) => server.close(() => resolve()));
+    },
+  };
+}
+
+describe("[A20] [QR-21] a database that stops answering on an open connection", () => {
+  let proxy: Awaited<ReturnType<typeof stallableProxyTo>> | undefined;
+  let own: TestDb | undefined;
+  afterEach(async () => {
+    await t?.close();
+    t = undefined;
+    await proxy?.close();
+    proxy = undefined;
+    await own?.drop();
+    own = undefined;
+  });
+
+  it("[A20] [QR-21] answers 503 naming the database as failing within the check's limit, and keeps no stuck connection", async () => {
+    own = await freshDb();
+    const url = new URL(own.url);
+    proxy = await stallableProxyTo({ host: url.hostname, port: Number(url.port) });
+    url.hostname = "127.0.0.1";
+    url.port = String(proxy.port);
+    relay = await startRelay();
+    t = await appWithRelayAt(relay.port, { DATABASE_URL: url.toString() });
+    const { DATABASE_CHECK_LIMIT_MS } = await t.load<DbHealth>("./server/db/health.server.ts");
+    expect(DATABASE_CHECK_LIMIT_MS).toBe(5_000);
+    const pool = (await t.load<Pool>("./server/db/pool.server.ts")).db();
+
+    // The first probe leaves an open, idle connection in the pool; then the database stops answering on it.
+    expect((await probe()).status).toBe(200);
+    expect(pool.idleCount).toBe(1);
+    proxy.stall();
+
+    const started = performance.now();
+    const res = await probe();
+    const took = performance.now() - started;
+    expect(res.status).toBe(503);
+    expect(res.text).toBe('{"status":"unhealthy","checks":{"database":"failing","mailRelay":"ok"}}');
+    expect(took).toBeGreaterThanOrEqual(DATABASE_CHECK_LIMIT_MS - 50);
+    expect(took).toBeLessThan(DATABASE_CHECK_LIMIT_MS + 1_000);
+    // The stuck connection was destroyed, not kept out of the pool or handed back to it.
+    expect(pool.totalCount).toBe(0);
+  }, 15_000);
 });
