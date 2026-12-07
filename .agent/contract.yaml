@@ -1,25 +1,86 @@
-item: sem1-ik5
-stories: [S-04.03.09]
-title: W1b The end-to-end start loads legacy's sample data and uses the E2E sign-in limit
-tier: light
+item: sem1-6db
+stories: [S-02.01.01, S-02.01.02, S-02.01.03, S-02.01.04, S-02.01.05, S-02.01.06]
+title: W2 Seminar list - listSeminars and the list page at /
+tier: standard
 tier_reason: >-
-  One hook script of the pipeline (ci/start-app.sh, a gate path): after migrating, it loads the sample data merged in
-  W1, and it raises the per-address sign-in limit for E2E runs only (DR-10, A15). No application code.
-design: [A15]
+  One read-only page and its domain function and query; no write, no sign-in rule, no schema change. Adds a root
+  middleware that loads the settings once per request, which every page then reads.
+design: [A25, A26, A27, A37]
 criteria:
   - id: AC1
     text: >-
-      The new application started by ci/start-app.sh holds legacy's sample data, so the parity suite's seeded accounts
-      and seminars exist on it; a failure to load it fails the start.
+      [S-02.01.01] [A26] The list at / shows every seminar dated today or later in the site zone, and none dated
+      before; today's seminar stays listed all day; anyone sees it, signed in or not, all on one page.
     tests:
       - kind: e2e
-        plan: The e2e jobs start the application with the script; the seminar-list smoke test (W2) reads the seeded seminars.
-    evidence: [note]
+        plan: F-02.01 [S-02.01.01] tests that need only the list, on both applications.
+      - kind: integration
+        plan: listSeminars with the clock just before and after midnight in the site zone, and with another zone setting.
+    evidence: [test]
   - id: AC2
     text: >-
-      [A15] The raised sign-in limit is set only by this E2E start (and the CI jobs that call it), never in the code's
-      defaults or the example configuration.
+      [S-02.01.02] Seminars are ordered by date, then by title in byte order (capitals before lower case, accented
+      letters after z), not by start time.
+    tests:
+      - kind: e2e
+        plan: F-02.01 [S-02.01.02] on both applications.
+      - kind: integration
+        plan: Seminars on one date titled to show byte order.
+    evidence: [test]
+  - id: AC3
+    text: >-
+      [S-02.01.03] [A25] Each row shows the date as "Mon 14 Dec 2026", the start time, title and room as stored, and
+      the places; the columns are headed Date, Time, Seminar, Room, Places; descriptions are not shown; the page title
+      is "Seminars - <site name>" and its heading "Upcoming seminars".
+    tests:
+      - kind: e2e
+        plan: F-02.01 [S-02.01.03] tests that need only the list, on both applications.
+      - kind: unit
+        plan: The list date format for every weekday and month.
+    evidence: [test]
+  - id: AC4
+    text: >-
+      [S-02.01.04] Places show "<n> left" (with "1 left", no singular wording) while the active bookings are fewer than
+      the capacity, and "Full" once they reach or pass it; cancelled bookings do not count.
+    tests:
+      - kind: e2e
+        plan: F-02.01 [S-02.01.04] on both applications.
+      - kind: integration
+        plan: Capacity minus one, capacity, capacity plus one, capacity 0, and a cancelled booking.
+    evidence: [test]
+  - id: AC5
+    text: >-
+      [S-02.01.05] Every listed seminar has a "Sign up" link to its booking page (/seminars/<number>), full and closed
+      ones included.
+    tests:
+      - kind: e2e
+        plan: F-02.01 [S-02.01.05] first test, on both applications.
+      - kind: integration
+        plan: The rendered list's links.
+    evidence: [test]
+  - id: AC6
+    text: >-
+      [S-02.01.06] With no seminar dated today or later, the page says "There are no seminars planned at the moment."
+      and shows no table.
+    tests:
+      - kind: integration
+        plan: The rendered page with an empty programme and with past seminars only.
+    evidence: [test]
+  - id: AC7
+    text: >-
+      [A27] The settings are read once per request and apply on the next page: a site name or time zone changed by SQL
+      shows on the next request without a restart.
+    tests:
+      - kind: integration
+        plan: Change site_name and timezone between two requests to the list.
+    evidence: [test]
+  - id: AC8
+    text: >-
+      [A37] The list's rule and query live in server/ (listSeminars, the seminars repository); the page only calls it
+      and renders.
     tests:
       - kind: unit
-        plan: The configuration tests of the defaults and of .env.example.
+        plan: The project lint over the repository (A37 rules) passes.
     evidence: [test]
+out_of_scope:
+  - The tests of F-02.01 that also sign in or open a booking page; they move to e2e/specs/ with W3 and W5.

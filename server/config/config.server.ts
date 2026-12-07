@@ -1,6 +1,7 @@
 // The only reader of the environment (A35). Read and validated once; the application refuses to start on an invalid
 // value (A15), with a message naming the variable. Defaults are the safe values; settings that weaken a protection are
 // set only by the E2E and development configurations.
+import { isZoneName } from "../time/time.server";
 
 export interface Config {
   databaseUrl: string;
@@ -78,6 +79,9 @@ function referenceSettings(env: Env): Config["referenceSettings"] {
   for (const [setting, variable] of Object.entries(names) as Array<[keyof typeof names, string]>) {
     const v = env[variable];
     if (v !== undefined && v !== "") given[setting] = v;
+  }
+  if (given.timezone !== undefined && !isZoneName(given.timezone)) {
+    throw new ConfigError(`REFERENCE_TIMEZONE must name a time zone (for example Europe/London), got "${given.timezone}"`);
   }
   return given;
 }

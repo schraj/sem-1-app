@@ -37,5 +37,7 @@ Status-line updates that change no statement (PR #142) are not design changes an
   `.env.example` lists them commented out.
 - **Why, and who found it:** the author (W1, sem1-s7n): §5 promised values from the environment and §6.3, the list of
   variables, had none; building §5 as approved needed names for them.
-- **Reviewer's class:** pending.
+- **Reviewer's class:** `same` (schraj-agentic-reviewer, PR #150 review 6217882053: section 5 as approved already
+  promised values given in the environment; the variables are read in the one configuration module and used only for
+  rows the script creates, which it never overwrites; A28 and its test are unchanged).
 - **Second reviewer's class:** second reviewer unavailable: Codex usage limit (`docs/second-reviewer-log.md`).

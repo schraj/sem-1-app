@@ -1,6 +1,6 @@
 // The time module (A26, A34, DR-09): today in the site zone from the one application clock.
 import { afterEach, describe, expect, it } from "vitest";
-import { addDays, now, nowPlusDays, plusSeconds, setClock, siteZone, today } from "../../server/time/time.server";
+import { addDays, listDate, now, nowPlusDays, plusSeconds, setClock, siteZone, today } from "../../server/time/time.server";
 
 afterEach(() => setClock(undefined));
 const at = (iso: string) => setClock(() => new Date(iso));
@@ -41,5 +41,17 @@ describe("[A26] the site zone and today", () => {
     at("2026-04-10T09:00:00Z"); // 10:00 in London (summer time)
     expect(nowPlusDays("Europe/London", -20).toISOString()).toBe("2026-03-21T10:00:00.000Z"); // 10:00 in London (winter)
     expect(plusSeconds(new Date("2026-03-28T12:00:00Z"), 86400).toISOString()).toBe("2026-03-29T12:00:00.000Z");
+  });
+});
+
+describe("[S-02.01.03] the list's date format", () => {
+  it("[S-02.01.03] writes a date as legacy's list does (PHP `D j M Y`), for every weekday and month, in English", () => {
+    expect(listDate("2026-12-14")).toBe("Mon 14 Dec 2026");
+    expect(["2026-12-14", "2026-12-15", "2026-12-16", "2026-12-17", "2026-12-18", "2026-12-19", "2026-12-20"].map(listDate))
+      .toEqual(["Mon 14 Dec 2026", "Tue 15 Dec 2026", "Wed 16 Dec 2026", "Thu 17 Dec 2026", "Fri 18 Dec 2026", "Sat 19 Dec 2026", "Sun 20 Dec 2026"]);
+    expect(Array.from({ length: 12 }, (_, m) => listDate(`2027-${String(m + 1).padStart(2, "0")}-01`).split(" ")[2]))
+      .toEqual(["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]);
+    expect(listDate("2027-03-05")).toBe("Fri 5 Mar 2027");
+    expect(listDate("2026-03-29")).toBe("Sun 29 Mar 2026");
   });
 });
