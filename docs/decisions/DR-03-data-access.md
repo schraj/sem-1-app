@@ -1,6 +1,6 @@
 # DR-03: Data access and schema migrations
 
-Status: proposed, in the design pull request; not yet reviewed by the operator.
+Status: approved by the operator on PR #141 (review of 2026-12-07T06:44:03Z).
 
 Chosen alternative: a.
 
@@ -401,3 +401,4 @@ S-04.02.x, S-04.03.x, Q-13..Q-15, B-09/B-10) and `docs/quality-requirements.md` 
 
 - Created in the design pull request.
 - Design review round 1 (operator, PR #141, before approval): the reason for rejecting Kysely corrected: it does not need a code-generation step ("Kysely doesn't require a codegen step: you can write the schema type by hand."); the decision is kept.
+- After approval: status line updated to record the operator's approval.

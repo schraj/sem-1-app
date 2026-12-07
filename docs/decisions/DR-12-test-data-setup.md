@@ -1,6 +1,6 @@
 # DR-12: How tests set up data on the new application
 
-Status: proposed, in the design pull request; not yet reviewed by the operator.
+Status: approved by the operator on PR #141 (review of 2026-12-07T06:44:03Z).
 
 Chosen alternative: b (with a sample-data script that mirrors legacy's).
 
@@ -338,3 +338,4 @@ never changed, under 200 records, one writer on legacy; each spec proven on lega
 ## Change log
 
 - Created in the design pull request.
+- After approval: status line updated to record the operator's approval.

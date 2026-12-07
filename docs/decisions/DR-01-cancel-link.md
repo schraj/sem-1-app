@@ -1,6 +1,6 @@
 # DR-01: How the cancel link identifies and protects a booking
 
-Status: proposed, in the design pull request; not yet reviewed by the operator.
+Status: approved by the operator on PR #141 (review of 2026-12-07T06:44:03Z).
 
 Chosen alternative: b.
 
@@ -371,3 +371,4 @@ asymmetric. Neither alternative counts this work. **serious** for b and c (teste
 
 - Created in the design pull request.
 - Design review round 1 (operator, PR #141, before approval): the link's address follows DR-11's new addresses (`/cancel?token=`); decision wording adjusted.
+- After approval: status line updated to record the operator's approval.

@@ -1,6 +1,6 @@
 # DR-04: Server framework
 
-Status: proposed, in the design pull request; not yet reviewed by the operator.
+Status: approved by the operator on PR #141 (review of 2026-12-07T06:44:03Z).
 
 Chosen alternative: c.
 
@@ -432,3 +432,4 @@ Severity: fatal = cannot meet a requirement or constraint; serious = meets it on
 
 - Created in the design pull request.
 - Design review round 1 (operator, PR #141, before approval): asked whether React Router changes this ("if we use react router, as I specified in the other comment, does this need to change?"): Express stays, as the host of React Router's Express adapter; its routing role moves to React Router; Appendix C note added.
+- After approval: status line updated to record the operator's approval.
