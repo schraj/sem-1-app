@@ -13,7 +13,7 @@ The server talks to PostgreSQL with the `pg` driver through hand-written, parame
 - **Chosen:** `pg` with one pool; about twenty parameterised queries in four repository modules (accounts, seminars, signups, settings); one transaction helper; `.sql` migrations an administrator can read (Q-15).
 - **Kept from legacy where an administrator can see it:** no foreign keys, so removing a seminar or account leaves its bookings (S-04.02.02, S-04.03.11); titles sorted byte-wise (S-02.01.02); empty description, time and room allowed.
 - **Costs:** row types are hand-written and held by an integration test per query. A seminar date that is not a real date is refused by the database (a regression with a recommendation, #138).
-- **Rejected:** (b) Kysely adds a codegen step and TypeScript migrations; (c) Prisma still needs raw SQL and proposes dropping hand-added indexes; (d) Drizzle's migrator silently skips out-of-order migrations.
+- **Rejected:** (b) Kysely puts a builder layer over about twenty queries, with its schema types hand-written (the same work as hand-written row types) and migrations in TypeScript rather than SQL an administrator reads (the alternative as written used optional code generation; Kysely does not need it); (c) Prisma still needs raw SQL and proposes dropping hand-added indexes; (d) Drizzle's migrator silently skips out-of-order migrations.
 - **Revisit if** the queries outgrow four modules.
 
 ## Read first in the briefing
@@ -395,7 +395,9 @@ S-04.02.x, S-04.03.x, Q-13..Q-15, B-09/B-10) and `docs/quality-requirements.md` 
 - **node-pg-migrate transaction claim: corrected.** The run uses one transaction for all pending migrations (the tool's
   default); nothing depends on it.
 - **Reference data as a migration: rejected.** Reference data is a separate idempotent script (QR-19), not a migration.
+- **Operator's design review (PR #141): corrected.** The reason given for rejecting Kysely said it "adds a codegen step". Kysely does not need one: its schema types can be written by hand, and the alternative used `kysely-codegen` only as an option. The rejection now rests on the extra builder layer and the TypeScript migrations. The decision is kept, as the operator agreed.
 
 ## Change log
 
 - Created in the design pull request.
+- Design review round 1 (operator, PR #141, before approval): the reason for rejecting Kysely corrected: it does not need a code-generation step ("Kysely doesn't require a codegen step: you can write the schema type by hand."); the decision is kept.

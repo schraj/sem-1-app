@@ -1,6 +1,7 @@
 # System design: Staff Development Seminars (rewrite)
 
-Status: proposed in the design pull request; not yet reviewed by the operator.
+Status: proposed in the design pull request; operator's review round 1 (changes requested) answered, waiting for his
+next review.
 True at: requirements as published (`requirements/requirements.json`, commit `b685ec2` of this repository); legacy
 commit `cd6344d` of `schraj/seminars-legacy`.
 
@@ -35,6 +36,8 @@ Fixed by the operator (not decisions):
 - Nothing is deployed in this run. CI is GitHub Actions on GitHub-hosted `ubuntu-latest`. Locally, Docker runs
   PostgreSQL and a mail catcher (Mailpit).
 - One Playwright suite runs against legacy and against the new application through a driver per application.
+- Directed by the operator in the design review (PR #141, round 1): React Router as the React framework, with domain
+  logic kept apart from page logic so that pages can reuse it (DR-02); new addresses with no `.php` (DR-11).
 
 No organization standards are given (section 11).
 
@@ -44,10 +47,10 @@ The whole of legacy is the build scope. Every epic is built:
 
 | Epic | Features | Built by (parts, section 4) |
 |---|---|---|
-| E-01 Signing in and out | F-01.01 sign in, F-01.02 sign out, F-01.03 signed-in state | `server/auth`, `web/pages/SignIn`, layout header |
-| E-02 Finding a seminar | F-02.01 list | `server/seminars`, `web/pages/List` |
-| E-03 Booking a place | F-03.01 form and rules, F-03.02 mail, F-03.03 cancel | `server/booking`, `server/mail`, `server/cancel`, `web/pages/Booking`, `web/pages/Cancel` |
-| E-04 Running the service | F-04.01 settings and configuration, F-04.02 administration by database, F-04.03 failure and every page | `server/config`, `server/settings`, scripts, error handling, headers, health |
+| E-01 Signing in and out | F-01.01 sign in, F-01.02 sign out, F-01.03 signed-in state | `server/auth`, routes `sign-in` and `sign-out`, the header in `app/root.tsx` |
+| E-02 Finding a seminar | F-02.01 list | `server/seminars`, route `list` |
+| E-03 Booking a place | F-03.01 form and rules, F-03.02 mail, F-03.03 cancel | `server/booking`, `server/mail`, `server/cancel`, routes `seminar`, `bookings`, `cancel` |
+| E-04 Running the service | F-04.01 settings and configuration, F-04.02 administration by database, F-04.03 failure and every page | `server/config`, `server/settings`, `server/http`, scripts, the error boundary in `app/root.tsx` |
 
 All 74 stories are in scope. The quality requirements QR-01 to QR-24 are answered by the statements in section 16;
 the trace (`docs/trace.md`, stage 9) lists the tests that hold each.
@@ -64,65 +67,78 @@ without seeing the others), the attack on them, and how the attack's findings we
 | Rank | Record | Decision | Chosen |
 |---|---|---|---|
 | 1 | [DR-01](decisions/DR-01-cancel-link.md) | How the cancel link identifies and protects a booking | random token, only its hash stored |
-| 2 | [DR-02](decisions/DR-02-application-shape.md) | Shape of the application | React rendered on the server, native forms, hydrated in the browser |
+| 2 | [DR-02](decisions/DR-02-application-shape.md) | Shape of the application | React Router framework mode, rendered on the server and hydrated, document-level forms and links, domain logic in server-only modules |
 | 3 | [DR-03](decisions/DR-03-data-access.md) | Data access and migrations | `pg` + hand-written SQL + node-pg-migrate SQL files |
-| 4 | [DR-04](decisions/DR-04-server-framework.md) | Server framework | Express 5 |
+| 4 | [DR-04](decisions/DR-04-server-framework.md) | Server framework | Express 5, hosting React Router |
 | 5 | [DR-05](decisions/DR-05-sessions-and-passwords.md) | Sessions and passwords | server session in PostgreSQL (`express-session` + `connect-pg-simple`), argon2id |
 | 6 | [DR-06](decisions/DR-06-booking-concurrency.md) | Booking under concurrent requests | seminar row lock in one transaction + partial unique index |
 | 7 | [DR-07](decisions/DR-07-confirmation-mail.md) | Sending the confirmation mail | in the request after commit, nodemailer SMTP, raw message, no retry |
 | 8 | [DR-08](decisions/DR-08-settings-and-administration.md) | Settings, reference data, administration | settings table read per request; SQL administration; reference-data script |
 | 9 | [DR-09](decisions/DR-09-dates-and-time-zone.md) | Dates and the site time zone | Luxon in one module, one application clock |
 | 10 | [DR-10](decisions/DR-10-sign-in-attempt-limit.md) | Sign-in limit beyond the account lock | `rate-limiter-flexible` on PostgreSQL, failures per client address |
-| 11 | [DR-11](decisions/DR-11-addresses.md) | Addresses | legacy's addresses and reading rules |
+| 11 | [DR-11](decisions/DR-11-addresses.md) | Addresses | new addresses without `.php`; legacy's reading rules for `next` and the seminar number |
 | 12 | [DR-12](decisions/DR-12-test-data-setup.md) | Test data setup on the new application | legacy's sample data + test-only routes behind a switch |
 | 13 | [DR-13](decisions/DR-13-styling.md) | The one styling approach | Pico CSS classless, unmodified |
 
 Not decisions (fixed by the constraints): the language, React, Node, PostgreSQL, Playwright for the parity suite,
-GitHub Actions.
+GitHub Actions. Directed by the operator in the design review: React Router (DR-02) and addresses without `.php`
+(DR-11); the records keep the alternatives and say what the direction costs.
 
 ## 4. Parts and boundaries
 
-One repository, npm workspaces, Node 26 (pinned in `.nvmrc`), TypeScript in strict mode everywhere.
+One repository and one npm package, Node 26 (pinned in `.nvmrc`), TypeScript in strict mode everywhere. React
+Router 8 in framework mode (DR-02; spike S4 checked 7.18 and 8.5), hosted in Express 5 (DR-04).
 
 ```
-apps/
-  server/            Express 5 application (the only process)
-    src/
-      config/        reads and validates the environment once at start (the only reader of process.env)
-      db/            pg pool, type parsers, withTransaction, one repository module per table the application owns
+server/              everything that runs only on the server; every module the pages import ends in .server.ts,
+                     so the build fails if a page pulls one into the browser
+  main.ts            starts Express: the middleware below, then React Router's request handler
+  config/            reads and validates the environment once at start (the only reader of process.env)
+  db/                pg pool, type parsers, withTransaction, one repository module per table the application owns
                      (accounts, seminars, signups, settings; the session and limiter tables belong to their libraries)
-      time/          Luxon wrapper and the application clock (the only importer of Luxon)
-      settings/      per-request settings load
-      auth/          sign-in, lock rule, address limiter, sign-out, session setup, password hashing
-      seminars/      list
-      booking/       booking page and the booking transaction
-      mail/          compose the confirmation, send it, relay health
-      cancel/        cancel page, token generation and lookup
-      http/          slash normaliser, headers, request log, cross-site check, render helper, error handler,
-                     not-found, health, static files
-      testSupport/   test-only routes (mounted only when switched on)
-    scripts/         migrate, reference-data, sample-data, set-password
-    migrations/      .sql files (node-pg-migrate)
-    test/            unit and integration tests (vitest)
-  web/               React components shared by server rendering and browser hydration
-    src/
-      Document.tsx   the whole <html> document: head, header (signed-in box), main, footer
-      pages/         SignIn, List, Booking, Cancel, ServerError, NotFound
-      client.tsx     the browser entry: hydrateRoot(document, …) from the embedded props
-    vite.config.ts   builds client.tsx and links the stylesheet
+  time/              Luxon wrapper and the application clock (the only importer of Luxon)
+  settings/          per-request settings load
+  auth/              sign-in, lock rule, address limiter, sign-out, password hashing
+  seminars/          the list
+  booking/           the booking page data and the booking transaction
+  mail/              compose the confirmation, send it, relay health
+  cancel/            token generation, lookup and cancelling
+  http/              Express middleware: security headers and the per-request nonce, slash redirect, request log,
+                     cross-site check of every form submission (before React Router's own origin check), session
+                     (express-session) and the session API handed to React Router, static files, health
+  testSupport/       test-only routes (mounted only when switched on)
+app/                 the React Router application: pages only
+  root.tsx           the whole document: head, header (signed-in box), main, footer; the error boundary; the root
+                     middleware that turns a database failure into the bare sentence of A21 (with the error hook in
+                     entry.server.tsx), for pages and their data requests alike
+  routes.ts          the route table (section 6.1)
+  routes/            one module per page: list, sign-in, sign-out, seminar, bookings, cancel; each loader or action
+                     reads the request, calls one domain function from server/, and returns what the page shows
+  entry.server.tsx   renders the document with the request's nonce
+  entry.client.tsx   hydrates the document
+scripts/             migrate, reference-data, sample-data, set-password
+migrations/          .sql files (node-pg-migrate)
+test/                unit and integration tests (vitest)
 e2e/                 Playwright parity suite: specs/, drivers/legacy, drivers/new, pending/, lint/, targets.json
 ci/                  scripts the pipeline runs (comparison, red-main, culprit search, tiers)
 docs/                this document, decisions, requirements views, records the run produces
 ```
 
 Boundaries:
-- **Only `apps/server` talks to PostgreSQL, the mail relay and the environment.** The browser receives HTML, one
-  script and one stylesheet; it calls no API.
-- **`apps/web` holds no data access and no rules.** Its components take props and render; the same props are
-  rendered on the server and hydrated in the browser (DR-02).
-- **Inside the server, each route handler** reads the request, calls one feature function (`signIn`, `book`,
-  `openCancel`, `confirmCancel`, `listSeminars`), and renders a page with the result. Rules live in the feature
-  functions; SQL lives in `db/`; time lives in `time/`; mail lives in `mail/`.
+- **Domain logic is apart from page logic** (the operator's direction, DR-02). The rules for signing in, booking,
+  cancelling and listing, and all data access, live in `server/` as plain functions (`signIn`, `signOut`,
+  `listSeminars`, `seminarForBooking`, `book`, `openCancel`, `confirmCancel`) that take values and return results.
+  They know nothing of React, routes or requests, so any page, script or test can call them. A route module only
+  reads the request, calls one domain function, and renders or redirects (A37).
+- **Only `server/` talks to PostgreSQL, the mail relay and the environment.** The browser receives HTML, React
+  Router's scripts and one stylesheet; every form and link is a whole-page request, and the browser calls no API of
+  its own (A31).
+- **Pages hold no rules and no data access.** Components render what their loader or action returned; the same data
+  is rendered on the server and hydrated in the browser.
+- **Express does what is the same for every request** (DR-04): headers, nonce, slash redirect, request log, cross-site
+  check, session, static files, health and test routes. Loaders and actions reach the session only through the session API in React
+  Router's load context (current account, sign in with a new session id, sign out).
+- **Time lives in `time/`; SQL in `db/`; mail in `mail/`; the environment in `config/`.**
 - **The e2e suite** sees each application only through a browser and the mail catcher (and, on the new application,
   the test-only routes for setup).
 
@@ -161,27 +177,40 @@ Scripts (section 14 lists what is not built):
 
 ### 6.1 Pages and forms (HTTP)
 
-Addresses are legacy's (DR-11). Before routing, repeated slashes in the path are collapsed, so `//cancel.php` is
-`/cancel.php`. A number is read from the request as legacy reads it: from a cookie of that name, else the submitted
-form, else the address; its leading digits are the number (`8abc` is 8; no digits is 0).
+Addresses are the new application's own, with no `.php` (DR-11, directed by the operator). A path with repeated
+slashes is redirected (308) to the same path with single slashes, so the mailed link `<site address>//cancel?token=…`
+that legacy's shipped site address produces still opens the cancel page. The seminar number is read from the path on the booking
+page and from the form body only on a booking submission, by its leading digits as legacy reads a number (`8abc` is 8;
+no digits is 0); legacy's cookie `id` and the form-over-address precedence no longer apply (section 14). The
+destination `next` is read as legacy reads it: from a cookie of that name, else the submitted form, else the address.
 
-| Method and address | Sign-in | What it does | Stories |
-|---|---|---|---|
-| `GET /`, `GET /index.php` | no | the list of seminars from today in the site zone, by date then title (byte order) | F-02.01 |
-| `GET /login.php?next=` | no | the sign-in form carrying the destination | S-01.01.10 |
-| `POST /login.php` | no | a sign-in attempt; success: `302` to the destination; failure: the form again with the one message | S-01.01.01-08, S-01.01.11 |
-| `GET /logout.php` | no | signs out and `302` to the list, as legacy (no cross-site protection, S-01.02.01) | S-01.02.01 |
-| `GET /signup.php?id=` | yes | the booking page for the seminar, or closed message, or `302` to the list for an unknown seminar | S-03.01.01-04 |
-| `POST /signup.php` (id in the form body) | yes | a booking attempt; the response is the result page itself (no redirect) | S-03.01.05-13, F-03.02 |
-| `GET /cancel.php?id=<token>` | no | the cancel question, or the not-found message | S-03.03.01, .03 |
-| `POST /cancel.php` (token in the form body) | no | cancels; the response is the result page itself; the token is read like legacy's booking number (cookie, form, address), see A11 | S-03.03.02-06 |
-| `GET /health` | no | `200` or `503` with a one-line JSON body naming each check | QR-21, A20 |
-| `/assets/…`, `/favicon.ico` | no | the client script, the stylesheet and the site icon, cacheable | QR-23, A30 |
-| `/__test/…` | no | test-only setup routes, only when `TEST_ROUTES=on` (DR-12) | QR-16, A16 |
-| anything else | no | `404` with a not-found page in the site's layout | S-04.03.10 |
+| Method and address | Sign-in | What it does | Legacy page | Stories |
+|---|---|---|---|---|
+| `GET /` | no | the list of seminars from today in the site zone, by date then title (byte order) | `/`, `/index.php` | F-02.01 |
+| `GET /sign-in?next=` | no | the sign-in form carrying the destination | `/login.php` | S-01.01.10 |
+| `POST /sign-in` | no | a sign-in attempt; success: `302` to the destination; failure: the form again with the one message | `/login.php` | S-01.01.01-08, S-01.01.11 |
+| `GET /sign-out` | no | signs out and `302` to the list, as legacy (no cross-site protection, S-01.02.01) | `/logout.php` | S-01.02.01 |
+| `GET /seminars/<number>` | yes | the booking page for the seminar, or the closed message, or `302` to the list for an unknown seminar | `/signup.php?id=` | S-03.01.01-04 |
+| `GET /seminars`, `GET /seminars/` | yes | `302` to the list (no seminar number, read as 0) | `/signup.php` (no `id`) | S-03.01.02 |
+| `POST /bookings` (number in the form body) | yes | a booking attempt; the response is the result page itself (no redirect) | `/signup.php` (POST) | S-03.01.05-13, F-03.02 |
+| `GET /bookings` | yes | `302` to the list (what a reload of a booking result asks for once the page has hydrated) | none | S-03.01.08 |
+| `GET /cancel?token=` | no | the cancel question, or the not-found message | `/cancel.php?id=` | S-03.03.01, .03 |
+| `POST /cancel` (token in the form body) | no | cancels; the response is the result page itself | `/cancel.php` (POST) | S-03.03.02-06 |
+| `GET /health` | no | `200` or `503` with a one-line JSON body naming each check | none | QR-21, A20 |
+| `/assets/…`, `/favicon.ico` | no | React Router's scripts, the stylesheet and the site icon, cacheable | none | QR-23, A30 |
+| `/__test/…` | no | test-only setup routes, only when `TEST_ROUTES=on` (DR-12) | none | QR-16, A16 |
+| anything else, legacy's `.php` addresses included | no | `404` with a not-found page in the site's layout | | S-04.03.10 |
 
-The booking and cancel forms post the identifier in the body, not the address, as legacy's do; that is why a
-booking submitted after the session has ended loses the seminar (S-01.03.03, B-07 kept).
+The sign-in form posts to its own address, `next` included, and carries `next` in a hidden field, so a refused
+attempt shows the form again with the destination, and so does a reload of it.
+
+React Router also answers each page's data request (`<address>.data`). These run the same loaders and actions, so
+they pass the same checks (sign-in, cross-site, limits, headers); the application's own pages never request them
+(A31).
+
+The booking and cancel forms post the identifier in the body, not the address, as legacy's do. That is why a booking
+submitted after the session has ended loses the seminar (S-01.03.03, B-07 kept): the sign-in destination is
+`/bookings`, and after signing in its GET goes to the list, as legacy's does.
 
 Wording, field labels, headings and titles are legacy's, word for word, as the stories quote them (A25).
 
@@ -189,7 +218,7 @@ Wording, field labels, headings and titles are legacy's, word for word, as the s
 
 Sent to the account's email address once per accepted booking, after the booking is committed. It is composed as a
 raw message with exactly legacy's header set (To, Subject, From, Content-Type `text/plain; charset=utf-8`), legacy's
-body text with CR LF line endings, and the cancel link `<site address>/cancel.php?id=<token>`. The site address is
+body text with CR LF line endings, and the cancel link `<site address>/cancel?token=<token>`. The site address is
 used as configured; legacy's shipped value ends in `/`, which yields legacy's double slash (B-15 kept). It is handed
 to nodemailer as a raw message with an explicit envelope (DR-07; spike S3).
 
@@ -220,7 +249,7 @@ Read once at start by `config/`, validated, and refused with a clear message whe
 
 Write-only JSON routes under `/__test/`; each refuses any name, email or title that does not start with `sem-1-`;
 none returns a page, a mail or the content of a record (DR-12). The set is fixed in stage 7 as specs need it; each
-route is listed in `apps/server/src/testSupport/README.md`. Expected: create an account, create a seminar dated
+route is listed in `server/testSupport/README.md`. Expected: create an account, create a seminar dated
 relative to the server's today, create a booking without mail, move a seminar's date.
 
 ## 7. Appearance
@@ -243,14 +272,14 @@ What legacy lacks and the new application adds, each with its statement:
 | Session fixation and replay | new session id at sign-in; server-side destroy at sign-out | A5 |
 | Session cookie | `HttpOnly`, `SameSite=Lax`, `Secure` on an https site address, no expiry | A6 |
 | Open redirect after sign-in (B-01) | only in-application paths are followed | A7 |
-| Cross-site actions (B-06, B-16) | `Origin` and `Sec-Fetch-Site` checks on every form post; sign-out stays an unprotected link as in legacy | A8 |
+| Cross-site actions (B-06, B-16) | `Origin` and `Sec-Fetch-Site` checks on every form submission, data requests included; sign-out stays an unprotected link as in legacy | A8 |
 | Cancelling other people's bookings (B-08) | unguessable token, only its hash stored; no referrer from the cancel page | A11 |
 | Secrets | required at start, never in the repository | A15 |
 | Test-only routes | off unless exactly `on` | A16 |
 | Links | from the configured site address only | A17 |
-| Headers (B-20) | CSP, no framing, no sniffing, no version banner, on every response | A18 |
+| Headers (B-20) | CSP, no framing, no sniffing, no version banner, on every response; React Router's inline scripts run only with the request's nonce | A18 |
 | Logs | no password, session id, token, query string or dietary note | A19 |
-| Internal files (B-21) | the application serves only its pages, `/health`, and `/assets` | A18, 6.1 |
+| Internal files (B-21) | the application serves only its pages (and their data requests), `/health`, `/assets`, `/favicon.ico`, and the test-only routes when switched on | A18, 6.1 |
 | Mail transport | STARTTLS when offered, refusal when required and not offered, authentication when configured | A24 |
 
 The residual risks are listed in section 12.
@@ -259,16 +288,17 @@ The residual risks are listed in section 12.
 
 **Local run.** `docker-compose -f compose.dev.yml up -d` starts PostgreSQL 17 and Mailpit. Then:
 - `npm ci`, then `npm run migrate`, `npm run reference-data`, and optionally `npm run sample-data`;
-- `npm run dev` starts the server with the client build in watch mode;
+- `npm run dev` starts Express with React Router's development build (Vite) in watch mode;
 - `npm test` runs unit and integration tests;
 - `npm run e2e:new` runs the suite against the new application.
 
 The README gives the commands and the seeded sign-in (`anna.berg@example.org`).
 
 **CI** (GitHub Actions, built in stage 6 with the `ci-pipeline` skill and the brief's "CI cost" and "CI tiers" rules):
-- `backend`: type-check, lint, unit and integration tests with PostgreSQL and Mailpit service containers.
-- `frontend`: type-check, build the client, render tests of the components.
-- `lint`: ESLint with the project rules (A32-A36), the spec lint with its fixture test.
+- `backend`: type-check, unit and integration tests of `server/` and of the routes through Express, with PostgreSQL
+  and Mailpit service containers.
+- `frontend`: the React Router production build, and render tests of the route components.
+- `lint`: ESLint with the project rules (A31-A37), the spec lint with its fixture test.
 - `e2e-new`: the new application started in the job (built, migrated, sample data loaded, `TEST_ROUTES=on`, the
   E2E sign-in limit), the suite in shards; starts at once beside the cheap jobs.
 - `e2e-legacy`: `schraj/seminars-legacy-env@v1` starts legacy; the specs that the rules select run serially (one
@@ -282,10 +312,10 @@ The README gives the commands and the seeded sign-in (`anna.berg@example.org`).
 | Level | Tool | Holds |
 |---|---|---|
 | Unit | vitest | pure rules: lock arithmetic, closing instant, date formats, note cut, number reading, destination check, token hashing, mail composition |
-| Integration | vitest + supertest against the Express app with real PostgreSQL and Mailpit or `smtp-server` | routes, transactions, concurrency, headers, logs, health, failures, configuration, scripts |
-| Lint | ESLint rules and a custom spec lint | where code may live and what it may call (A32-A36); spec and driver rules |
+| Integration | vitest + supertest against the Express app hosting the React Router build, with real PostgreSQL and Mailpit or `smtp-server` | routes and their data requests, transactions, concurrency, headers, logs, health, failures, configuration, scripts |
+| Lint | ESLint rules and a custom spec lint | where code may live and what it may call (A31-A37); spec and driver rules |
 | Parity E2E | Playwright, one spec file per feature, drivers per application | every story's acceptance criteria on both applications |
-| New-only E2E | Playwright | page titles and headings (QR-12), no failed stylesheet or image (QR-23), one header check (QR-20), hydration without console errors |
+| New-only E2E | Playwright | page titles and headings (QR-12), no failed stylesheet or image (QR-23), one header check (QR-20), hydration without console errors or CSP violations, no data request from any page (A31) |
 
 Test titles carry the ids they hold (`[A9]`, `[QR-09]`, `[S-03.01.08]`).
 
@@ -302,6 +332,10 @@ What parity cannot cover, and what holds it instead:
   spec would be needed.
 - **Headers, cookie flags, logs, hashing, reference data** (QR-08, QR-14 to QR-20, QR-22): legacy has none of them.
   Integration tests; the user-visible ones are listed as differences.
+- **Reloading a form's result** (S-03.01.08 AC4, S-03.01.11 AC4, S-03.03.03 AC3, S-01.01.02): once hydrated, React
+  Router turns the reload into a GET (spike S4). Specs reload only after the page has finished loading, on both
+  applications, so the new application's outcome is the hydrated one every time; it is an operator-directed
+  difference (section 14), and those specs' new-side results are listed as exceptions.
 - **Raw mail headers and envelope** (S-03.02.05): the parity mail spec compares what a reader sees and the header set;
   the envelope sender difference is a regression listed with the recommendation to keep it (#139).
 
@@ -314,7 +348,9 @@ vitest, Playwright, ESLint). Nothing here would block adopting a standard later.
 
 | Risk | Early sign |
 |---|---|
-| Server and client render differ (hydration mismatch), for example on dates or the signed-in box | the scaffold's smoke spec fails on any console error; spike S1 |
+| Server and client render differ (hydration mismatch), for example on dates or the signed-in box | the scaffold's smoke spec fails on any console error; spikes S1 and S4 |
+| A form or link without the whole-page setting starts client navigation, so behaviour depends on hydration timing | the lint rule of A31; the E2E check that no page makes a data request |
+| A React Router upgrade adds an inline script or changes reload or form behaviour | the E2E console check fails on a CSP violation; the reload parity specs |
 | `argon2` native module fails to install on a runner or a Mac | the scaffold's first CI run and first local `npm ci` |
 | nodemailer adds or changes headers on a raw message, or the relay refuses raw UTF-8 subjects | spike S3; the parity mail spec |
 | The per-address limit trips the E2E suite, or the E2E figure leaks into a default | E2E failures with the sign-in message; the QR-18 test asserts the defaults |
@@ -324,8 +360,9 @@ vitest, Playwright, ESLint). Nothing here would block adopting a standard later.
 | A database restart stops the process (an unhandled pool error) | an integration test restarts the database under the running app |
 | Staff behind one shared address are blocked by one person's failures | the blocked-address log line (A4); the README gives the SQL that clears an address |
 | Behind a TLS-terminating proxy without trusted proxies, the `Secure` cookie is never set | the start-up warning (A6) |
+| The database-unavailable sentence depends on React Router's error hook and root middleware, which a later version may change | the integration test of A21 on a page and on its data request |
 | Settings read per request become slow | request duration in the log; one indexed read per request |
-| A newcomer adds SQL, time or environment reads outside their module | the lint rules (A32-A36) fail |
+| A newcomer adds SQL, time or environment reads outside their module, or rules inside a route | the lint rules (A32-A37) fail |
 
 ## 13. Spikes
 
@@ -333,8 +370,9 @@ Built before approval on `spike/…` branches that are never merged; results are
 
 | Spike | Question | Effort limit | What each result changes |
 |---|---|---|---|
-| S1 `spike/ssr-hydrate` | Can Express render the whole document with React, embed props as JSON, and hydrate it from one same-origin script under a CSP with `script-src 'self'` and `style-src 'self'`, with native forms untouched and Pico linked? | 90 min | yes: DR-02 and DR-13 as written. No: hydrate a root element inside `body` and add the few layout rules Pico needs, recorded in DR-13 |
+| S1 `spike/ssr-hydrate` | Can Express render the whole document with React, embed props as JSON, and hydrate it from one same-origin script under a CSP with `script-src 'self'` and `style-src 'self'`, with native forms untouched and Pico linked? | 90 min | yes: DR-02 and DR-13 as written. No: hydrate a root element inside `body` and add the few layout rules Pico needs, recorded in DR-13. (Superseded for DR-02 by the operator's choice of React Router and spike S4.) |
 | S2 `spike/address-limit` | Do 127.0.0.1 and ::1 give two client addresses on the runner? What table does `RateLimiterPostgres` expect? How is a store failure told from a block? | 90 min | yes: QR-14's test as written in DR-10. No: a second listener on another loopback address, or a test-only key function |
+| S4 `spike/react-router` (added in the design review) | Can React Router framework mode, hosted in Express 5, behave like a classic server-rendered form application: document posts whose response is the result page, whole-page links, a strict CSP, the Express session, the bare database sentence? Does the current major behave the same? | 3 h | yes: DR-02 (c) and DR-04 as written. No on a point: list it as a difference, or run React Router without client scripts (DR-02's revisit) |
 | S3 `spike/mail-raw` | Does nodemailer send a raw message unchanged (legacy's header set, raw UTF-8 subject, CR LF, trailing empty line)? Does STARTTLS with a test CA and authentication work against `smtp-server`? | 90 min | yes: DR-07 as written. No: compose with nodemailer's normal API and list the header differences |
 
 Results: see section 13.1 (filled in when the spikes report).
@@ -356,7 +394,23 @@ Results: see section 13.1 (filled in when the spikes report).
   requests; native form posts navigate as documents with and without JavaScript; Pico classless applies to
   `body > main`. Gotchas adopted: React's production build hides most mismatch warnings, so the E2E console check
   records `onRecoverableError`; React `style` props are blocked by the CSP (none are used); streaming render would emit
-  inline scripts, so pages use `renderToString`. DR-02 and DR-13 stand.
+  inline scripts, so pages use `renderToString`. DR-02 and DR-13 stood. Superseded for DR-02 by React Router (design review round 1, spike
+  S4); its Pico finding still holds and S4 confirms it.
+- **S4 (`spike/react-router`, commit `0618393`, React Router 7.18.7): yes, with one limit.** 34 of 35 checks passed
+  with the production build: document posts render the result page; `reloadDocument` links and forms make whole-page
+  requests; the session reaches loaders and actions through a small API in the load context; Pico applies; no
+  console error and no CSP violation under `default-src 'self'; script-src 'self' 'nonce-…'; style-src 'self'`. The
+  limit: once the router has hydrated, a reload of a post's result sends a GET, not the post (the router replaces the
+  history entry); only a page without client scripts keeps the re-post, and with scripts omitted all 33 applicable
+  checks pass. Adopted from the gotchas: the slash path is redirected (308), because a rewrite breaks hydration;
+  Express parses no form body before React Router; route discovery is set to `initial`, otherwise every page fetches
+  a manifest; React Router's inline scripts carry the per-request nonce; its development build writes error messages
+  into the page, so CI and E2E use the production build. Follow-up (commit `1e38b7f`): React Router 8.5.3 gives the
+  same answers on every point (DR-02 takes the current major, 8); the load context is a typed context provider, whose
+  keys the Express host must share with the built application. React Router's own origin check refuses a foreign
+  `Origin` with a plain-text 400 before any middleware runs, so the cross-site check (A8) sits in Express before
+  React Router and answers in plain text. The database-unavailable sentence (A21) is produced in one place for pages
+  and data requests: the error hook marks the request and a root middleware replaces the response.
 - **S2 (`spike/address-limit`, commit `8d7de57`; runner run 47751713766): yes.** With the server on `::`, connections
   over 127.0.0.1 and ::1 arrive as two client addresses on macOS and on `ubuntu-latest`; 127.0.0.2 works only on Linux.
   `RateLimiterPostgres` with `tableCreated: true` expects `key varchar(255) primary key, points integer not null
@@ -390,6 +444,17 @@ Fixed, each a difference listed in `docs/differences.md` with its kind (the defe
 | B-21 internal files served (section 6.1) | exposes the schema and the database path | `legacy-bug` |
 | Control characters in the sender setting (A29) | the setting could add mail headers | `unobservable-fix` |
 
+Directed by the operator in the design review (PR #141), each listed in `docs/differences.md` as a regression with
+the operator's direction quoted and taken to the owner decisions, because no allowed kind covers them:
+- the new addresses: legacy's `.php` addresses answer "not found"; the seminar number is read only from the path
+  (booking page) or the form (submission), so legacy's cookie `id` and its form-over-address precedence no longer
+  apply (S-03.01.02 AC4, AC5) (DR-11);
+- once a page has hydrated, reloading a booking, cancel or sign-in result sends a GET instead of the form again:
+  every booking result (confirmation, closed, full, duplicate) reloads as the list (legacy repeats the attempt, so
+  a confirmation reloads as "You already have a place"); a cancel result reloads as "could not be found" (as legacy's
+  second confirmation); a refused sign-in reloads as the form with the destination and no message (legacy: another
+  counted attempt). Nothing is booked, cancelled or counted by the reload (DR-02).
+
 Not fixes, listed as regressions with a recommendation: the administrator's SQL (the seminar date column, timestamps
 instead of epoch numbers, `password_hash` set by the password script, empty text instead of `NULL` for optional
 columns; #138), the mail envelope sender (#139).
@@ -401,7 +466,7 @@ B-13, B-15, B-17, B-18, B-22, inactive accounts signing in (Q-01), the account l
 
 | Assumption | Item |
 |---|---|
-| "React in front" is met by React rendered on the server and hydrated in the browser | #136 (answer-soon) |
+| "React in front" is met by React Router rendering on the server and hydrating in the browser (the operator chose React Router in the design review) | #136 |
 | The B-10 fix is classed `unobservable-fix` (proposed; open) | #137 |
 | Seminar dates are real dates; malformed SQL inserts are refused | #138 |
 | The mail envelope sender is the configured sender; an empty sender gives a null envelope | #139 |
@@ -429,9 +494,10 @@ kind of test that will hold it; the trace names the tests. **[commitment]** mark
 
 - **A1 [commitment] Booking needs a signed-in session; nothing else does.** A request to the booking page or a booking
   submission without a valid session is answered, before anything about the seminar is read, with a redirect to
-  sign-in. For a page request, the destination is that booking page. A submission is not processed. In both cases the destination is the address that was requested, as legacy builds
-  it; the booking form posts to an address without the seminar number, so after signing in a member whose session
-  ended lands on the list, as in legacy (S-01.03.03). The list, sign-in, sign-out, the cancel page and
+  sign-in. A submission is not processed. In both cases the destination is the address that was requested, as legacy
+  builds it: for a page request, that booking page; the booking form posts to an address without the seminar
+  number, so after signing in a member whose session ended lands on the list, as in legacy (S-01.03.03). A page's
+  data request is refused alike, with the page's own address as the destination. The list, sign-in, sign-out, the cancel page and
   health need no session. Check: integration, parity.
 - **A2 [commitment] A sign-in succeeds only when all of these hold.** The address is not blocked (A4). The email,
   trimmed of the characters legacy trims (space, tab, line feed, carriage return, NUL, vertical tab) and with ASCII
@@ -478,9 +544,9 @@ kind of test that will hold it; the trace names the tests. **[commitment]** mark
   to the list (B-01 and B-02 fixed). Legacy's other outcomes are kept: an empty destination redirects to the empty
   address, and a destination sent as a list redirects to `Array`. Check: unit, integration, parity.
 - **A8 [commitment] Another site cannot sign a member in, book or cancel for them.** A form submission (sign-in,
-  booking, cancel) is refused with no effect when it carries an `Origin` header that is not exactly the origin of the
+  booking, cancel, whether sent as a page or as a data request) is refused with no effect when it carries an `Origin` header that is not exactly the origin of the
   configured site address (`null` included), or a `Sec-Fetch-Site` header of `cross-site` or `same-site`. A refusal is
-  answered with status 403 and the complete error page of A22. A submission with neither header (an old browser) is
+  answered with status 403 and a one-line plain-text message, before any page code runs; nothing else is shown. A submission with neither header (an old browser) is
   accepted; the session cookie is `SameSite=Lax` besides (A6). The application logs the configured origin at start,
   and the README warns that the application must be reached at the configured site address. Sign-out stays a plain
   link, as in legacy (S-01.02.01). Check: integration.
@@ -498,7 +564,8 @@ kind of test that will hold it; the trace names the tests. **[commitment]** mark
   lock longer than DR-06's figure ends in the error page of A22. Every exit ends the transaction. Check: unit,
   integration, parity.
 - **A11 [commitment] Only the holder of a booking's link can see or cancel it.** Each booking gets a random token of
-  the size set in DR-01, drawn when it is stored. Only a one-way hash of the token is stored; the clear token is
+  the size set in DR-01, drawn when it is stored. The mailed link is the configured site address followed by the
+  cancel page's address with the token (DR-11). Only a one-way hash of the token is stored; the clear token is
   written only into the mail and into the cancel page sent to whoever presents it. The cancel page reads the value
   from its address; the confirmation reads it from the submitted form only (legacy's cookie `id`, its precedence and
   its leading-digit reading no longer apply, as part of the B-08 difference). The value is matched by the hash of the
@@ -530,17 +597,20 @@ kind of test that will hold it; the trace names the tests. **[commitment]** mark
   Check: integration, lint.
 - **A17 [commitment] Links come from the configured site address only.** Every absolute link the application writes,
   including the cancel link in the mail, is built from the configured site address and never from any request header
-  (`Host`, `X-Forwarded-Host`, `Origin`). Check: integration.
+  (`Host`, `X-Forwarded-Host`, `Origin`). A redirect within the application (after sign-in, after sign-out, for repeated
+  slashes, to the list) names a path only. Check: integration.
 - **A18 [commitment] Every response carries the security headers.** Every response, including pages, redirects, error
   and not-found pages, static files, health and test routes, carries a content security policy that allows only
   same-origin scripts, styles, images, forms and connections, forbids framing, objects and base changes, and allows no
-  inline script or style. It also carries a framing ban and `X-Content-Type-Options: nosniff`, and no header naming
-  server software or versions (B-20). Pages are marked not to be stored (`no-store, no-cache`); assets may be cached. Check:
+  inline style and no inline script except those carrying a nonce drawn afresh for each response. It also carries a framing ban and `X-Content-Type-Options: nosniff`, and no header naming
+  server software or versions (B-20). The one exception is the local development server, whose policy also allows its
+  live-reload connection; it never runs in CI, E2E or the example configuration. Pages are marked not to be stored (`no-store, no-cache`); assets may be cached. Check:
   integration, E2E.
 - **A19 [commitment] The log never holds secrets or personal notes.** The application writes one line per request
   (method, path without its query string, status, duration) and one per error, including a mail that could not be
   sent, to standard output. No line contains a password, a session identifier or cookie, a cancel token, a query
-  string or a dietary note. Beyond the records the pages create, the application keeps only session rows (until the
+  string or a dietary note. What a page or its data request sends to the browser holds only what that page shows or
+  submits: never a password hash, another booking's token or another member's data. Beyond the records the pages create, the application keeps only session rows (until the
   session ends) and failed-sign-in counts per client address (until their window ends). Check: integration.
 
 ### Availability and failure
@@ -571,7 +641,8 @@ kind of test that will hold it; the trace names the tests. **[commitment]** mark
   - titles of the form `<page> - <site name>`, and one main heading per page with legacy's wording;
   - labels tied to their fields;
   - the list as a table with column headings;
-  - the response to a booking or cancel submission is the result page itself, so a reload re-sends it.
+  - the response to a booking or cancel submission is the result page itself, not a redirect; what a reload of
+    that page does is the difference listed in section 14.
 
   Check: parity, E2E.
 - **A26 [commitment] One site time zone governs every date.** "Today" for the list, the closing instant and every
@@ -591,10 +662,12 @@ kind of test that will hold it; the trace names the tests. **[commitment]** mark
   small site icon, both served from the application's own origin; the browser's default icon address answers with
   that icon. No stylesheet or image request a page makes fails, the icon's included. Check: E2E.
 
-### Builder's choices (recorded for newcomers; not commitments)
+### Builder's choices (recorded for newcomers; not commitments, except A31 and A37, which carry the operator's direction)
 
-- **A31 Pages are rendered by the server and hydrated, never driven, by the browser.** The browser script hydrates
-  the page it was sent. It makes no request of its own, intercepts no form, and changes no address. Check: lint, E2E.
+- **A31 [commitment] Pages are rendered by the server and hydrated, never driven, by the browser.** Every form
+  submission and every link is a whole-page request, answered with a whole page, before and after the scripts have
+  loaded. After hydration the browser makes no request of its own. The one outcome that differs once the scripts have
+  loaded is a reload of a form's result (section 14). Check: lint, E2E.
 - **A32 Every database query is parameterised and goes through one data-access layer.** Outside migrations and the
   scripts, nothing else issues a query; no query is built by joining strings. Check: lint.
 - **A33 Every write of more than one statement runs in one transaction that is always ended, through one shared way
@@ -604,8 +677,13 @@ kind of test that will hold it; the trace names the tests. **[commitment]** mark
 - **A35 Configuration is read in one place.** One part of the server reads the environment; the scripts use it too.
   Check: lint.
 - **A36 One way per problem.** Pages are rendered one way, errors are handled in one place, and request values are read
-  one way (the cookie-form-address order and leading digits where legacy uses them). Check: review, lint where
-  possible.
+  one way (the cookie-form-address order for `next`, and leading digits for a seminar number). Check: review, lint
+  where possible.
+- **A37 [commitment] Domain logic is apart from page logic (the operator's direction).** The rules of signing in, booking, cancelling and listing, and every
+  read or write of data, sit in server-only domain functions that take plain values and know nothing of pages,
+  routes or requests. A page's server code only reads the request, calls domain functions, and renders or redirects
+  with their results, holding no rule and no data access itself; a page's browser code imports no domain module, which fails the build. So two pages that
+  need the same rule call the same function. Check: lint, build.
 ### Which statements answer which quality requirement
 
 | QR | Statements | QR | Statements | QR | Statements |
@@ -628,9 +706,14 @@ The operator approves these statements and decisions. Everything else is the bui
   administrator's removals).
 - **Secrets and exposure:** A15, A16, A17, A18, A19.
 - **Availability:** A20, A21, A22, A23, A24.
-- **What a user sees:** A25, A26, A27, A28, A29, A30; DR-02 (pages and forms behave as legacy's); DR-11 (legacy's
-  addresses); DR-13 (one stylesheet, the new look).
+- **What a user sees:** A25, A26, A27, A28, A29, A30, A31, A37; DR-02 (React Router with whole-page forms and links: pages
+  and forms behave as legacy's except the reload difference of section 14); DR-11 (the new addresses, with legacy's
+  reading of `next` and of the seminar number); DR-13 (one stylesheet, the new look).
 
 ## Change log
 
 - Created in the design pull request.
+- Design review round 1 (operator, PR #141): React Router framework mode with domain logic apart from pages (sections
+  1, 2, 3, 4, 6.1, 6.4, 8, 9, 10, 12, 13, 14, 15, 17; A1, A8, A17, A18, A19, A25, A31 and A37 (both now
+  commitments), A36; DR-02, DR-04, DR-13's spike citation); new addresses without `.php` (sections 6.1, 6.2, 14; A11;
+  DR-11, DR-01); DR-03's reason about Kysely corrected; spike S4 added; spike S1 marked superseded for DR-02.

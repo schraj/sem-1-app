@@ -6,11 +6,11 @@ Chosen alternative: b.
 
 ## Decision
 
-Each booking gets a random, unguessable cancel token: 32 random bytes, which is 43 characters in the link. Only its SHA-256 hash is stored. The mailed link carries the token in place of the booking number, and anyone who holds the link can view and cancel that one booking without signing in, as in legacy.
+Each booking gets a random, unguessable cancel token: 32 random bytes, which is 43 characters in the link. Only its SHA-256 hash is stored. The mailed link carries the token where legacy's carried the booking number, and anyone who holds the link can view and cancel that one booking without signing in, as in legacy.
 
 ## Summary
 
-- **Chosen:** a 32-byte random token per booking (43 characters in the link), drawn when the booking is stored; only its SHA-256 hash is kept. The link keeps legacy's address and parameter (`/cancel.php?id=…`, DR-11).
+- **Chosen:** a 32-byte random token per booking (43 characters in the link), drawn when the booking is stored; only its SHA-256 hash is kept. The link is the configured site address followed by `/cancel?token=…` (DR-11).
 - **Costs:** one column and about 15 lines. A booking number or a guessed value now gives "could not be found" (a `legacy-bug` difference, B-08). A member whose mail was lost has no link, as in legacy (B-11). Sample bookings were never mailed, so specs that cancel first book through the pages.
 - **Rejected:** (a) as legacy keeps B-08, which loses and exposes data; (c) a signed link puts every link behind one shared secret; (d) sign-in and ownership add a sign-in step to every cancel and stop members who cannot sign in from cancelling.
 - **Revisit if** the owner answers Q-13 "require sign-in", or wants confirmations re-sent (a new token would be issued).
@@ -370,3 +370,4 @@ asymmetric. Neither alternative counts this work. **serious** for b and c (teste
 ## Change log
 
 - Created in the design pull request.
+- Design review round 1 (operator, PR #141, before approval): the link's address follows DR-11's new addresses (`/cancel?token=`); decision wording adjusted.

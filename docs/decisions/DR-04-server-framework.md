@@ -6,19 +6,20 @@ Chosen alternative: c.
 
 ## Decision
 
-The server is Express 5 with its conventional middleware:
-- `express-session`
-- `helmet`
-- `express.urlencoded`
-- `express.static`
-- one error handler
+The server is Express 5, hosting the React Router application through its Express adapter. Express middleware runs before React Router and does the work that is the same for every request:
+- security headers with the per-request nonce;
+- redirecting paths with repeated slashes;
+- the request log;
+- the cross-site check of form submissions, before React Router's own origin check;
+- `express-session`;
+- static files, health and the test-only routes.
 
 ## Summary
 
-- **Chosen:** Express 5, the most widely documented Node server. Errors in async handlers reach its one error handler, and it is the documented home of `express-session` with `connect-pg-simple` (DR-05).
-- **Costs:** middleware order is behaviour (headers first, error handler last; a test covers every route). Legacy's mailed links contain `//cancel.php`, so a first middleware collapses repeated slashes on the raw path string, not with the URL parser. Our own one-line request log leaves the cancel token out (QR-08).
-- **Rejected:** (a) no framework hand-writes a router, body parsing and sessions; (b) Fastify's pairing with `connect-pg-simple` is undocumented; (d) NestJS adds dependency injection no requirement needs, and session errors bypass its filter.
-- **Revisit if** the application grows to many routes with shared validation.
+- **Chosen:** Express 5 stays, as the host React Router's own Express adapter is made for (the operator asked whether it changes: it does not; its role narrows). Loaders and actions reach the session through a small session API in the load context (a typed context key in React Router 8) (sign in, sign out, current account), so there is one session mechanism.
+- **Costs:** middleware order is behaviour, so a test covers every route. Paths with repeated slashes (legacy's double slash in a mailed link) are redirected, not rewritten, because a rewrite breaks hydration (spike S4). Express must not parse form bodies before React Router. Links are never built from the request's address, which React Router derives from `Host`. A cross-site refusal is a plain-text 403, as React Router's own origin check answers in plain text before any page code (spike S4).
+- **Rejected:** (a) no framework hand-writes what Express does; (b) Fastify's pairing with `connect-pg-simple` is undocumented and React Router's adapter is for Express; (d) NestJS adds dependency injection no requirement needs.
+- **Revisit if** React Router's own middleware takes over sessions and headers in a later major.
 
 ## Read first in the briefing
 
@@ -424,7 +425,10 @@ Severity: fatal = cannot meet a requirement or constraint; serious = meets it on
   they are observable (S-01.01.11), and leading-digit reading is a small parser.
 - **C5 order is behaviour: adopted.** The headers middleware is registered first. A test checks the headers on every route,
   on 404 pages and on error pages.
+- **Operator's design review (PR #141), "if we use react router, does this need to change?": no.** Express 5 stays as the host of React Router's Express adapter; its routing role moves to React Router. Spike S4 adds two rules: paths with repeated slashes are redirected (308), not rewritten, because a rewrite breaks hydration; and form bodies are not parsed by Express. C1 and C3 above are superseded by these.
+- **Spike S4 follow-up (React Router 8, commit `1e38b7f`).** React Router's built-in origin check refuses a foreign `Origin` with a plain-text 400 before any middleware, so the cross-site check stays in Express, ahead of React Router, and answers 403 in plain text (A8). The database-unavailable sentence is produced by React Router's error hook and root middleware, not by Express (A21).
 
 ## Change log
 
 - Created in the design pull request.
+- Design review round 1 (operator, PR #141, before approval): asked whether React Router changes this ("if we use react router, as I specified in the other comment, does this need to change?"): Express stays, as the host of React Router's Express adapter; its routing role moves to React Router; Appendix C note added.

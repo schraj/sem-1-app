@@ -2,18 +2,22 @@
 
 Status: proposed, in the design pull request; not yet reviewed by the operator.
 
-Chosen alternative: a (amended: the same components are hydrated in the browser).
+Chosen alternative: c, React Router framework mode (directed by the operator in the design review), with document-level forms and links.
 
 ## Decision
 
-Every page is rendered on the server by React into a complete HTML document at its own address. Forms are plain HTML forms that post to the server, and the response to a post is the next page, as in legacy. The same React components are then hydrated in the browser from one script file, so React runs in front. The browser never routes, fetches data or submits forms by script.
+The application is a React Router framework-mode application (major version 8; spike S4 checked 7.18 and 8.5 with the same results), rendered on the server and hydrated in the browser, hosted in Express (DR-04).
+
+Every form and every link causes a whole-page request (`reloadDocument`), so the browser talks to the server as it does with legacy's pages. A form's response is the result page itself.
+
+Domain logic (the rules for signing in, booking and cancelling, and their data access) lives in server-only domain modules. Route loaders and actions call those modules and render the result, so the same rule serves every page that needs it.
 
 ## Summary
 
-- **Chosen:** Express renders each page with `react-dom/server` (`renderToString`); a Vite-built script hydrates the same components from props embedded as non-executable JSON. Forms are native posts; no client router, no JSON API. A reload of a confirmation re-sends the form, as in legacy (S-03.01.08, S-03.01.11); pages work without JavaScript. Spike S1 confirmed it under a strict CSP.
-- **Costs:** about 60 lines of render-and-hydrate glue, a client build, and a CSP that allows one same-origin script.
-- **Rejected:** (b) a single-page app cannot re-send a booking on reload and silently fixes B-18; (c) React Router framework mode submits by fetch once hydrated, so parity depends on timing; (a) as written puts no React in the browser.
-- **Revisit if** a story needs interactivity in the browser, or the operator reads "React in front" differently (#136).
+- **Chosen:** React Router, as the operator directed (PR #141): a route table with server loaders and actions, server rendering, hydration. Forms and links use `reloadDocument`, so there is no client-side navigation or fetch submission, every page and form outcome but a reload is the same before and after hydration, and inputs after a refusal behave as legacy's (B-18 kept). Domain modules are `.server.ts`, so the build fails if a page tries to pull one into the browser. Spike S4 confirmed it under a CSP with a per-request nonce.
+- **Costs:** once the client router has hydrated, reloading a booking or cancel result sends a GET instead of re-sending the form. Reloading a booking confirmation then shows the list, not legacy's "You already have a place", and nothing is booked either way. This is listed as an operator-directed difference. React Router's inline scripts need a per-request nonce. Its `.data` endpoints exist and are covered by the same checks.
+- **Rejected:** (a) plain React server rendering with hand-wired hydration would keep the reload behaviour (not tested in spike S1), but the operator asked for React Router; (b) a single-page app with a JSON API changes inputs, reloads and sign-out behaviour.
+- **Revisit if** the owner wants the reload behaviour back: React Router can run without client scripts (spike S4, all checks passed), at the cost of no React in the browser (#136).
 
 ## Read first in the briefing
 
@@ -364,7 +368,16 @@ Read: brief, DR-02-a/b/c, `requirements/requirements.md`, `docs/quality-requirem
 - **Spike S1 (after the attack): confirmed.** Whole-document server render and hydration under a strict CSP, with native forms
   untouched, works (spike `spike/ssr-hydrate`). Pages use `renderToString` (no streaming), and the E2E console check
   records React's recoverable errors.
+- **Operator's design review (PR #141): decision changed from (a, amended) to (c), React Router.** The operator commented: "Let's use react router. Still, domain logic should be separated from page logic so domain logic can be reused across pages." The findings of the attack on (c) are answered as follows:
+  - **Hydration race:** every form and link uses `reloadDocument`, so a submission is a document POST whether or not hydration has finished (spike S4: no `.data` request is made).
+  - **Reload behaviour lost:** confirmed by spike S4. Once the client router hydrates, a reload sends a GET. This is listed as an operator-directed difference, with the no-scripts option named in the record.
+  - **Inputs keep typed values:** not on document posts; the response is a fresh page.
+  - **QR-05 on client navigation:** there is no client navigation. Database failures are answered in one place, before rendering.
+  - **Second request model beside Express:** Express does cross-cutting work only, and sessions go through one API in the load context (DR-04).
+  - **Nonce plumbing:** spike S4 found the five inline scripts and confirmed the nonce covers all of them.
+  - **Domain separation:** domain logic lives in `.server.ts` modules; loaders and actions call them; pages only render.
 
 ## Change log
 
 - Created in the design pull request.
+- Design review round 1 (operator, PR #141, before approval): the operator directed React Router ("Let's use react router. Still, domain logic should be separated from page logic so domain logic can be reused across pages."); chosen alternative changed from a to c, with document-level forms and links and server-only domain modules; spike S4 added; Appendix C note added.

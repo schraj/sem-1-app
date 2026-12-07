@@ -2,20 +2,26 @@
 
 Status: proposed, in the design pull request; not yet reviewed by the operator.
 
-Chosen alternative: a.
+Chosen alternative: b (directed by the operator in the design review).
 
 ## Decision
 
-The new application answers at legacy's addresses and reads them as legacy does, including legacy's double slash in the mailed link: `/` and `/index.php`, `/login.php?next=`, `/logout.php`, `/signup.php?id=`, and `/cancel.php?id=` (where `id` now carries the cancel token).
+The new application uses its own addresses, with no `.php` and no legacy paths, as the operator directed:
+- `/` for the list;
+- `/sign-in?next=` and `/sign-out`;
+- `/seminars/<number>` for the booking page;
+- `/bookings` for the booking submission, with the seminar number in the form;
+- `/cancel?token=` for the cancel page, with the token in the form to confirm.
+
+Legacy's addresses are not answered.
 
 ## Summary
 
-- **Chosen:** the same paths and parameter names, so bookmarks, typed addresses and the specs' address checks are the same on both applications. Legacy's reading rules are kept for the seminar number (leading digits, so `8abc` is 8; cookie before form before address; sign-in first) and repeated slashes are collapsed. The cancel token is read from the address to open and from the form to confirm (part of B-08).
-- **Sign-out** stays a plain link with no protection, as legacy (S-01.02.01; B-06 kept for sign-out). Sign-in, booking and cancel posts are protected (QR-24).
-- **The cancel page** is sent with `Referrer-Policy: no-referrer`, and the request log leaves its query string out.
-- **Costs:** `.php` addresses in a Node application, explained in the README.
-- **Rejected:** (b) new addresses break bookmarks, a regression of no allowed kind; (c) new addresses with redirects still change the address bar.
-- **Revisit if** the owner wants new addresses (a later approved change, with redirects from the old ones).
+- **Chosen:** new, readable addresses, directed by the operator ("don't keep the legacy .php in the urls", PR #141). The booking form posts to `/bookings` with the seminar number in the form body, so, as in legacy, a booking sent after the session ended returns the member to the list (S-01.03.03). The seminar number in `/seminars/<number>` is read by its leading digits, as legacy reads it.
+- **Kept:** the parameter name `next`, its cookie precedence, the site-address-plus-path link (with legacy's double slash when the address ends in `/`), and sign-in before anything about the seminar is checked.
+- **Costs:** the addresses are a listed difference that is not one of the allowed kinds, so it goes to the owner decisions as operator-directed. Legacy bookmarks get "not found". Legacy's cookie `id` and its form-over-address precedence on the booking page no longer apply. The drivers map each page to its address on each application.
+- **Rejected:** (a) legacy's `.php` addresses, rejected by the operator; (c) new addresses with redirects from the legacy ones keep the `.php` paths answering, which the operator asked not to keep.
+- **Revisit if** the owner wants legacy bookmarks to keep working (add redirects, alternative c).
 
 ## Read first in the briefing
 
@@ -336,7 +342,14 @@ constraints, the defects rule and the parity-driver rules. Severity: fatal / ser
   these. Exposing the schema and the database path counts as exposing data, so it is listed as a `legacy-bug` with a
   legacy pin.
 - **Design attack F16 (reviewer): adopted.** The cancel token is not read from a cookie. It comes from the address on GET and from the form on POST, as part of the B-08 difference.
+- **Operator's design review (PR #141): decision changed from (a) to (b).** The operator commented on the design: "don't keep the legacy .php in the urls". The findings of the attack on (b) are answered as follows:
+  - **regression of no allowed kind:** listed in `docs/differences.md` as operator-directed, and carried to the owner decisions;
+  - **open-redirect with `/\`:** A7 already forbids it;
+  - **link builder drops a path in the site address:** the link is the configured address followed by the path, joined as text, not resolved with a URL parser;
+  - **`/seminars/8abc`:** read by its leading digits, as legacy reads the number;
+  - **drivers comparing addresses:** each driver maps a page to its own address, and specs assert the page, not the text of the address.
 
 ## Change log
 
 - Created in the design pull request.
+- Design review round 1 (operator, PR #141, before approval): the operator directed new addresses ("don't keep the legacy .php in the urls"); chosen alternative changed from a to b; Appendix C note added.

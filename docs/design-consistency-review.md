@@ -289,3 +289,31 @@ All 23 findings are adopted; none is rejected.
 | C21 | A11 and §8: the cancel page sends no referrer. |
 | C22 | A25: titles take the form `<page> - <site name>`, with one main heading per page in legacy's wording. |
 | C23 | §17 cites only what DR-03 states. A12 covers accounts and seminars as well. |
+
+## Round 1 revision (after the operator's review)
+
+A subagent that wrote none of the revision checked it against itself, the decision records, the requirements, the
+quality requirements and spike S4's results. 20 findings; each handled in the revision commit:
+
+| # | Finding | Handled |
+|---|---|---|
+| 1 | 6.4 still named `apps/server/...` | path corrected |
+| 2 | S1 row and result read as current for DR-02 | marked superseded by React Router and S4 |
+| 3 | DR-13 cited only S1 | cites S1 and S4 |
+| 4 | status line said "not yet reviewed" | updated |
+| 5 | A31 and DR-02 claimed nothing depends on hydration | qualified: only a reload of a form's result differs; specs reload after load |
+| 6 | DR-02 named "current major" untested | React Router 8; S4 follow-up checked 8.5 |
+| 7 | root middleware needs a flag in 7.x | moot under 8 (on by default); cross-site check moved to Express anyway |
+| 8 | A21 mechanism unproven, no risk | S4 follow-up proved the error hook + root middleware; risk added |
+| 9 | DR-04 omitted the database-unavailable answer | it now sits in React Router, not Express; section 4 says so |
+| 10 | DR-02 said "file routes" | "a route table" |
+| 11 | "calls one domain function" untrue | "calls domain functions, holds no rule or data access" |
+| 12 | loader data could leak more than the page shows | added to A19 |
+| 13 | A1 destination of a data request | the page's own address |
+| 14 | slash redirect's `Location` | A17: in-application redirects name a path only |
+| 15 | A18 false under the development server | exception named |
+| 16 | S-03.01.02 changes unlisted; `/seminars` gave 404 | listed in section 14; `/seminars` and `/seminars/` redirect to the list |
+| 17 | reload difference incomplete | every booking result, sign-in keeps `next`, story ids added |
+| 18 | DR-02 claimed (a) keeps reload untested | "would keep (not tested in S1)" |
+| 19 | DR-02 commitment held by a builder's statement | A31 and A37 are commitments |
+| 20 | change log and review log incomplete | both completed |
