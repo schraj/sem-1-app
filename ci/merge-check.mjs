@@ -3,7 +3,9 @@
 // status: 0 may merge, 1 may not (it prints why), 2 usage.
 //   node ci/merge-check.mjs <pull request number>
 // Checks, on the pull request's head commit:
-//   1. every check run has completed, none failed or was cancelled, and the required ones passed;
+//   1. every check run has completed, none failed or was cancelled, and the required ones passed; only the newest
+//      workflow run of each workflow on the head counts (a run that a newer run on the same commit replaced, as the
+//      pull-request concurrency group does when a label is added, leaves cancelled check runs that say nothing);
 //   2. the legacy job passed, every shard (it runs the whole legacy suite on every pull request; the brief's "Scope");
 //   3. the last scheduled run on main is green (none yet counts as green; a run that failed only on infrastructure,
 //      a failed step named "infra: …", does not count and the one before it decides); when it is red, only a pull
@@ -31,6 +33,15 @@ export const needsReviewerApproval = (files) => files.some((f) => isGate(f) || R
 export const besideGates = (files) => files.filter((f) => !isGate(f) && !COMPANIONS.some((c) => c.test(f)));
 /** Rule 1: the checks that must have passed on the head commit. */
 export const REQUIRED_CHECKS = ['backend', 'frontend', 'lint', 'e2e', 'parity', 'design-changes'];
+/** Rule 1: the head's check runs less those of a workflow run that a newer run of the same workflow on the head
+ * replaced. Check runs that belong to no workflow run (another app) are kept. */
+export function currentCheckRuns(checkRuns, workflowRuns) {
+  const newest = new Map();
+  for (const w of workflowRuns) if (!newest.has(w.workflow_id) || newest.get(w.workflow_id).id < w.id) newest.set(w.workflow_id, w);
+  const current = new Set([...newest.values()].map((w) => w.check_suite_id));
+  const superseded = new Set(workflowRuns.map((w) => w.check_suite_id).filter((id) => !current.has(id)));
+  return checkRuns.filter((r) => !superseded.has(r.check_suite?.id));
+}
 /** Rule 1, over the head's check runs: the latest run of each name; why it may not merge (empty when it may). */
 export function checkRunProblems(runs, head) {
   const latest = new Map();
@@ -64,7 +75,8 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
   const files = api(`repos/${repo}/pulls/${pr}/files?per_page=100`).map((f) => f.filename);
 
   // 1
-  const runs = api(`repos/${repo}/commits/${head}/check-runs?per_page=100`);
+  const runs = currentCheckRuns(api(`repos/${repo}/commits/${head}/check-runs?per_page=100`),
+    api(`repos/${repo}/actions/runs?head_sha=${head}&per_page=100`));
   const rule1 = checkRunProblems(runs, head);
   const latest = rule1.latest;
   why.push(...rule1.why);
