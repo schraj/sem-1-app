@@ -350,10 +350,13 @@ What parity cannot cover, and what holds it instead:
   Integration tests; the user-visible ones are listed as differences.
 - **Reloading a form's result** (S-03.01.08 AC4, S-03.01.11 AC4, S-03.03.03 AC3, S-01.01.02): once hydrated, React
   Router turns the reload into a GET (spike S4). Specs reload only after the page has finished loading, on both
-  applications, so the new application's outcome is the hydrated one every time; it is an operator-directed
-  difference (section 14), and those specs' new-side results are listed as exceptions.
+  applications, so the new application's outcome is the hydrated one every time; it is an `approved-change`
+  difference, approved by the owner on #197 (section 14). Only the booking reload shows a different outcome: its
+  legacy pin and a test of the new outcome are listed as exceptions. The cancel and sign-in reload specs assert what
+  both applications show, pass on both, and need no exception.
 - **Raw mail headers and envelope** (S-03.02.05): the parity mail spec compares what a reader sees and the header set;
-  the envelope sender difference is a regression listed with the recommendation to keep it (#139).
+  the envelope sender difference is an `approved-change`, approved by the owner on #197 (#139), and its specs on
+  both sides are listed as exceptions.
 
 ## 11. Fit with the organization's standards
 
@@ -467,8 +470,9 @@ Directed by the operator in the design review (PR #141) and approved by the owne
   (booking page) or the form (submission), so legacy's cookie `id` and its form-over-address precedence no longer
   apply (S-03.01.02 AC4, AC5) (DR-11).
 
-Directed by the operator in the design review (PR #141), each listed in `docs/differences.md` as a regression with
-the operator's direction quoted and taken to the owner decisions, because no allowed kind covers them:
+Directed by the operator in the design review (PR #141) and approved by the owner on #197
+(https://github.com/schraj/sem-1-app/issues/197#issuecomment-7489817736), listed in `docs/differences.md` as an
+`approved-change` (D-17) with the operator's direction quoted:
 - once a page has hydrated, reloading a booking, cancel or sign-in result sends a GET instead of the form again:
   every booking result (confirmation, closed, full, duplicate) reloads as the list (legacy repeats the attempt, so
   a confirmation reloads as "You already have a place"); a cancel result reloads as "could not be found" (as legacy's
@@ -477,7 +481,7 @@ the operator's direction quoted and taken to the owner decisions, because no all
 
 Not fixes, listed as regressions with a recommendation: the administrator's SQL (the seminar date column, timestamps
 instead of epoch numbers, `password_hash` set by the password script, empty text instead of `NULL` for optional
-columns; #138), the mail envelope sender (#139).
+columns; #138). Not a fix, an `approved-change` approved by the owner on #197: the mail envelope sender (#139).
 
 Kept although it looks wrong (the defects rule; #140): B-06 for sign-out, B-07, B-09, B-11 (except its wording: a
 failed send is said on the page, D-21; a member whose mail was lost still has no other way to cancel), B-12 (as a
@@ -758,4 +762,5 @@ The operator approves these statements and decisions. Everything else is the bui
 - After approval: B-10's kind set to `unobservable-fix` as the operator answered on #137 (sections 10, 14, 15); entry 1 of `docs/design-changes.md`.
 - After approval (part review, stage 9): no test-only routes (DR-14 replaces DR-12's routes; sections 3, 4, 6.1, 6.3, 6.4, 8, 9; A15, A16, A18), route components held by integration tests of the rendered HTML (sections 9, 10), the A31 browser check on both applications (section 10); entries 9, 10 and 11 of `docs/design-changes.md`.
 - After approval (part review, stage 9): section 6.1 names the two plain-text answers given before the pages (a missing asset, a client error); entry 12 of `docs/design-changes.md`.
+- After approval (answers round): the reload difference and the mail envelope sender are `approved-change` differences, approved by the owner on #197 (sections 10, 14); entry 13 of `docs/design-changes.md`.
 - After approval (answers round): the owner's decision on #197 (item 4, #196): redirects from legacy's three page addresses (sections 1, 3, 6.1, 14, 17; A17; A38 added; DR-15 replaces DR-11 in part); entry 15 of `docs/design-changes.md`.

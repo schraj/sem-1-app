@@ -369,6 +369,42 @@ test.describe("[S-03.01.08] One active place per person", { tag: ["@A10"] }, () 
       await cancelBookingsMailedAfter(driver, [helen], since);
     }
   });
+
+  // Reloading a confirmation once the page has loaded: legacy sends the booking form again; the new application asks
+  // for the list instead (D-17, approved by the owner on #197). Neither books a second place.
+  test("reloading the confirmation sends the booking again: the duplicate message, and nothing more is booked (D-17 pinned) @legacy-only", async ({ driver }) => {
+    const since = await driver.markMailbox();
+    try {
+      await driver.signInAs(fiona);
+      await driver.chooseSeminar(copyright.title);
+      await driver.submitBooking(uniq("e03"));
+      expect((await driver.readPage()).blocks).toContain(booked(fiona.email));
+      await driver.reloadPage();
+      const page = await driver.readPage();
+      expect(page.heading).toBe(copyright.title);
+      expect(page.blocks).toContain(DUPLICATE);
+      expect(await linksSince(driver, fiona, since)).toHaveLength(1);
+    } finally {
+      await cancelBookingsMailedAfter(driver, [fiona], since);
+    }
+  });
+
+  test("reloading the confirmation shows the seminar list, and nothing more is booked @new-only", { tag: ["@A25", "@A31"] }, async ({ driver }) => {
+    const since = await driver.markMailbox();
+    try {
+      await driver.signInAs(fiona);
+      const before = await placesShownFor(driver, copyright.title);
+      await driver.chooseSeminar(copyright.title);
+      await driver.submitBooking(uniq("e03"));
+      expect((await driver.readPage()).blocks).toContain(booked(fiona.email));
+      await driver.reloadPage();
+      expect((await driver.readSeminarList()).heading).toBe("Upcoming seminars");
+      expect(await placesShownFor(driver, copyright.title)).toBe(`${Number.parseInt(before, 10) - 1} left`);
+      expect(await linksSince(driver, fiona, since)).toHaveLength(1);
+    } finally {
+      await cancelBookingsMailedAfter(driver, [fiona], since);
+    }
+  });
 });
 
 test.describe("[S-03.01.09] Refusal when the seminar is full", { tag: ["@A10"] }, () => {
