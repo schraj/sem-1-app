@@ -1,6 +1,7 @@
-// The pure rules of booking: how a seminar number is read (S-03.01.02) and what is kept of the dietary note (A13, QR-02).
+// The pure rules of booking: how a seminar number is read (S-03.01.02), what is kept of the dietary note (A13, QR-02)
+// and when a seminar is full (A10).
 import { describe, expect, it } from "vitest";
-import { DIETARY_LIMIT_BYTES, dietaryNote, seminarNumber } from "../../server/booking/booking.server";
+import { DIETARY_LIMIT_BYTES, dietaryNote, isFull, seminarNumber } from "../../server/booking/booking.server";
 
 describe("[A25] [S-03.01.02] the seminar number", () => {
   it("is read as PHP's (int) reads it: its leading number, cut toward zero", () => {
@@ -59,5 +60,14 @@ describe("[A13] [QR-02] the dietary note", () => {
       expect(kept).not.toContain("�");
       expect(s.startsWith(kept)).toBe(true);
     }
+  });
+});
+
+describe("[A10] [S-03.01.09] when a seminar is full", () => {
+  it("[A10] is not full at capacity - 1 active bookings, and full at the capacity and past it", () => {
+    expect(isFull(3, 4)).toBe(false);
+    expect(isFull(4, 4)).toBe(true);
+    expect(isFull(5, 4)).toBe(true);
+    expect(isFull(0, 0)).toBe(true);
   });
 });

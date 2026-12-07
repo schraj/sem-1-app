@@ -102,10 +102,28 @@
   ref: "scratch at b9d1f71 (A9-app-check)"
 
 - number: A10
-  broke: "the capacity rule lets one more booking in (> capacity + 1)"
-  check: "test/integration/booking.test.ts (4 failed)"
+  broke: "the booking's capacity check back to legacy's > (count > capacity), isFull left alone"
+  check: "test/integration/booking.test.ts (5 failed: duplicate before full; refuses at capacity; cancelled not counted; twelve at once take 4; waiting list on at capacity)"
   result: bit
-  ref: "scratch at b9d1f71 (A10-capacity)"
+  ref: "the reviewer, PR #203 at c57d772, review 6227138410"
+
+- number: A10
+  broke: "isFull back to > (active > capacity)"
+  check: "test/integration/booking.test.ts test/unit/booking-rules.test.ts (6 failed: the same five and the isFull unit test)"
+  result: bit
+  ref: "the reviewer, PR #203 at c57d772, review 6227138410"
+
+- number: A10
+  broke: "the booking's capacity check back to > on a built application"
+  check: "e2e/specs/F-03.01-booking.spec.ts on the new target (1 failed: a seminar the list shows as Full refuses a booking with the full message, shows the form again and sends no mail @new-only)"
+  result: bit
+  ref: "the reviewer, PR #203 at c57d772, review 6227138410"
+
+- number: A10
+  broke: "the seminar's row is read without FOR UPDATE (refusing at the capacity)"
+  check: "test/integration/booking.test.ts (1 failed: twelve members booking a seminar of capacity 4 at the same moment take exactly 4 places; 10 taken)"
+  result: bit
+  ref: "the reviewer, PR #203 at c57d772, review 6227138410"
 
 - number: A10
   broke: "the seminar's row is read without FOR UPDATE, so concurrent bookings are not decided one at a time"
@@ -406,6 +424,12 @@
   check: "test/integration/booking.test.ts (2 failed)"
   result: bit
   ref: "scratch at b9d1f71 (A10-no-lock)"
+
+- number: QR-10
+  broke: "the seminar's row is read without FOR UPDATE (refusing at the capacity)"
+  check: "test/integration/booking.test.ts (1 failed: twelve members booking a seminar of capacity 4 at the same moment take exactly 4 places; 10 taken)"
+  result: bit
+  ref: "the reviewer, PR #203 at c57d772, review 6227138410"
 
 - number: QR-11
   broke: "idle limit 1500 s instead of 1440; httpOnly false; sameSite strict; secure false; disableTouch true (five breaks)"

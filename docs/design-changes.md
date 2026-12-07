@@ -279,6 +279,238 @@ On `main` as `ab32d0c` (the squash merge of PR #169); the commits named above ar
 - **Reviewer's class:** `same` (schraj-agentic-reviewer, PR #169 review 6221186682: it documents behaviour already built, `assetNotFound` and `errorHandler`, and changes no statement).
 - **Second reviewer's class:** second reviewer unavailable: Codex usage limit (`docs/second-reviewer-log.md`).
 
+## 13. The reload and the envelope sender are approved-change differences (commits `29553b2`, `5181c77`, merge `ac3f5ce`)
+
+- **Sections changed:** §10 ("What parity cannot cover": "Reloading a form's result" and "Raw mail headers and
+  envelope"), §14 (the paragraph on the operator-directed differences, and the sentence on the regressions not fixed);
+  the change logs of DR-02 and DR-07 (their decisions and summaries are unchanged). In commit `5181c77`, §10
+  ("Reloading a form's result") also says which reload specs are exceptions. The merge `ac3f5ce` of `main` (with
+  entry 14) keeps both entries' lines in DR-07's change log, this entry's first. No statement (A…) changes.
+- **What was approved, quoted:** §10: "it is an operator-directed difference (section 14), and those specs' new-side
+  results are listed as exceptions." and "the envelope sender difference is a regression listed with the
+  recommendation to keep it (#139)."; §14: "Directed by the operator in the design review (PR #141), each listed in
+  `docs/differences.md` as a regression with the operator's direction quoted and taken to the owner decisions, because
+  no allowed kind covers them:" and "Not fixes, listed as regressions with a recommendation: the administrator's SQL
+  (…; #138), the mail envelope sender (#139)."
+- **What is now:** the reload of a form's result (D-17) and the mail's envelope sender (D-19) are `approved-change`
+  differences (`docs/system-design.md` §10, §14; `docs/differences.md`, section approved-change). The behaviour built
+  is unchanged. Each legacy pin now runs in the suite as ` @legacy-only` beside a ` @new-only` test of the new
+  behaviour, with an `approved-change` exception entry for each (`e2e/parity-exceptions.yaml`):
+  `e2e/specs/F-03.01-booking.spec.ts` `[S-03.01.08]` "reloading the confirmation sends the booking again: the
+  duplicate message, and nothing more is booked (D-17 pinned) @legacy-only" and "reloading the confirmation shows the
+  seminar list, and nothing more is booked @new-only" (A25, A31); `e2e/specs/F-03.02-confirmation-mail.spec.ts`
+  `[S-03.02.05]` "the envelope sender is the web server's own account, not the configured sender (D-19 pinned)
+  @legacy-only" and "the envelope sender is the address in the configured sender @new-only" (A29). `e2e/pending/` is
+  empty. §10 now says that only the booking reload's specs are exceptions: the cancel and sign-in reload specs
+  assert what both applications show and pass on both, so they need no entry (the approved text said "those specs'
+  new-side results are listed as exceptions", which was not true of them; the reviewer on PR #200, review
+  6227036113). The new addresses (D-16) and the administrator's SQL (D-18) stay regressions here.
+- **Why, and who found it:** the owner on #197
+  (https://github.com/schraj/sem-1-app/issues/197#issuecomment-7489817736), answering #160: "count both as
+  `approved-change`. I do not want legacy's reload back."
+- **Reviewer's class:** `same` (schraj-agentic-reviewer, PR #200 review 6227036113: the built behaviour, every statement and commitment, and both decision records' decisions and summaries are unchanged; only the kind of the D-17 and D-19 differences changes, decided by the owner on #197, and the new-side behaviour is now also held by E2E tests).
+- **Second reviewer's class:** second reviewer unavailable: Codex usage limit (`docs/second-reviewer-log.md`).
+
+## 14. A23: the booking page says when the confirmation could not be sent (commit `86d045c`)
+
+- **Sections changed:** §16 A23 (a commitment; the mark kept), §6.2 (one sentence added), §14 (the list of kept
+  legacy behaviour: B-11's wording no longer kept); DR-07's change log (its decision and summary unchanged).
+- **What was approved, quoted:** A23: "The confirmation is sent once, after the booking is committed. If sending fails
+  or times out (timeouts: DR-07), the booking stands, the failure is logged, the member sees the same confirmation
+  page, and nothing is retried." §14: "Kept although it looks wrong (the defects rule; #140): … B-11, …".
+- **What is now:** A23: the confirmation is still sent once, after the commit, within DR-07's time limits, and the
+  result page is sent only once the relay has taken the mail or sending has failed. If sending fails, is refused or
+  times out, the booking stands, the failure is logged, nothing is retried, and the page says "Thank you, your place
+  is booked. The confirmation could not be sent to <email>." instead of legacy's claim that it was sent; when the
+  relay takes the mail the page is legacy's. The sender reports whether the relay took the mail
+  (`server/mail/confirmation.server.ts` `sendConfirmation`), the booking passes it on
+  (`server/booking/booking.server.ts`, `mailSent`), and the page words the result from it (`app/bookingPage.tsx`).
+  Tests: `test/integration/booking-mail-failure.test.ts` (relay's port closed, a silent relay, a relay refusing the
+  recipient, and a relay taking the mail with legacy's wording) and `test/integration/booking.test.ts` ("[A23] [QR-06]
+  keeps the booking and says the confirmation could not be sent when the relay refuses the mail; one log line, nothing
+  retried"). §14 keeps the rest of B-11: a member whose mail was lost has no other way to cancel. Listed as D-21
+  (`approved-change`) in `docs/differences.md`; QR-06 reworded to match.
+- **Why, and who found it:** the owner on #197
+  (https://github.com/schraj/sem-1-app/issues/197#issuecomment-7489817736), item 3 (#184, #190, B-11): "change the
+  wording of the page when sending fails, so it does not say a confirmation was sent. No other way to cancel in this
+  build."
+- **Reviewer's class:** `weaker` (schraj-agentic-reviewer, PR #199 review 6226887847: the approved commitment A23 promised the member "sees the same confirmation page" when sending fails, and that is no longer kept; decided by the owner on #197, item 3, so it stands and is listed as D-21). It is the owner's own decision, so no `design-change` question is opened.
+
+## 15. Redirects from legacy's three page addresses: DR-15 replaces DR-11 in part (commits `2da96d9`, `42f2c07`, `0e9d92a`, `9a1018c`)
+
+- **Sections changed:** §1, §3 (the decisions table: DR-15 added), §6.1 (the opening paragraph; three rows added; the
+  "anything else" row), §14 (the new addresses, now under their own paragraph: directed by the operator and approved
+  by the owner on #197, an `approved-change`, no longer among the regressions), §17 (A38, DR-15), statements A17 and A38 (new); new record DR-15;
+  DR-11's status line and change log.
+- **What was approved, quoted:**
+  - DR-11's decision: "Legacy's addresses are not answered."
+  - §6.1: "| anything else, legacy's `.php` addresses included | no | `404` with a not-found page in the site's layout
+    | | S-04.03.10 |".
+  - §14: "Directed by the operator in the design review (PR #141), each listed in `docs/differences.md` as a regression
+    with the operator's direction quoted and taken to the owner decisions, because no allowed kind covers them: - the
+    new addresses: legacy's `.php` addresses answer \"not found\"".
+  - A17: "A redirect within the application (after sign-in, after sign-out, for repeated slashes, to the list) names a
+    path only."
+- **What is now:** a GET or HEAD of `/index.php`, `/login.php` or `/signup.php` answers 301 to `/`, to `/sign-in` with
+  the query carried, or to `/seminars/<the last id as one encoded path segment>` (`/seminars` without one), before the
+  session (`server/http/legacyAddresses.server.ts`, mounted in `server/app.ts`). `/cancel.php`, `/logout.php`, other
+  legacy files and other spellings of the three paths answer 404 as before; a form sent to an old address gets the 405
+  failure page as before. New statement A38 [commitment]; A17 adds "from a legacy page address" to the redirects that
+  name a path only. DR-15 records the decision; DR-11's decision and summary are unchanged and its status line names
+  DR-15. Tests: `test/integration/legacy-addresses.test.ts` (12 tests, "[A38] …", failing before the change), and one
+  parity test per feature ("an old bookmark of …" in F-01.01 `[S-01.01.10]`, F-02.01 `[S-02.01.01]`, F-03.01
+  `[S-03.01.03]`), proven on legacy three times (2026-12-07T17:49:57Z, 17:49:59Z, 17:50:01Z,
+  `sem-1-runlog/legacy-runs.log`) and passing on the new application.
+  Commit `0e9d92a` merges `main` (PR #199) into this branch: in `docs/system-design.md` it keeps both main's A23, §6.2
+  and §14 wording (entry 14) and this entry's changes; it changes nothing else.
+  Commit `9a1018c` merges `main` (PR #200) into this branch: it keeps main's §10 and its change-log line (entry 13)
+  and this entry's changes; in §14, where entry 13 moved the reload difference out of the regressions, the reload
+  bullet now stands under its own sentence ("Directed by the operator in the design review (PR #141) and approved by
+  the owner on #197 …, listed in `docs/differences.md` as an `approved-change` (D-17) with the operator's direction
+  quoted"), since no regression is left in that paragraph; it changes nothing else.
+- **Why, and who found it:** the owner on #197 (item 4, #196;
+  https://github.com/schraj/sem-1-app/issues/197#issuecomment-7489817736): "yes, permanent redirects from the three
+  page addresses (list, sign-in, booking page). Old cancel links: leave as they are."
+- **Reviewer's class:** `stronger` (schraj-agentic-reviewer, PR #201 review 6226981836: decided by the owner on #197; it adds commitment A38, held by integration and parity tests, and extends A17 to the redirects, while everything an earlier commitment protected or tested stays protected and tested).
+- **Second reviewer's class:** second reviewer unavailable: Codex usage limit (`docs/second-reviewer-log.md`).
+
+## 16. Sign-in: the allowance per client address and account address, the password checked with no connection held, the count after a lock (commits `44a0d3e`, `803e650`, `b0edba8`, `e30947c`, `eb79f4e`)
+
+- **Sections changed:** §3 (decisions table: DR-10's row, DR-16 added), §5 (`sign_in_limits` notes), §6.3 (the
+  limit's row), §8 (the "Guessing passwords" row; a row for sign-in bursts), §12 (the shared-address risk replaced;
+  rows for guessing on one account and for the limiter table's growth),
+  §14 (the re-lock no longer kept), §15 (Q-02 and Q-04 rows), §17 (Access), statements A2, A3, A4 and A19; new record
+  DR-16; DR-10's status line and change log.
+- **What was approved, quoted:**
+  - DR-10's decision: "Failed sign-in attempts are also counted per client address in PostgreSQL by
+    `rate-limiter-flexible`. An address that passes the limit is refused with the same page and the same message as
+    any failed sign-in, and its password is not checked." DR-10's summary: "Staff behind one shared address share the
+    limit."
+  - A3: "The count is not cleared when the lock ends, so one more wrong password locks it again. Only a successful
+    sign-in, or an administrator, clears it. Attempts on one account are decided one at a time: an attempt reads the
+    count, verifies and records its outcome before the next attempt on that account reads the count, so a burst of
+    simultaneous attempts cannot try more passwords than the maximum allows."
+  - A4: "Failed sign-ins are limited per client address, also under concurrent attempts. Every attempt takes one unit
+    of the client address's allowance before any password is verified […] Once the allowance is used within the
+    window, the address's attempts are refused for the block period […] and one log line records that the address
+    was blocked (without the email)."
+  - A2: "The address is not blocked (A4). […] a refusal for a blocked address (A4) takes none, whatever the email."
+  - §14: "Kept although it looks wrong (the defects rule; #140): […] the account lock's re-lock behaviour (D-01, Q-02)."
+- **What is now:**
+  - **The key (weaker protection, decided by the owner).** The allowance (DR-10's figures, unchanged) is counted per
+    client address and typed account address together, the latter as A2 reads it and stored only as its SHA-256
+    (`server/auth/addressLimit.server.ts`, `allowanceKey`, `takeAttempt`). **What protection changed:** before, one
+    client address had one allowance in all, so a guesser at one address could make at most DR-10's number of failed
+    attempts in a window, across every account and unknown address together. Now each account address has its own
+    allowance from that client address: a guesser at one address can try many different accounts, each up to the
+    allowance (for an existing account the account lock of A3 still stops it at the maximum per lock), and unknown
+    addresses, each up to the allowance; and the guesses on one account may come from any number of addresses, with
+    no total per address. The `sign_in_limits` table now holds one row per client address and typed email in a
+    window (deleted when the window ends, A19). In exchange, one person's failures no longer close sign-in for everyone behind
+    the same address (#182). The owner decided this on #197, item 5: "change it. Limit by address and account together,
+    so one person cannot close sign-in for everyone behind an address." The log line now reads `sign-in refused:
+    address blocked for one account (<client address>)`, still without the email; the README's SQL clears one
+    account's block or every block from an address. Tests: `test/integration/sign-in-limit.test.ts` ("[A4] [QR-14] one
+    account's used-up allowance does not refuse another account's sign-in from the same client address", "[A4] [QR-14]
+    counts the account address as sign-in matches it: another letter case or spaces around it use the same allowance",
+    "[A4] [QR-14] limits an address that belongs to no account like any other: refused once its allowance is used",
+    and the existing A4 tests), `test/unit/sign-in-rules.test.ts` ("[A4] is the client address's key and the account
+    address together, the same for the address as sign-in matches it", "[A4] differs per account and per client
+    address, and holds no email text, whatever its length"), `test/integration/administration.test.ts` (the two README
+    lines).
+  - **Where the password is checked (#181).** The account is read and the password verified with no database
+    connection held; one short transaction then re-reads the account under its row lock and decides from what it holds
+    then: a lock that began meanwhile refuses the attempt (the right password too) without counting it; a password
+    changed meanwhile refuses without counting; otherwise a wrong password is counted from the re-read count and a
+    right one signs in (`server/auth/signIn.server.ts`, `signIn`; `server/db/accounts.server.ts`, `accountForSignIn`,
+    `lockAccount`). Attempts on one account are still decided one at a time, and the count stays exact: a burst ends at
+    exactly the maximum. What A3 said differently: in a burst, more passwords than the maximum may now be *verified*
+    at once, but only the maximum number are counted or answered as anything but the one failure message, so a burst
+    still cannot learn more than the maximum allows. Tests: `test/integration/sign-in-connections.test.ts` ("[A3] [A2]
+    holds no database connection while verifying, for the right password, a wrong one, an unknown address and a locked
+    account"; it failed on `94be9af` with one connection held and passes now), `test/integration/sign-in.test.ts`
+    ("[A3] a burst of simultaneous wrong passwords on one account counts no more than the maximum and stays locked",
+    "[A3] a burst of simultaneous wrong passwords one short of the lock counts exactly one, and the right password is
+    then refused", "[A3] a burst of the right password and seven wrong ones on an account one short of the lock signs
+    in at most once and ends locked"), `test/unit/sign-in-verifications.test.ts` ("[A3] verifies with no transaction
+    open, for every kind of attempt", "[A3] a lock that began while the password was verified refuses the right
+    password, and counts nothing", "[A3] a wrong password counts from the count as re-read under the lock, not as first
+    read", "[A3] a password changed while the old one was verified refuses the attempt and counts nothing", "[A3] an
+    account removed while the password was verified refuses the attempt").
+  - **The count after a lock (#4, Q-02).** A lock has ended when the count is at or above the configured maximum and
+    the configured minutes have passed since the last wrong password, or no time is recorded; the next wrong password
+    then counts as the first (`server/auth/signIn.server.ts`, `isLocked`, `countSoFar`). A locked account keeps the
+    wrong-password message (#197, item 6). **What protection changed:** under the approved A3 (legacy's rule), after
+    a first lock a guesser gets one wrong password per lock period, since each one locks again: about 96 guesses a day
+    per account. Now a guesser gets five per lock period, sustained: about 480 a day per account, and with the total
+    per address gone (above) from any number of addresses (from one address the allowance, 30 per 15 minutes, is
+    looser than the account lock, so the lock is the binding limit). It also makes a lock harder to keep up from
+    outside (five wrong passwords per lock instead of one). The owner decided this on #197, item 6: "clear the count
+    of wrong passwords when the lock ends." Listed as D-22 (`approved-change`). Tests: `test/integration/sign-in.test.ts` ("[A3]
+    [S-01.01.05] the count starts again from zero when the lock ends: four wrong and the right one sign in (D-22)",
+    "[A3] [S-01.01.05] after a lock has ended, the fifth wrong password locks again, and the right one then gets the
+    one message (D-22)", "[A3] a count at the maximum with no time of a wrong password recorded is a lock that has
+    ended (D-22)"), `test/unit/sign-in-verifications.test.ts` (the three tests under "[A3] the count starts again from zero when a
+    lock ends (D-22)").
+  - **The same database reads for every attempt (A2).** Every attempt that reaches the transaction makes the same
+    locking read of the account's row, for an unknown address (a read that matches no row) and a locked account too,
+    so the round trips do not tell an existing, unlocked account from the others (`server/db/accounts.server.ts`,
+    `lockAccount`). A2 now says "one password verification and the same database reads". Test:
+    `test/unit/sign-in-verifications.test.ts` ("[A2] [A3] makes the same locking read for every attempt that reaches
+    the transaction, unknown and locked accounts included").
+  - **The row lock, held by deterministic tests.** `test/integration/sign-in-row-lock.test.ts`: "[A3] a wrong password
+    waiting at the row counts from the count the holder left, not from the count it first read", "[A3] the right
+    password waiting at the row is refused when the holder locked the account, and nothing is counted" (a second
+    connection holds the row; both fail in every run without the row lock), "[A3] twelve simultaneous wrong passwords
+    just after a lock has ended count from zero to exactly the maximum, and the right password is then refused", "[A3]
+    the right password among eleven simultaneous wrong ones just after a lock has ended signs in at most once, and the
+    count ends at the maximum" (both fail when the count is taken from the first read).
+  - A2 now names the pair ("The client address is not blocked for this email (A4)"; "a refusal under A4 takes none");
+    A19 names the counts "per client address and account address". A3 and A4 keep their [commitment] mark. No parity
+    spec changes: none waits out a lock or reaches the allowance (raised for E2E by DR-10), and F-01.01 passes
+    unchanged on the new application.
+- **Why, and who found it:** the owner on #197 (https://github.com/schraj/sem-1-app/issues/197#issuecomment-7489817736),
+  items 5, 6 and 8, answering the closing-review findings #182 and #181 (review-claude-03, review-claude-02) and Q-02
+  (#4); recorded in DR-16 (ledger sem1-6x6). The same database reads, the row-lock and race tests, the guessing-rate
+  cost and the two risks in §12: the reviewer, PR #204 review 6227204450.
+- **Commits:** `44a0d3e` makes the change; `803e650` merges `main`, resolving §14's list of kept legacy behaviour by
+  hand (main's B-11 wording from entry 14 and this entry's removal of the re-lock, both kept); `b0edba8` adds DR-16's
+  costs, A2's same database reads and the two §12 risks after the review. `e30947c` merges `main` again, keeping
+  both lines of the design's change log by hand (entry 13's and this entry's); it changes nothing else. `eb79f4e` merges `main`
+  a third time (PRs #201 and #203): it keeps DR-15's and DR-16's rows in §3 and both sides of the change log, and
+  moves this entry's §14 sentence on the account lock into the list "Decided by the owner on #197" that entry 17 added
+  (the same words, as a bullet); it changes nothing else.
+- **Reviewer's class:** `weaker` (schraj-agentic-reviewer, PR #204 review 6227204450: A4 protected a total per-client-address cap on failed sign-ins across all email addresses, and one address may now try any number of email addresses up to the allowance each; A3's approved re-lock, one guess per 15 minutes after a first lock, becomes five per lock; both decided by the owner on #197, items 5 and 6, which does not change the class). It is the owner's own decision, so no `design-change` question is opened.
+
+## 17. A10 and section 14: a seminar refuses bookings at its capacity (commits `291abc8`, `8be9733`; merges `0ff7538`, `9a7f4d1`, `428e59b`, both sides kept)
+
+- **Sections changed:** §16 A10 [commitment] (the capacity rule and the waiting-list branch); §14 (B-09 moves from
+  "Kept although it looks wrong" to a new list "Decided by the owner on #197"); the change log of
+  `docs/system-design.md`; DR-06's status line (a pointer to its change log and D-23) and change log (its summary and
+  decision are not edited).
+- **What was approved, quoted:** A10: "The number of active bookings must not already exceed the capacity, so
+  capacity + 1 places can be taken (B-09 kept). When the seminar is over capacity and `waitlist_enabled` is "1",
+  nothing is stored, no mail is sent, and the error page of A22 is shown."; §14: "Kept although it looks wrong (the
+  defects rule; #140): B-06 for sign-out, B-07, B-09, B-11, …"; DR-06's summary: "full (refuse only when active
+  bookings already exceed capacity, B-09 kept)".
+- **What is now:** A10 (still a commitment): the number of active bookings must be below the capacity; once it has
+  reached the capacity the booking is refused with legacy's full message, so at most the capacity is taken, also by
+  simultaneous bookings; the seminar is full by the same condition under which the list shows "Full"; full with
+  `waitlist_enabled` = "1" gives the error page, nothing stored, no mail. Built in `server/booking/booking.server.ts`
+  (`isFull`, used by `book` under the seminar's lock and by `server/seminars/list.server.ts` for "Full"). Tests:
+  `test/unit/booking-rules.test.ts` ("[A10] is not full at capacity - 1 active bookings, and full at the capacity and
+  past it"); `test/integration/booking.test.ts` ("[A10] accepts a booking while the active bookings are below the
+  capacity, up to capacity - 1 before it", "[A10] refuses once the active bookings have reached the capacity, with the
+  full message, the form again and no mail", "[A10] [QR-10] [S-03.01.12] twelve members booking a seminar of capacity
+  4 at the same moment take exactly 4 places and get 4 mails", "[A10] [A22] [S-03.01.10] with the waiting list switched
+  on, a booking on a seminar at capacity stores nothing, sends no mail and shows the error page with status 500");
+  `e2e/specs/F-03.01-booking.spec.ts` ("a seminar the list shows as Full refuses a booking with the full message, shows
+  the form again and sends no mail @new-only", with legacy's capacity + 1 kept as `@legacy-only` pins). Difference
+  D-23 (`approved-change`).
+- **Why, and who found it:** the owner on #197, item 7 (https://github.com/schraj/sem-1-app/issues/197#issuecomment-7489817736):
+  "fix it. A seminar refuses bookings once its capacity is reached." (B-09, #27).
+- **Reviewer's class:** `stronger` (schraj-agentic-reviewer, PR #203 review 6227138410: A10 still holds the lock, legacy's order, the duplicate-before-full rule, the full message with the form, the waiting-list error page and the lock wait, all still tested; its bound under simultaneous bookings tightens from capacity + 1 to the capacity; the refusal at "Full" was decided by the owner on #197 item 7, D-23).
+
 ## 18. The owner's acceptance of entries 1 to 12 and DR-14: status lines (commit `4adfbbf`)
 
 - **Sections changed:** the status line of `docs/system-design.md` (above §1); DR-14's status line and change log.

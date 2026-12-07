@@ -23,14 +23,19 @@ const seeded = {
 
 /**
  * Which spec file may use which account. An account is listed under one file only, except where noted: a shared
- * account is only ever signed in with, never booked with and never given a wrong password.
+ * account is only ever signed in with (a booking it submits is refused, never accepted) and never given a wrong password.
  */
 export const accountsFor = {
   "F-01.01": { anna: seeded.anna, oliver: seeded.oliver /* the lock */, marek: seeded.marek /* the count */, ruth: seeded.ruth },
   "F-01.02": { jamal: seeded.jamal },
   "F-01.03": { li: seeded.li },
   "F-02.01": { sarah: seeded.sarah },
-  "F-03.01": { helen: seeded.helen, fiona: seeded.fiona, ruth: seeded.ruth /* shared with F-01.01, which only signs in with it */ },
+  "F-03.01": {
+    helen: seeded.helen,
+    fiona: seeded.fiona,
+    ruth: seeded.ruth /* shared with F-01.01, which only signs in with it */,
+    anna: seeded.anna /* shared with F-01.01: signed in with, and refused as a duplicate on Ethics in Fieldwork only */,
+  },
   "F-03.02": { priya: seeded.priya },
   "F-03.03": { tom: seeded.tom, david: seeded.david },
   "F-04.01": { sarah: seeded.sarah /* shared with F-02.01 and F-04.03: sign-in only */ },

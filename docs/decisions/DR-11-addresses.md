@@ -1,6 +1,6 @@
 # DR-11: Addresses (URLs) of the pages and of the cancel link
 
-Status: approved by the operator on PR #141 (review of 2026-12-07T06:44:03Z).
+Status: approved by the operator on PR #141 (review of 2026-12-07T06:44:03Z). Replaced in part by [DR-15](DR-15-redirects-from-legacy-addresses.md) (decided by the owner on #197; not reviewed by the operator): legacy's three page addresses now redirect to the new ones; the rest stands.
 
 Chosen alternative: b (directed by the operator in the design review).
 
@@ -354,3 +354,4 @@ constraints, the defects rule and the parity-driver rules. Severity: fatal / ser
 - Created in the design pull request.
 - Design review round 1 (operator, PR #141, before approval): the operator directed new addresses ("don't keep the legacy .php in the urls"); chosen alternative changed from a to b; Appendix C note added.
 - After approval: status line updated to record the operator's approval.
+- After approval (answers round): status line names DR-15, which replaces in part "Legacy's addresses are not answered" for the list, sign-in and booking page addresses (the owner on #197); decision and summary unchanged. Logged in `docs/design-changes.md` (entry 15).

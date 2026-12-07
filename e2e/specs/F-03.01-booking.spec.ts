@@ -2,9 +2,12 @@ import { test, expect, uniq, accountsFor, SEMINARS, longDate, signedInAs, cancel
 import type { Seminar, Driver, Account, MailMark } from "../fixtures";
 
 // F-03.01 Booking form and rules. Accounts: Helen (a seeded place on Statistics Refresher), Fiona (no place on an open
-// seminar), Ruth (marked inactive; shared with F-01.01, which only signs in with her). Every booking a test makes is
-// cancelled again through its own mailed link before the test ends, so the places shown stay as seeded.
-const { helen, fiona, ruth } = accountsFor["F-03.01"];
+// seminar), Ruth (marked inactive; shared with F-01.01, which only signs in with her), Anna (a seeded place on Ethics
+// in Fieldwork; shared with F-01.01, only signed in with and refused). Every booking a test makes is cancelled again
+// through its own mailed link before the test ends, so the places shown stay as seeded. Ethics in Fieldwork is seeded
+// full (4 places, 4 bookings): legacy still takes one more booking there (B-09), the new application refuses at the
+// capacity (D-23).
+const { helen, fiona, ruth, anna } = accountsFor["F-03.01"];
 
 const { copyright, ethics, statistics, dataManagement, openAccess, grantProposals, spreadsheets } = SEMINARS;
 
@@ -113,6 +116,17 @@ test.describe("[S-03.01.03] Seminar details on the booking page", () => {
     const page = await driver.readPage();
     expect(page.heading).toBe(copyright.title);
     expect(page.blocks.slice(0, 2)).toEqual([line(copyright), copyright.description]);
+  });
+
+  test("an old bookmark of a booking page /signup.php?id= asks a visitor to sign in, then shows that seminar's booking page", { tag: ["@A38", "@A1"] }, async ({ driver }) => {
+    await driver.openOldBookmark(`/signup.php?id=${copyright.number}`);
+    expect((await driver.readPage()).heading).toBe("Sign in");
+    await driver.submitSignIn(fiona.email, fiona.password);
+    const page = await driver.readPage();
+    expect(page.heading).toBe(copyright.title);
+    expect(page.blocks).toEqual([line(copyright), copyright.description, `Name: ${fiona.name}`, CLOSES]);
+    expect(page.buttons).toEqual(["Sign up"]);
+    expect(page.userBox).toBe(signedInAs(fiona.name));
   });
 
   test("a seminar without a description shows nothing in its place", async ({ driver }) => {
@@ -343,6 +357,22 @@ test.describe("[S-03.01.08] One active place per person", { tag: ["@A10"] }, () 
   test("on a full seminar, a member who has a place gets the duplicate message, not the full one", async ({ driver }) => {
     const since = await driver.markMailbox();
     try {
+      await driver.signInAs(anna);
+      expect(await placesShownFor(driver, ethics.title)).toBe("Full");
+      await driver.chooseSeminar(ethics.title);
+      await driver.submitBooking(uniq("ansE-e03"));
+      const page = await driver.readPage();
+      expect(page.blocks).toEqual([line(ethics), ethics.description, DUPLICATE, "Name: Anna Berg", CLOSES]);
+      expect(await driver.readMailsTo(anna.email, since)).toEqual([]);
+    } finally {
+      // Should the refusal ever fail, the booking it made is cancelled through its own mailed link.
+      await cancelBookingsMailedAfter(driver, [anna], since);
+    }
+  });
+
+  test("on a seminar past its capacity, a member who has a place gets the duplicate message, not the full one (B-09 pinned) @legacy-only", async ({ driver }) => {
+    const since = await driver.markMailbox();
+    try {
       await driver.signInAs(helen);
       await driver.chooseSeminar(ethics.title);
       await driver.submitBooking(uniq("e03"));
@@ -358,10 +388,46 @@ test.describe("[S-03.01.08] One active place per person", { tag: ["@A10"] }, () 
       await cancelBookingsMailedAfter(driver, [helen], since);
     }
   });
+
+  // Reloading a confirmation once the page has loaded: legacy sends the booking form again; the new application asks
+  // for the list instead (D-17, approved by the owner on #197). Neither books a second place.
+  test("reloading the confirmation sends the booking again: the duplicate message, and nothing more is booked (D-17 pinned) @legacy-only", async ({ driver }) => {
+    const since = await driver.markMailbox();
+    try {
+      await driver.signInAs(fiona);
+      await driver.chooseSeminar(copyright.title);
+      await driver.submitBooking(uniq("e03"));
+      expect((await driver.readPage()).blocks).toContain(booked(fiona.email));
+      await driver.reloadPage();
+      const page = await driver.readPage();
+      expect(page.heading).toBe(copyright.title);
+      expect(page.blocks).toContain(DUPLICATE);
+      expect(await linksSince(driver, fiona, since)).toHaveLength(1);
+    } finally {
+      await cancelBookingsMailedAfter(driver, [fiona], since);
+    }
+  });
+
+  test("reloading the confirmation shows the seminar list, and nothing more is booked @new-only", { tag: ["@A25", "@A31"] }, async ({ driver }) => {
+    const since = await driver.markMailbox();
+    try {
+      await driver.signInAs(fiona);
+      const before = await placesShownFor(driver, copyright.title);
+      await driver.chooseSeminar(copyright.title);
+      await driver.submitBooking(uniq("e03"));
+      expect((await driver.readPage()).blocks).toContain(booked(fiona.email));
+      await driver.reloadPage();
+      expect((await driver.readSeminarList()).heading).toBe("Upcoming seminars");
+      expect(await placesShownFor(driver, copyright.title)).toBe(`${Number.parseInt(before, 10) - 1} left`);
+      expect(await linksSince(driver, fiona, since)).toHaveLength(1);
+    } finally {
+      await cancelBookingsMailedAfter(driver, [fiona], since);
+    }
+  });
 });
 
 test.describe("[S-03.01.09] Refusal when the seminar is full", { tag: ["@A10"] }, () => {
-  test("a seminar the list shows as Full still takes one more booking, and the next one is refused", async ({ driver }) => {
+  test("a seminar the list shows as Full still takes one more booking, and the next one is refused (B-09 pinned) @legacy-only", async ({ driver }) => {
     const helenSince = await driver.markMailbox();
     try {
       await driver.signInAs(helen);
@@ -382,7 +448,24 @@ test.describe("[S-03.01.09] Refusal when the seminar is full", { tag: ["@A10"] }
     }
   });
 
-  test("cancelled bookings do not count: once a place is cancelled, the refused member can book", async ({ driver }) => {
+  test("a seminar the list shows as Full refuses a booking with the full message, shows the form again and sends no mail @new-only", async ({ driver }) => {
+    const since = await driver.markMailbox();
+    try {
+      await driver.signInAs(fiona);
+      expect(await placesShownFor(driver, ethics.title)).toBe("Full");
+      await driver.chooseSeminar(ethics.title);
+      await driver.submitBooking(uniq("ansE-e03"));
+      const page = await driver.readPage();
+      expect(page.blocks).toEqual([line(ethics), ethics.description, FULL, "Name: Fiona Grant", CLOSES]);
+      expect(page.buttons).toEqual(["Sign up"]);
+      expect(await driver.readMailsTo(fiona.email, since)).toEqual([]);
+      expect(await placesShownFor(driver, ethics.title)).toBe("Full");
+    } finally {
+      await cancelBookingsMailedAfter(driver, [fiona], since);
+    }
+  });
+
+  test("cancelled bookings do not count: once a place is cancelled, the member refused past the capacity can book (B-09 pinned) @legacy-only", async ({ driver }) => {
     const since = await driver.markMailbox();
     try {
       await driver.signInAs(helen);
@@ -409,6 +492,7 @@ test.describe("[S-03.01.10] Waiting-list setting", { tag: ["@A10"] }, () => {
   test("with the waiting list off, a full seminar refuses with the full message and nothing else happens", async ({ driver }) => {
     const since = await driver.markMailbox();
     try {
+      // Helen's booking takes legacy's one place past the capacity (B-09); the new application already refuses it (D-23).
       await driver.signInAs(helen);
       await driver.chooseSeminar(ethics.title);
       await driver.submitBooking(uniq("e03"));

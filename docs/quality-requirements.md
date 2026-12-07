@@ -46,9 +46,11 @@ says to fix (listed in `docs/differences.md`); **floor** = the operator's floor 
   `Database not available. Please try again later.` and nothing else of the page. Observed:
   `includes/common.php:10-13@cd6344d`. Test: integration test with the database stopped.
 - **QR-06 Mail failure does not undo a booking (legacy).** If the confirmation mail cannot be handed to the relay, the
-  booking stands and the member sees the same confirmation as when the mail is sent; nothing is retried. Observed from
-  the code: `signup.php:61,75@cd6344d` (the result of `mail()` is ignored). The new application also records the
-  failure in its log (QR-08). Test: integration test with the mail relay unreachable.
+  booking stands; nothing is retried. Observed from the code: `signup.php:61,75@cd6344d` (the result of `mail()` is
+  ignored, and the page always says "A confirmation has been sent to <email>."). The new application also records the
+  failure in its log (QR-08), and its page says "The confirmation could not be sent to <email>." in place of that
+  claim (the owner on #197, D-21). Test: integration tests with the mail relay unreachable, silent and refusing the
+  mail, and with it taking the mail (legacy's wording).
 - **QR-07 Other failures (fix).** Legacy shows no message for any other error (B-19). After the page has begun, it
   answers HTTP 200 with the page cut off where the error happened (R-200). Before any output (the waiting-list insert
   at `signup.php:36-37@cd6344d` runs before the header is included at `:68`), it answers HTTP 500 with an empty body,
@@ -63,7 +65,8 @@ says to fix (listed in `docs/differences.md`); **floor** = the operator's floor 
   whole-repository search). The new application writes one line per request and one per error (including a mail that
   could not be sent) to standard output, and **never writes a password, a session identifier, a cancel link token or a
   dietary note** to it. Nothing else is kept beyond the records the pages create, except the session of each browser
-  (until it ends, QR-11) and the count of failed sign-ins per client address (until its window ends, QR-14). Test: integration test that signs in,
+  (until it ends, QR-11) and the count of failed sign-ins per client address and account address (until its window
+  ends, QR-14). Test: integration test that signs in,
   books and cancels and searches the captured log for those values.
 
 ## Concurrency
@@ -72,10 +75,11 @@ says to fix (listed in `docs/differences.md`); **floor** = the operator's floor 
   per seminar, whatever the timing of their requests. Legacy checks and then inserts in separate statements; two
   sign-ins of one account submitting at once created two bookings and two mails (R-150, B-10). Test: integration test
   that submits the same member's booking concurrently and finds one booking and one mail.
-- **QR-10 The capacity rule holds at the same moment (legacy rule, fix of its race).** Legacy accepts a booking while the
-  active bookings number at most the capacity (so capacity + 1 places can be taken, R-004, B-09; kept as legacy has it).
-  The new application applies that same rule atomically: concurrent bookings never take more than capacity + 1 places.
-  Test: integration test with concurrent bookings by different members for the last place.
+- **QR-10 The capacity rule holds at the same moment (fix of legacy's rule and of its race).** Legacy accepts a booking
+  while the active bookings number at most the capacity (so capacity + 1 places can be taken, R-004, B-09). The owner
+  decided on #197 (item 7) that a seminar refuses bookings once its capacity is reached (D-23). The new application
+  refuses once the active bookings have reached the capacity, atomically: concurrent bookings never take more than the
+  capacity. Test: integration test with concurrent bookings by different members for the last places.
 
 ## Sessions
 
@@ -104,9 +108,12 @@ These apply to what is built whatever legacy does. Where a user can observe one,
 so the floor's limit applies to sign-in only.
 
 - **QR-14 Repeated sign-in attempts are limited (floor).** Besides legacy's per-account lock (S-01.01.04, kept as
-  legacy has it), sign-in attempts from one client address are limited, whether or not the email exists, so that an
-  unknown address cannot be tried without limit (legacy: R-002 item 6). Test: integration test that exceeds the limit
-  from one address and is refused, while another address is not.
+  legacy has it except that its count starts again when a lock ends, D-22), failed sign-in attempts from one client
+  address with one email address are limited, whether or not the email exists, so that no email address can be
+  tried without limit from one client address (legacy: R-002 item 6). The key is the client address and the email together (DR-16,
+  the owner on #197), so one person's failures do not close sign-in for others behind the same address. Test:
+  integration test that exceeds the limit from one address and is refused, while another address is not, and another
+  account from the same address is not.
 - **QR-15 Mail over an encrypted, authenticated connection (floor).** The application sends mail with TLS whenever the
   relay offers it (and refuses to send in clear when TLS is configured as required) and authenticates when credentials
   are configured. Legacy hands mail to a local `sendmail` (`signup.php:61`). Test: integration test against a test SMTP

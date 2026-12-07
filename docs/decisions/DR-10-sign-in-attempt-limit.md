@@ -1,6 +1,8 @@
 # DR-10: Limiting repeated sign-in attempts beyond the per-account lock
 
-Status: approved by the operator on PR #141 (review of 2026-12-07T06:44:03Z).
+Status: approved by the operator on PR #141 (review of 2026-12-07T06:44:03Z). Replaced in part by
+[DR-16](DR-16-sign-in-key-and-password-check.md) (the owner on #197): failures are counted per client address and
+account address together, and the password is verified with no connection held; the figures and the rest stand.
 
 Chosen alternative: b.
 
@@ -403,3 +405,5 @@ Q-02..Q-04), `docs/quality-requirements.md` (QR-05, QR-08, QR-14, QR-16, QR-18, 
   Appendix A's alternative (b) names (`clearExpiredByTimeout`), which keeps ended rows an hour longer than A19 allows;
   the application deletes ended rows every minute and an empty count after a success. The alternative's text is left as
   written; see `docs/design-changes.md`, entry 8.
+- After approval, answers round (the owner on #197): the key the failures are counted under, and how attempts on one
+  account are decided one at a time, are replaced by DR-16; status line updated. See `docs/design-changes.md`, entry 16.
