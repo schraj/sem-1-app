@@ -9,7 +9,7 @@ Sources: `docs/system-design.md` sections 7, 8 and 14 (approved on PR #141), `do
 **Status:** written before the work items; each entry says which work item builds it, and the work item adds its
 tests and exceptions. True at the commit that last changed this file.
 
-## approved-change: the operator's floor and the new look
+## approved-change: the operator's floor, the new look and the owner's decisions
 
 | Id | Difference | Item | Built by | Tests |
 |---|---|---|---|---|

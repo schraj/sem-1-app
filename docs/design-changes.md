@@ -302,5 +302,5 @@ On `main` as `ab32d0c` (the squash merge of PR #169); the commits named above ar
   (https://github.com/schraj/sem-1-app/issues/197#issuecomment-7489817736), item 3 (#184, #190, B-11): "change the
   wording of the page when sending fails, so it does not say a confirmation was sent. No other way to cancel in this
   build."
-- **Reviewer's class:** pending (the reviewer classes it on this PR)
+- **Reviewer's class:** `weaker` (schraj-agentic-reviewer, PR #199 review 6226887847: the approved commitment A23 promised the member "sees the same confirmation page" when sending fails, and that is no longer kept; decided by the owner on #197, item 3, so it stands and is listed as D-21). It is the owner's own decision, so no `design-change` question is opened.
 - **Second reviewer's class:** second reviewer unavailable: Codex usage limit (`docs/second-reviewer-log.md`).
