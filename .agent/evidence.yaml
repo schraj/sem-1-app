@@ -1,6 +1,57 @@
-contract: sem1-6xy
+contract: sem1-88h
 criteria:
 - id: AC1
   evidence:
-  - test: "test/unit/design-change-check.test.ts::does not count a merge that only brings in a design change logged on the other line, and counts one that edits the design itself"
-  - test: "test/unit/design-change-check.test.ts::counts a merge that drops a logged design change from the other line (as git merge -s ours does)"
+  - test: 'test/integration/cancel.test.ts::[A11] [S-03.03.01] shows the name recorded on the booking, not the account''s current name'
+  - test: 'test/integration/cancel.test.ts::[A12] [S-03.03.01] opening the link, again and again, changes nothing'
+  - test: 'e2e/specs/F-03.03-cancel.spec.ts::opening the link signed out shows whose place at which seminar and when, and a button to cancel it @smoke'
+  - test: 'e2e/specs/F-03.03-cancel.spec.ts::opening the link signed in shows the same'
+  - test: 'e2e/specs/F-03.03-cancel.spec.ts::another member who has the link sees the booking: no sign-in or ownership is checked'
+  - test: 'e2e/specs/F-03.03-cancel.spec.ts::opening the link changes nothing'
+  - test: 'e2e/specs/F-01.03-signed-in-state.spec.ts::the booking result and the cancel pages show it too'
+  - test: 'e2e/specs/F-01.03-signed-in-state.spec.ts::the cancel page opens and cancels without sign-in'
+- id: AC2
+  evidence:
+  - test: 'test/unit/cancel-rules.test.ts::[A11] [S-03.03.01] is looked up by the SHA-256 of the whole value, and the page carries the value for its form'
+  - test: 'test/unit/cancel-rules.test.ts::[A11] [S-03.03.03] an empty value finds nothing, opening and confirming alike, without a lookup'
+  - test: 'test/integration/cancel.test.ts::[A11] the cancel page gives its address, and so the token, to no other site'
+  - test: 'test/integration/cancel.test.ts::[A11] [A17] [S-03.03.06] the mailed link with a double slash before the cancel page leads to the page with the token, by a path'
+  - test: 'test/integration/cancel.test.ts::[A11] a booking number, a guess, the token with letters added or cut, an empty or missing token: not found and no button, opening and confirming alike'
+  - test: 'test/integration/cancel.test.ts::[A11] a confirmation reads the token from the submitted form only, never from the address'
+  - test: 'test/integration/cancel.test.ts::[A11] [S-03.03.03] a booking whose seminar no longer exists is not found, opening and confirming, and stays as it was'
+  - test: 'e2e/specs/F-03.03-cancel.spec.ts::a link edited to the booking made just before finds no booking @new-only'
+  - test: 'e2e/specs/F-03.03-cancel.spec.ts::the link of a booking already cancelled says it could not be found, with no button'
+  - test: 'e2e/specs/F-03.03-cancel.spec.ts::a link whose identifier is 0, negative, not a number, unknown or empty says the same'
+  - test: 'e2e/specs/F-03.03-cancel.spec.ts::the mailed link, with its double slash before the cancel page, opens the booking'
+  - test: e2e/specs/F-03.03-cancel.spec.ts::letters added after the token in the link find no booking @new-only
+- id: AC3
+  evidence:
+  - test: 'test/unit/cancel-rules.test.ts::[A11] [A12] [S-03.03.02] a confirmation cancels by the SHA-256 of the whole value'
+  - test: 'test/integration/cancel.test.ts::[A12] [QR-03] [S-03.03.02] cancels the place, thanks the person with no button, keeps the row with the time it was cancelled, and mails nobody'
+  - test: 'test/integration/cancel.test.ts::[A12] [S-03.03.02] the place is free at once: the list shows one more place left'
+  - test: 'test/integration/cancel.test.ts::[A12] [S-03.03.03] confirming again finds nothing and keeps the first cancel time'
+  - test: 'test/integration/cancel.test.ts::[A12] [S-03.03.04] a booking can be cancelled after booking has closed, on the day and after the seminar'
+  - test: 'test/integration/cancel.test.ts::[A12] [S-03.03.05] after cancelling, the member books again with a new link; the old link stays not found'
+  - test: 'e2e/specs/F-03.03-cancel.spec.ts::confirming cancels the place and thanks the person @smoke'
+  - test: 'e2e/specs/F-03.03-cancel.spec.ts::the place is free at once: the places left go back up by one'
+  - test: 'e2e/specs/F-03.03-cancel.spec.ts::anyone can confirm without signing in, and nobody is mailed'
+  - test: 'e2e/specs/F-03.03-cancel.spec.ts::confirming a second time, by reloading after cancelling, gives the message and changes nothing'
+  - test: 'e2e/specs/F-03.03-cancel.spec.ts::a member whose place was cancelled can book again: a new booking, a new mail and a new link'
+  - test: 'e2e/specs/F-03.03-cancel.spec.ts::the old link keeps saying the booking could not be found: a cancelled booking cannot be restored'
+  - test: 'e2e/specs/F-03.01-booking.spec.ts::after cancelling, the member can book the same seminar again'
+  - test: 'e2e/specs/F-03.01-booking.spec.ts::cancelled bookings do not count: once a place is cancelled, the refused member can book'
+- id: AC4
+  evidence:
+  - test: 'test/integration/cancel.test.ts::[A8] is refused with 403 and cancels nothing, as a page and as a data request'
+  - test: 'test/integration/cancel.test.ts::[A8] a submission with neither header, as an old browser sends, is accepted'
+  - test: 'e2e/specs/F-03.03-cancel.spec.ts::a cancel form sent from another site cancels nothing @new-only'
+  - test: 'e2e/specs/F-03.01-booking.spec.ts::a booking form sent from another site while the member is signed in books nothing @new-only'
+- id: AC5
+  evidence:
+  - test: 'test/integration/cancel.test.ts::[A22] a failure while cancelling gives the error page with status 500 and leaves the booking active'
+  - test: 'test/integration/cancel.test.ts::[A19] [QR-08] writes no token to the log while opening and cancelling'
+  - test: 'test/integration/cancel.test.ts::[A17] the cancel page''s links are paths, whatever Host the request names'
+- id: AC6
+  evidence:
+  - test: test/unit/eslint-rules.test.ts::[A37] refuses page code importing the data-access layer or a server module that is not *.server
+  - note: 'npm run lint is clean on this branch (the CI lint job runs it): app/routes/cancel.tsx calls openCancel and confirmCancel only; the rules are in server/cancel and the queries in server/db/signups.'
