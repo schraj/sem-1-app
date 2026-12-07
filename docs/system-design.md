@@ -322,7 +322,8 @@ The README gives the commands and the seeded sign-in (`anna.berg@example.org`).
   writer); starts only after `backend`, `frontend` and `lint` pass.
 - `parity`: compares the two reports against the exceptions file; fails on zero tests or on any legacy shard that did
   not succeed.
-- The evidence gate, the design-change check (stage 9), the hourly schedule on `main`, and the red-main alarm.
+- The design-change check (stage 9), the hourly schedule on `main`, and the red-main alarm. The evidence gate, which
+  checked each work item's contract and evidence while the application was built, was removed at handover (#208).
 
 ## 10. Test strategy, and what parity cannot cover
 
