@@ -189,3 +189,7 @@ same commits passed.
 
 The `parity-full` run on the last code change (run 47930488985, PR #210) took 9 minutes 4 seconds from its first
 job's start to the comparison's end; its legacy job 4 minutes.
+
+Incident, part 3: on PR #212 (documents only) I pushed `b90dbf5` while the run of `7d7b419` was still in its suite jobs
+and its legacy job was still to run, against rule 5 of "CI cost". The concurrency group queued the new run behind it
+instead of cancelling it, so both runs' legacy jobs ran in full.

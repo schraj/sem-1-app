@@ -542,5 +542,8 @@ On `main` as `ab32d0c` (the squash merge of PR #169); the commits named above ar
   from `main` at handover. #208 (`2ec4315`) removed it after a gate review by the reviewer, but §9 was not updated in
   that pull request. The main session found the stale sentence while regenerating the handover documents, so this
   entry is late: it is written with the correction, not with #208.
-- **Reviewer's class:** pending (the reviewer classes it on this PR).
+- **Reviewer's class:** `same` (schraj-agentic-reviewer, PR #212 review 6230911475: the evidence gate was a record of each
+  work item's contract and evidence that no numbered statement, commitment or decision record names or relies on; every
+  statement is still held by traced tests that run in the pipeline, and the rest of §9's list is unchanged; `9a6d841`
+  only adds the change-log line; the removal was required by the brief, stage 14.5, not decided by the owner).
 - **Second reviewer's class:** second reviewer unavailable: Codex usage limit (`docs/second-reviewer-log.md`).
