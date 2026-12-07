@@ -46,10 +46,12 @@ criteria:
     evidence: [test]
   - id: AC5
     text: >-
-      [A30] [QR-23] Every page's stylesheet and images load; the site icon answers at /favicon.ico and under /assets.
+      [A30] [QR-23] Every page's stylesheet and images load; every page names the one site icon, which answers at /favicon.ico.
     tests:
+      - kind: integration
+        plan: Every page links the one icon at /favicon.ico; the built application serves it.
       - kind: e2e
-        plan: F-04.03 [S-04.03.06] the site icon test (@new-only); the every-page stylesheet and image test waits in e2e/pending for the booking and cancel pages.
+        plan: F-04.03 [S-04.03.06] the site icon test (@new-only); the integration test of the icon link and file; the every-page stylesheet and image test waits in e2e/pending for the booking and cancel pages.
     evidence: [test]
   - id: AC6
     text: >-

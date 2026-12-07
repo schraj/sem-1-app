@@ -1,31 +1,38 @@
-contract: sem1-08s
+contract: sem1-qtj
 criteria:
 - id: AC1
   evidence:
-  - test: "test/integration/sign-out.test.ts::[A5] [S-01.02.01] deletes the session row and goes to the list with no message"
-  - test: "test/integration/sign-out.test.ts::[A5] [S-01.02.01] the cookie held before signing out is not signed in when presented again"
-  - test: "test/integration/sign-out.test.ts::[A5] [S-01.02.01] signing out does not change the account's count of wrong passwords"
-  - test: "e2e/specs/F-01.02-sign-out.spec.ts::signing out from the seminar list ends the sign-in and shows the list, with no message @smoke"
-  - test: "e2e/specs/F-01.02-sign-out.spec.ts::signing out from the sign-in form goes to the list, not signed in"
-  - test: "e2e/specs/F-01.01-sign-in.spec.ts::the fifth wrong password since the last sign-in, counted across a sign-out, locks the account; the right password then gets the one message"
-  - test: "e2e/specs/F-01.01-sign-in.spec.ts::a successful sign-in clears the count: four wrong, the right one, four more wrong, and the right one still signs in"
+  - test: "test/integration/failures.test.ts::[A21] [QR-05] answers every page with only the sentence, status 200, headers kept"
+  - test: "test/integration/failures.test.ts::[A21] [QR-05] answers the same when the session store is the first to fail (a request with a session cookie)"
+  - test: "test/integration/failures.test.ts::[A21] [QR-05] answers the same when the database does not exist"
+  - test: "test/integration/failures.test.ts::[A21] [S-04.01.09] with the debug setting on, the error text comes first, as text"
 - id: AC2
   evidence:
-  - test: "test/integration/sign-out.test.ts::[A1] [S-01.02.01] signing out when not signed in simply goes to the list"
-  - test: "test/integration/sign-out.test.ts::[A1] [S-01.02.01] a sign-out link followed from another site signs out, with no cross-site check (B-06 kept)"
-  - test: "test/integration/sign-out.test.ts::[A1] [S-01.03.02] the list and the sign-in form open without sign-in"
-  - test: "e2e/specs/F-01.02-sign-out.spec.ts::signing out when the sign-in has already ended simply goes to the list"
-  - test: "e2e/specs/F-01.02-sign-out.spec.ts::a link to sign out on another site signs the person out, with no confirmation (B-06 kept)"
-  - test: "e2e/specs/F-01.03-signed-in-state.spec.ts::the seminar list and the sign-in form open without sign-in"
+  - test: "test/integration/failures.test.ts::[A22] [QR-07] a failing query in a reachable database gives status 500 and a whole page in the layout (B-19 fixed)"
+  - test: "test/integration/failures.test.ts::[A22] [QR-07] a failure before the pages (the session store's table missing) gives status 500 and a whole page"
+  - test: "test/integration/headers.test.ts::[A18] carries them on an error raised before the pages"
 - id: AC3
   evidence:
-  - test: "test/integration/sign-out.test.ts::[A17] names the path only and never uses a request header"
+  - test: "test/integration/failures.test.ts::[A22] a malformed address keeps its client-error status (400), not 500"
 - id: AC4
   evidence:
-  - test: "test/integration/sign-out.test.ts::[A25] [S-01.03.01] shows Signed in as <name> | Sign out when signed in, and Sign in otherwise"
-  - test: "test/integration/sign-out.test.ts::[A25] [S-01.03.01] shows the name as it was at sign-in, not a later change"
-  - test: "test/integration/sign-out.test.ts::[A25] [S-01.03.01] shows markup in a name as plain text"
-  - test: "e2e/specs/F-01.03-signed-in-state.spec.ts::a person not signed in sees Sign in, which leads to sign-in and then to the seminar list"
+  - test: "test/integration/failures.test.ts::[A25] [S-04.03.10] an address that is no page answers 404 with a whole page in the layout"
+  - test: "test/integration/failures.test.ts::[A25] [S-04.03.10] files that are not pages are not served: each answers 404 (B-21 fixed)"
+  - test: "e2e/specs/F-04.03-every-page.spec.ts::answers Not Found for an address that is not a page"
+  - test: "e2e/specs/F-04.03-every-page.spec.ts::lists none of a folder's files at the folder's address"
+  - test: "e2e/specs/F-04.03-every-page.spec.ts::shows none of the configuration file's values at its address"
+  - test: "e2e/specs/F-04.03-every-page.spec.ts::answers Not Found for the schema, the README, the page parts and the reset script @new-only"
 - id: AC5
   evidence:
-  - test: "test/unit/eslint-rules.test.ts::[A37] refuses page code importing the data-access layer or a server module that is not *.server"
+  - test: "test/integration/failures.test.ts::[A30] every page names the one site icon, at the browser's default icon address"
+  - test: "test/integration/failures.test.ts::[A30] the built application serves the icon at /favicon.ico from its own origin"
+  - test: "e2e/specs/F-04.03-every-page.spec.ts::the site icon answers at the browser's default icon address @new-only"
+- id: AC6
+  evidence:
+  - test: "e2e/specs/F-04.01-settings.spec.ts::tells a person on the sign-in form whom to email about a forgotten password, as plain text"
+  - test: "e2e/specs/F-04.01-settings.spec.ts::counts today's seminar as today in Europe/London, the shipped time zone"
+  - test: "e2e/specs/F-04.03-every-page.spec.ts::says 'Full' in words for a full seminar and '<n> left' otherwise"
+  - test: "e2e/specs/F-04.03-every-page.spec.ts::labels the sign-in fields with visible text and the button with its action"
+  - test: "e2e/specs/F-04.03-every-page.spec.ts::gives the seminar list a header row: Date, Time, Seminar, Room, Places and an empty one"
+  - test: "e2e/specs/F-04.03-every-page.spec.ts::asking for the reset over the web changes nothing"
+  - test: "e2e/specs/F-04.03-every-page.spec.ts::loads the sample settings, accounts and a programme of past, today's and coming seminars with one full @smoke"
