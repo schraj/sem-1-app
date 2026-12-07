@@ -61,6 +61,18 @@ describe("[S-02.01.01] [A26] which seminars are listed", () => {
   });
 });
 
+describe("[A26] [A37] the list's today is the domain's", () => {
+  it("[A26] [A37] listSeminars takes the settings and finds today in their zone", async () => {
+    const list = await t.load<typeof import("../../server/seminars/list.server")>("./server/seminars/list.server.ts");
+    await seminar("sem-1-g5 Yesterday", "2026-07-01");
+    at("2026-07-01T23:30:00Z"); // 00:30 on 2 July in London, still 1 July in UTC
+    const settings = { siteName: "", contactEmail: "", mailFrom: "", waitlistEnabled: "", timezone: "UTC" };
+    expect((await list.listSeminars(settings)).map((s) => s.title)).toEqual(["sem-1-g5 Yesterday"]);
+    expect((await list.listSeminars({ ...settings, timezone: "Europe/London" })).map((s) => s.title)).toEqual([]);
+    expect((await list.listSeminars({ ...settings, timezone: null })).map((s) => s.title)).toEqual([]);
+  });
+});
+
 describe("[S-02.01.02] order of the list", () => {
   it("orders by date, then by title in byte order: capitals before lower case, accented letters after z", async () => {
     at("2026-07-01T09:00:00Z");

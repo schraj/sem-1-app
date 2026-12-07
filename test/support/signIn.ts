@@ -1,10 +1,10 @@
 // Helpers for the sign-in tests: accounts with known passwords, attempts through the application, the page compared.
-import argon2 from "argon2";
+import { hashPassword } from "../../server/auth/password.server";
 import request from "supertest";
 import type { TestDb } from "./db";
 
 export async function addAccount(db: TestDb, email: string, password: string, name: string, over: Record<string, unknown> = {}) {
-  const hash = password === "" ? "" : await argon2.hash(password, { type: argon2.argon2id, memoryCost: 19456, timeCost: 2, parallelism: 1 });
+  const hash = password === "" ? "" : await hashPassword(password);
   const cols = { email, password_hash: hash, name, ...over };
   const { rows } = await db.sql.query(
     `INSERT INTO accounts (${Object.keys(cols).join(", ")}) VALUES (${Object.keys(cols).map((_, i) => `$${i + 1}`).join(", ")}) RETURNING id`,

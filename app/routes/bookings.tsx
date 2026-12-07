@@ -2,6 +2,7 @@ import { redirect } from "react-router";
 import { book } from "../../server/booking/booking.server";
 import { BookingPage } from "../bookingPage";
 import { sessionContext, settingsContext } from "../context";
+import { formText } from "../requestValues";
 import { bookingGate } from "../signedIn";
 import { pageTitle } from "../title";
 import type { Route } from "./+types/bookings";
@@ -18,8 +19,8 @@ export const middleware: Route.MiddlewareFunction[] = [bookingGate({ submissions
 export async function action({ request, context }: Route.ActionArgs) {
   const form = await request.formData();
   const result = await book({
-    number: String(form.get("seminar") ?? ""),
-    dietary: String(form.get("dietary") ?? ""),
+    number: formText(form, "seminar"),
+    dietary: formText(form, "dietary"),
     accountId: context.get(sessionContext).current()!.accountId,
     settings: context.get(settingsContext),
   });

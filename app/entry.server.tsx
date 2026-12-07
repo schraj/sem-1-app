@@ -58,6 +58,3 @@ export const handleError: HandleErrorFunction = (error, { request, context }) =>
   }
   if (!request.signal.aborted) console.error(error);
 };
-
-// The Express host uses these key objects (see app/context.ts).
-export { sessionContext, nonceContext, clientAddressContext, redirectLocationContext } from "./context";

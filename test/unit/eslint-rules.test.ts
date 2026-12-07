@@ -71,4 +71,8 @@ describe("project lint rules", () => {
     expect(has(await messages(`import { x } from "../../server/domain/rules";\nexport const X = x;\n`, "app/routes/x.tsx"), "A37")).toBe(true);
     expect(await messages(`import { x } from "../../server/domain/rules.server";\nexport const X = x;\n`, "app/routes/x.tsx")).toEqual([]);
   });
+
+  it("[A26] [A37] refuses page code importing the time module: the site zone and today are the domain's", async () => {
+    expect(has(await messages(`import { siteZone } from "../../server/time/time.server";\nexport const X = siteZone;\n`, "app/routes/x.tsx"), "A37")).toBe(true);
+  });
 });

@@ -72,6 +72,20 @@ describe("[A2] [S-01.01.01] who signs in", () => {
   });
 });
 
+describe("[A36] [A37] form values are read one way", () => {
+  it("[A36] [A37] an address sent as a file in a multipart form reads as empty: the form again with an empty address field", async () => {
+    const res = await request(t.app)
+      .post("/sign-in")
+      .attach("email", Buffer.from("sem-1-g5"), "sem-1-g5.txt")
+      .field("password", "x")
+      .field("next", "/");
+    expect(res.status).toBe(200);
+    expect(res.text).toContain(FAILED);
+    expect(res.text).not.toContain("[object File]");
+    expect(res.text).toContain(`name="email" value=""`);
+  });
+});
+
 describe("[A2] [S-01.01.02] one page for every failure", () => {
   it("[A2] [S-01.01.02] answers every failure with status 200 and the same page, the address trimmed and lower-cased and no password", async () => {
     await t.db.sql.query("UPDATE accounts SET failed_logins = 5, last_failed = now() WHERE id = $1", [ids.lock]);

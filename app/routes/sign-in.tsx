@@ -2,7 +2,7 @@ import { data, Form, redirect, useRouteLoaderData } from "react-router";
 import { destinationForForm, destinationOfAttempt, safeDestination } from "../../server/auth/destination.server";
 import { signIn } from "../../server/auth/signIn.server";
 import { clientAddressContext, redirectLocationContext, sessionContext } from "../context";
-import { nextCookie } from "../requestValues";
+import { formText, nextCookie } from "../requestValues";
 import type { RootData } from "../root";
 import { pageTitle } from "../title";
 import type { Route } from "./+types/sign-in";
@@ -21,8 +21,8 @@ export async function action({ request, context }: Route.ActionArgs) {
   const form = await request.formData();
   const next = destinationOfAttempt({ nextCookie: nextCookie(request), query: new URL(request.url).searchParams, form });
   const result = await signIn({
-    email: String(form.get("email") ?? ""),
-    password: String(form.get("password") ?? ""),
+    email: formText(form, "email"),
+    password: formText(form, "password"),
     clientAddress: context.get(clientAddressContext),
   });
   if (!result.ok) return data({ next, email: result.email, failed: true }, { status: 200 });

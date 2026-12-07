@@ -1,4 +1,4 @@
-// What pages read from a request, read one way (A36): the address asked for and the `next` cookie.
+// What pages read from a request, read one way (A36): the address asked for, the `next` cookie and form fields.
 import { parseCookie } from "cookie";
 
 /**
@@ -21,4 +21,14 @@ export function pageAddress(request: Request): string {
 export function nextCookie(request: Request): string | undefined {
   const header = request.headers.get("cookie");
   return header ? parseCookie(header).next : undefined;
+}
+
+/**
+ * A form field's text: empty when the field is missing or was sent as a file. Legacy reads `trim($_POST['email'])`
+ * (login.php:9; signup.php:20 for the dietary note): a part sent as a file goes to `$_FILES`, so the `$_POST` value is
+ * missing, PHP gives null with a notice (display_errors is off), and `trim(null)` gives "".
+ */
+export function formText(form: FormData, name: string): string {
+  const value = form.get(name);
+  return typeof value === "string" ? value : "";
 }

@@ -1,19 +1,16 @@
 import { isRouteErrorResponse, Links, Meta, Outlet, Scripts, ScrollRestoration, useRouteLoaderData } from "react-router";
 import type { LinksFunction } from "react-router";
-import pico from "@picocss/pico/css/pico.classless.min.css?url";
 import { databaseUnavailableResponse, isDatabaseUnreachable } from "../server/http/errors.server";
 import { FailureContent } from "./failure";
 import { Frame } from "./frame";
+import { HEAD_LINKS, HeadMeta } from "./head";
+import { titleText } from "./title";
 import { loadSettings } from "../server/settings/settings.server";
 import { databaseFailureContext, sessionContext, settingsContext } from "./context";
 import { useNonce } from "./nonce";
 import type { Route } from "./+types/root";
 
-// The one stylesheet and the one site icon (A30), both from this origin; the icon is also the browser's default address.
-export const links: LinksFunction = () => [
-  { rel: "stylesheet", href: pico },
-  { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
-];
+export const links: LinksFunction = () => HEAD_LINKS;
 
 /**
  * The settings are read once per request, before any loader or action, so a change made by SQL shows on the next page
@@ -50,8 +47,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
       <head>
-        <meta charSet="utf-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <HeadMeta />
         <Meta />
         <Links nonce={nonce} />
       </head>
@@ -76,7 +72,7 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
   if (isRouteErrorResponse(error) && error.status === 404) {
     return (
       <>
-        <title>{`Not found - ${siteName}`}</title>
+        <title>{titleText("Not found", siteName)}</title>
         <h1>Not found</h1>
         <p>The page you asked for does not exist.</p>
       </>

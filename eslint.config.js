@@ -90,7 +90,10 @@ export default tseslint.config(
           LUXON,
           { name: "react-router", importNames: ["Link", "NavLink", "useFetcher", "useSubmit", "useNavigate", "useRevalidator", "Await"], message: "A31: links and forms are whole-page requests: use <a> and <Form reloadDocument>." },
         ],
-        [{ group: ["**/server/db/*", "**/server/db/**"], message: "A37: pages call domain functions, never the data-access layer." }],
+        [
+          { group: ["**/server/db/*", "**/server/db/**"], message: "A37: pages call domain functions, never the data-access layer." },
+          { group: ["**/server/time/*", "**/server/time/**"], message: "A37: pages hold no rules: the site zone and today are worked out by domain functions (A26)." },
+        ],
       ),
       "no-restricted-syntax": [
         "error",

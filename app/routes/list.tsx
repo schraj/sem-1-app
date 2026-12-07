@@ -1,5 +1,4 @@
 import { listSeminars } from "../../server/seminars/list.server";
-import { siteZone } from "../../server/time/time.server";
 import { settingsContext } from "../context";
 import { pageTitle } from "../title";
 import type { Route } from "./+types/list";
@@ -7,7 +6,7 @@ import type { Route } from "./+types/list";
 export const meta: Route.MetaFunction = ({ matches }) => pageTitle("Seminars", matches);
 
 export async function loader({ context }: Route.LoaderArgs) {
-  return { seminars: await listSeminars(siteZone(context.get(settingsContext).timezone)) };
+  return { seminars: await listSeminars(context.get(settingsContext)) };
 }
 
 export default function List({ loaderData }: Route.ComponentProps) {
