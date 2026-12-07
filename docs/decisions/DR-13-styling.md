@@ -10,7 +10,7 @@ Every page is styled by one stylesheet, the classless build of Pico CSS (pinned,
 
 ## Summary
 
-- **Chosen:** Pico CSS classless, which styles semantic HTML with no classes. React renders the whole document, so `body > header/main/footer` match (spike S1). No inline styles, images or fonts; the CSP keeps `style-src 'self'`. Where legacy uses colour ("Full" in red, red and green messages), its words already carry the meaning and stay.
+- **Chosen:** Pico CSS classless, which styles semantic HTML with no classes. React renders the whole document, so `body > header/main/footer` match (spike S1). No inline styles or fonts, and one small site icon made for this application as the only image; the CSP keeps `style-src 'self'`. Where legacy uses colour ("Full" in red, red and green messages), its words already carry the meaning and stay.
 - **Costs:** one pinned stylesheet dependency; the new look is one `approved-change`; a test that no stylesheet or image request fails (QR-23).
 - **Rejected:** (b) Mantine's injected styles need a nonce or `unsafe-inline`; (c) a hand-written stylesheet drifts toward legacy's look; legacy's own look is excluded by the operator.
 - **Revisit if** a page needs components Pico does not style.
@@ -320,6 +320,7 @@ stray `style=` never shows as a CSP violation; only a lint rule catches it.
   application's origin. Its path is fixed by the build, and QR-23's test covers it.
 - **Spike S1: confirmed.** Pico classless is served from the application's origin under `style-src 'self'` and applies to
   `body > main` with the whole document hydrated.
+- **Design attack F14 (reviewer): adopted.** One small site icon, made for this application, is served at `/assets/` and `/favicon.ico`. The QR-23 test requests it explicitly.
 
 ## Change log
 

@@ -10,8 +10,8 @@ The confirmation mail is sent within the booking request, after the booking has 
 
 ## Summary
 
-- **Chosen:** a raw message with legacy's header set, handed to nodemailer with an explicit envelope, so nothing is added (S-03.02.05; B-22, B-17 kept; spike S3). Header values carry no line break.
-- **Transport:** STARTTLS whenever offered. TLS-required refuses to send in clear. When credentials are configured, TLS is required and sending is refused unless the relay accepts them. Timeouts: 5 s connect, 5 s greeting, 10 s socket. Health reuses the relay check for 30 s.
+- **Chosen:** a raw message with legacy's header set, handed to nodemailer with an explicit envelope, so nothing is added (S-03.02.05; B-22, B-17 kept; spike S3). Control characters in To and Subject become spaces, as legacy's mail function does.
+- **Transport:** TLS required by default (only the local mail-catcher configurations turn it off); STARTTLS whenever offered. When credentials are configured, TLS is required and sending is refused unless the relay accepts them. Timeouts: 5 s connect, 5 s greeting, 10 s socket. Health reuses the relay check for 30 s and is unhealthy when the relay offers authentication but none is configured.
 - **Costs:** a failed mail leaves the member without a cancel link, as in legacy (B-11, QR-06). The envelope sender becomes the configured sender (a regression with a recommendation, #139).
 - **Rejected:** (b) an outbox with retries contradicts QR-06, keeps every cancel link and makes "no mail" specs timing-dependent; (c) an external mail API is never exercised by tests and cannot be set up in this run.
 - **Revisit if** the owner wants lost confirmations retried or reported (B-11).
@@ -331,6 +331,7 @@ Attacker read: `brief.md`, `alts/DR-07-a.md`, `-b.md`, `-c.md`; in `build-1` (`m
 - **Spike S3 (after the attack): adopted.** A raw message is sent unchanged (spike `spike/mail-raw`). Two findings are added
   to the design: credentials configured imply TLS required and refusal when the relay does not authenticate (A24), and
   header values never carry a line break (A29).
+- **Design attack F9, F10 (reviewer): adopted.** TLS is required by default. Health is unhealthy when the relay offers authentication and none is configured. Control characters in To and Subject become spaces, as legacy's `mail()` does. Only the sender setting is a fix.
 
 ## Change log
 

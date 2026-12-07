@@ -365,6 +365,7 @@ asymmetric. Neither alternative counts this work. **serious** for b and c (teste
   the hidden form field. The request log line is written by our own serializer, which drops the `id` query parameter on
   every path (A-statement on logging). `Cache-Control: no-store` already applies to every page (S-04.03.04).
 - **B-11 strain: noted as stated by the attack.** Legacy has the same outcome; no change.
+- **Design attack F16, F22 (reviewer): adopted.** The token is read from the address to open and from the form to confirm. Cookie precedence and leading digits are dropped as part of B-08. The clear token appears only in the mail and in the cancel page.
 
 ## Change log
 

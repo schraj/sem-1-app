@@ -10,7 +10,7 @@ Legacy's per-account lock is kept exactly. Failed sign-in attempts are also coun
 
 ## Summary
 
-- **Chosen:** every failed attempt (unknown email, wrong password, locked account, empty fields) counts against the client address; successes do not. Defaults: 30 failures in 15 minutes, then a 15-minute block, set by environment. A refused attempt gets status 200 and legacy's message, revealing nothing. The address is normalised; `trust proxy` is off by default; only E2E configurations raise the figure.
+- **Chosen:** every attempt takes one unit of its client address's allowance before the password is checked and returns it on success, so failures count, successes do not, and a burst cannot exceed it; attempts on one account are decided one at a time. IPv6 clients count by /64. Defaults: 30 failures in 15 minutes, then a 15-minute block, set by environment. A refused attempt gets status 200 and legacy's message, revealing nothing. A block is logged. Proxies are trusted only by hop count or address list (`true` is refused); only E2E configurations raise the figure.
 - **Costs:** one dependency and one table. S-01.01.06 ("no limit by origin") becomes an `approved-change`. Staff behind one shared address share the limit. The two-address test uses 127.0.0.1 and ::1 (spike S2).
 - **Rejected:** (a) per-account only fails the floor (QR-14); (c) in-memory counting of every request lets colleagues lock each other out; (d) a reverse proxy limits only when the proxy exists (QR-18).
 - **Revisit if** the application runs behind a proxy (set `trust proxy`), or the owner wants a lock an attacker cannot extend (Q-04).
@@ -393,6 +393,7 @@ Q-02..Q-04), `docs/quality-requirements.md` (QR-05, QR-08, QR-14, QR-16, QR-18, 
 - **Spike S2 (after the attack): confirmed.** Two loopback addresses work on macOS and the runner (spike
   `spike/address-limit`). The address is normalised before use as a key, and the attempt after the allowed number of
   failures is refused.
+- **Design attack F1, F6, F7, F8 (reviewer): adopted.** The allowance is taken before verification and returned on success. Attempts per account are serialised. IPv6 clients are keyed by /64. Proxy trust accepts a hop count or address list only. A blocked address is logged, and the README gives the SQL that clears it.
 
 ## Change log
 

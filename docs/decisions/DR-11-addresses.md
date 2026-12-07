@@ -10,7 +10,7 @@ The new application answers at legacy's addresses and reads them as legacy does,
 
 ## Summary
 
-- **Chosen:** the same paths and parameter names, so bookmarks, typed addresses and the specs' address checks are the same on both applications. Legacy's reading rules are kept: leading digits of a seminar number (`8abc` is 8), cookie before form before address, sign-in first, repeated slashes collapsed.
+- **Chosen:** the same paths and parameter names, so bookmarks, typed addresses and the specs' address checks are the same on both applications. Legacy's reading rules are kept for the seminar number (leading digits, so `8abc` is 8; cookie before form before address; sign-in first) and repeated slashes are collapsed. The cancel token is read from the address to open and from the form to confirm (part of B-08).
 - **Sign-out** stays a plain link with no protection, as legacy (S-01.02.01; B-06 kept for sign-out). Sign-in, booking and cancel posts are protected (QR-24).
 - **The cancel page** is sent with `Referrer-Policy: no-referrer`, and the request log leaves its query string out.
 - **Costs:** `.php` addresses in a Node application, explained in the README.
@@ -335,6 +335,7 @@ constraints, the defects rule and the parity-driver rules. Severity: fatal / ser
 - **B-21 (folder 403, schema and README downloadable, include files 200): adopted.** The new application serves none of
   these. Exposing the schema and the database path counts as exposing data, so it is listed as a `legacy-bug` with a
   legacy pin.
+- **Design attack F16 (reviewer): adopted.** The cancel token is not read from a cookie. It comes from the address on GET and from the form on POST, as part of the B-08 difference.
 
 ## Change log
 

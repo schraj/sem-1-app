@@ -399,6 +399,8 @@ Severity: fatal = cannot meet a requirement or constraint; serious = meets it on
 - **`@fastify/session` claim: moot.** The framework is Express (DR-04).
 - **Which requests touch the session: adopted.** Every request that reaches a page or form handler; static files and
   `/health` are served before the session middleware.
+- **Design attack F15 (reviewer): rejected.** Session rows for cookieless visits are kept, because they preserve S-04.03.04. They expire after the idle period and are pruned. Their number is bounded by requests in 24 minutes, which is negligible at this size.
+- **Design attack F3, F17, F19 (reviewer): adopted in A2.** An exact match on the email is preferred. Trimming and lower-casing use legacy's character sets. An unreadable hash counts as a failed sign-in.
 
 ## Change log
 
