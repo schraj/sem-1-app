@@ -64,7 +64,7 @@ test.describe("[S-01.02.01] Sign out", () => {
     expect(page.userBox).toBe("Sign in");
   });
 
-  test("after signing out, the booking form asks for sign-in again", async ({ driver }) => {
+  test("after signing out, the booking form asks for sign-in again", { tag: ["@A1"] }, async ({ driver }) => {
     await driver.signInAs(jamal);
     await driver.signOut();
     await driver.chooseSeminar(copyright.title);

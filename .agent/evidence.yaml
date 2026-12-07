@@ -1,9 +1,10 @@
-contract: sem1-6ha
+contract: sem1-69z
 criteria:
 - id: AC1
   evidence:
-  - test: "test/integration/failures.test.ts::[A21] [QR-05] answers a page with the database sentence once a query passes the limit, and keeps no stuck connection"
+  - artifact: docs/trace.md
+  - artifact: scripts/trace.mjs
 - id: AC2
   evidence:
-  - test: "test/integration/failures.test.ts::[A21] [QR-05] answers a page with the database sentence once a query passes the limit, and keeps no stuck connection"
-  - test: "test/integration/failures.test.ts::[A33] a transaction whose query passes the limit fails once, within the limit, and its connection is discarded"
+  - artifact: docs/trace.md
+  - note: "npx playwright test --list --project=new gave the same 147 lines before and after the tags (compared with diff)."

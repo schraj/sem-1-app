@@ -77,6 +77,9 @@ kill $(cat /tmp/seminars.pids)                                 # stop the app by
 `npm run e2e:legacy` runs the suite against legacy at `http://localhost:8480` (mail at `:8481`). Start legacy with
 `schraj/seminars-legacy-env` (its README); its seeded sign-in is `anna.berg@example.org` / `bergen22`.
 
+`npm run trace` regenerates `docs/trace.md`: each numbered statement and quality requirement against the tests
+that carry its number (`[A12]` in a unit or integration test's title, `@A12` in an e2e spec's Playwright tag).
+
 ## Continuous integration
 
 `.github/workflows/ci.yml`: backend, frontend and lint on every event; the new-target suite on every pull request (its

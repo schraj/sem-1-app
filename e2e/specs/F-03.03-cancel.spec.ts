@@ -47,7 +47,7 @@ async function book(driver: Driver, person: Account): Promise<string> {
 }
 
 test.describe("[S-03.03.01] Open a booking from its cancel link", () => {
-  test("opening the link signed out shows whose place at which seminar and when, and a button to cancel it @smoke", async ({ driver }) => {
+  test("opening the link signed out shows whose place at which seminar and when, and a button to cancel it @smoke", { tag: ["@A1", "@A11"] }, async ({ driver }) => {
     const since = await driver.markMailbox();
     try {
       const link = await book(driver, tom);
@@ -62,7 +62,7 @@ test.describe("[S-03.03.01] Open a booking from its cancel link", () => {
     }
   });
 
-  test("opening the link signed in shows the same", async ({ driver }) => {
+  test("opening the link signed in shows the same", { tag: ["@A11"] }, async ({ driver }) => {
     const since = await driver.markMailbox();
     try {
       const link = await book(driver, tom);
@@ -77,7 +77,7 @@ test.describe("[S-03.03.01] Open a booking from its cancel link", () => {
     }
   });
 
-  test("another member who has the link sees the booking: no sign-in or ownership is checked", async ({ driver }) => {
+  test("another member who has the link sees the booking: no sign-in or ownership is checked", { tag: ["@A11"] }, async ({ driver }) => {
     const since = await driver.markMailbox();
     try {
       const link = await book(driver, tom);
@@ -109,7 +109,7 @@ test.describe("[S-03.03.01] Open a booking from its cancel link", () => {
     }
   });
 
-  test("a link edited to the booking made just before finds no booking @new-only", async ({ driver }) => {
+  test("a link edited to the booking made just before finds no booking @new-only", { tag: ["@A11"] }, async ({ driver }) => {
     const since = await driver.markMailbox();
     try {
       const tomsLink = await book(driver, tom);
@@ -142,7 +142,7 @@ test.describe("[S-03.03.01] Open a booking from its cancel link", () => {
 });
 
 test.describe("[S-03.03.02] Confirm the cancellation", () => {
-  test("confirming cancels the place and thanks the person @smoke", async ({ driver }) => {
+  test("confirming cancels the place and thanks the person @smoke", { tag: ["@A11", "@A25"] }, async ({ driver }) => {
     const since = await driver.markMailbox();
     try {
       const link = await book(driver, tom);
@@ -172,7 +172,7 @@ test.describe("[S-03.03.02] Confirm the cancellation", () => {
     }
   });
 
-  test("anyone can confirm without signing in, and nobody is mailed", async ({ driver }) => {
+  test("anyone can confirm without signing in, and nobody is mailed", { tag: ["@A1", "@A11"] }, async ({ driver }) => {
     const since = await driver.markMailbox();
     try {
       const link = await book(driver, tom);
@@ -201,7 +201,7 @@ test.describe("[S-03.03.02] Confirm the cancellation", () => {
     }
   });
 
-  test("a cancel form sent from another site cancels nothing @new-only", async ({ driver }) => {
+  test("a cancel form sent from another site cancels nothing @new-only", { tag: ["@A8", "@QR-24"] }, async ({ driver }) => {
     const since = await driver.markMailbox();
     try {
       const link = await book(driver, tom);
@@ -216,7 +216,7 @@ test.describe("[S-03.03.02] Confirm the cancellation", () => {
   });
 });
 
-test.describe("[S-03.03.03] Booking not found or already cancelled", () => {
+test.describe("[S-03.03.03] Booking not found or already cancelled", { tag: ["@A11"] }, () => {
   test("the link of a booking already cancelled says it could not be found, with no button", async ({ driver }) => {
     const since = await driver.markMailbox();
     try {
@@ -302,7 +302,7 @@ test.describe("[S-03.03.05] Book again after cancelling", () => {
     }
   });
 
-  test("the old link keeps saying the booking could not be found: a cancelled booking cannot be restored", async ({ driver }) => {
+  test("the old link keeps saying the booking could not be found: a cancelled booking cannot be restored", { tag: ["@A11"] }, async ({ driver }) => {
     const since = await driver.markMailbox();
     try {
       const first = await book(driver, tom);
@@ -335,7 +335,7 @@ test.describe("[S-03.03.06] How the booking number of a cancel request is read",
     }
   });
 
-  test("letters added after the token in the link find no booking @new-only", async ({ driver }) => {
+  test("letters added after the token in the link find no booking @new-only", { tag: ["@A11"] }, async ({ driver }) => {
     const since = await driver.markMailbox();
     try {
       const link = await book(driver, tom);
@@ -350,7 +350,7 @@ test.describe("[S-03.03.06] How the booking number of a cancel request is read",
     }
   });
 
-  test("the mailed link, with its double slash before the cancel page, opens the booking", async ({ driver }) => {
+  test("the mailed link, with its double slash before the cancel page, opens the booking", { tag: ["@A11"] }, async ({ driver }) => {
     const since = await driver.markMailbox();
     try {
       const link = await book(driver, tom);

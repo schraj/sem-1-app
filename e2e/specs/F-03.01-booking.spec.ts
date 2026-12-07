@@ -24,7 +24,7 @@ async function linksSince(driver: Driver, account: Account, since: MailMark): Pr
 }
 
 test.describe("[S-03.01.01] Booking needs a signed-in member of staff", () => {
-  test("a visitor who opens a booking page is asked to sign in first, also for an unknown or non-numeric seminar number", async ({ driver }) => {
+  test("a visitor who opens a booking page is asked to sign in first, also for an unknown or non-numeric seminar number", { tag: ["@A1"] }, async ({ driver }) => {
     for (const number of ["7", "999", "abc"]) {
       await driver.openBookingPageByNumber(number);
       const page = await driver.readPage();
@@ -33,7 +33,7 @@ test.describe("[S-03.01.01] Booking needs a signed-in member of staff", () => {
     }
   });
 
-  test("after signing in from there, the visitor is back on the booking page asked for", async ({ driver }) => {
+  test("after signing in from there, the visitor is back on the booking page asked for", { tag: ["@A1"] }, async ({ driver }) => {
     await driver.openBookingPageByNumber("7");
     await driver.submitSignIn(helen.email, helen.password);
     const page = await driver.readPage();
@@ -214,7 +214,7 @@ test.describe("[S-03.01.04] Booking form", () => {
     }
   });
 
-  test("a booking form sent from another site while the member is signed in books nothing @new-only", async ({ driver }) => {
+  test("a booking form sent from another site while the member is signed in books nothing @new-only", { tag: ["@A8", "@QR-24"] }, async ({ driver }) => {
     const since = await driver.markMailbox();
     try {
       await driver.signInAs(fiona);
@@ -233,7 +233,7 @@ test.describe("[S-03.01.04] Booking form", () => {
   });
 });
 
-test.describe("[S-03.01.05] Booking closes at 17:00 the day before", () => {
+test.describe("[S-03.01.05] Booking closes at 17:00 the day before", { tag: ["@A10", "@A26"] }, () => {
   test("a seminar dated today is still listed with Sign up, and its page says sign-up has closed, with a link back and no form", async ({ driver }) => {
     await driver.signInAs(helen);
     await driver.chooseSeminar(dataManagement.title);
@@ -311,7 +311,7 @@ test.describe("[S-03.01.07] Dietary needs are kept with the booking", () => {
   });
 });
 
-test.describe("[S-03.01.08] One active place per person", () => {
+test.describe("[S-03.01.08] One active place per person", { tag: ["@A10"] }, () => {
   test("a booking for a seminar the member already has a place on is refused, and the form is shown again", async ({ driver }) => {
     const since = await driver.markMailbox();
     await driver.signInAs(helen);
@@ -360,7 +360,7 @@ test.describe("[S-03.01.08] One active place per person", () => {
   });
 });
 
-test.describe("[S-03.01.09] Refusal when the seminar is full", () => {
+test.describe("[S-03.01.09] Refusal when the seminar is full", { tag: ["@A10"] }, () => {
   test("a seminar the list shows as Full still takes one more booking, and the next one is refused", async ({ driver }) => {
     const helenSince = await driver.markMailbox();
     try {
@@ -405,7 +405,7 @@ test.describe("[S-03.01.09] Refusal when the seminar is full", () => {
   });
 });
 
-test.describe("[S-03.01.10] Waiting-list setting", () => {
+test.describe("[S-03.01.10] Waiting-list setting", { tag: ["@A10"] }, () => {
   test("with the waiting list off, a full seminar refuses with the full message and nothing else happens", async ({ driver }) => {
     const since = await driver.markMailbox();
     try {
@@ -427,7 +427,7 @@ test.describe("[S-03.01.10] Waiting-list setting", () => {
 });
 
 test.describe("[S-03.01.11] Place booked", () => {
-  test("the page says the place is booked and where the confirmation went, with a link back to the list and no form @smoke", async ({ driver }) => {
+  test("the page says the place is booked and where the confirmation went, with a link back to the list and no form @smoke", { tag: ["@A25"] }, async ({ driver }) => {
     const since = await driver.markMailbox();
     try {
       await driver.signInAs(fiona);
@@ -475,7 +475,7 @@ test.describe("[S-03.01.11] Place booked", () => {
   });
 });
 
-test.describe("[S-03.01.13] Session lost while the booking form is open", () => {
+test.describe("[S-03.01.13] Session lost while the booking form is open", { tag: ["@A1"] }, () => {
   test("a booking sent after the session was lost asks for sign-in, then shows the list, and books nothing", async ({ driver }) => {
     const since = await driver.markMailbox();
     try {
