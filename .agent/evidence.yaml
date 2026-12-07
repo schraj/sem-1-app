@@ -1,7 +1,11 @@
-contract: sem1-qyb
+contract: sem1-e3w
 criteria:
 - id: AC1
   evidence:
-  - test: "test/integration/body-limit.test.ts::refuses a body declared larger than the limit on /sign-in, with 413 and no session"
-  - test: "test/integration/body-limit.test.ts::refuses a body sent without a declared length on /cancel, with 411"
-  - test: "test/integration/body-limit.test.ts::still reads an ordinary form"
+  - test: "test/integration/booking-mail-failure.test.ts::[A23] [QR-06] [A19] with the relay's port closed, the booking stands, the page says the confirmation could not be sent, one log line, no note in it"
+  - test: "test/integration/booking-mail-failure.test.ts::[A23] [QR-06] with a relay that accepts the connection and never answers, the wait ends after the greeting timeout and counts as not sent; one attempt, no retry"
+  - test: "test/integration/booking-mail-failure.test.ts::[A23] [QR-06] with a relay that refuses the recipient, the booking stands and the page says the confirmation could not be sent; one attempt, no retry"
+  - test: "test/integration/booking.test.ts::[A23] [QR-06] keeps the booking and says the confirmation could not be sent when the relay refuses the mail; one log line, nothing retried"
+- id: AC2
+  evidence:
+  - test: "test/integration/booking-mail-failure.test.ts::[A23] [QR-06] [S-03.01.11] with a relay that takes the mail, the page keeps legacy's wording and nothing is logged"
