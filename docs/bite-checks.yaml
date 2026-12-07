@@ -1,0 +1,491 @@
+# Stage 9.3: does each check bite? One entry per statement or quality requirement and break: the rule broken in one
+# place in the application (never in a test), the check run, and whether at least one test went red. Breaks were
+# made on scratch copies and never committed. Results computed on main at b9d1f71 unless the ref says otherwise.
+# A15, A16, A18, A31, QR-16 and QR-20 are recorded from the reviewer's checks on PR #169 when it merges.
+# Logs: the knowledge base's run records (sem-1-runlog/bite/<key>.log).
+
+- number: A1
+  broke: "the data request's address read as the raw path and query (pageAddress)"
+  check: "test/integration/booking.test.ts, test/unit/sign-in-rules.test.ts (2 failed)"
+  result: bit
+  ref: "the reviewer, PR #168 at 5308dac, review 6220388202"
+
+- number: A1
+  broke: "the query decoded with decodeURIComponent again (a malformed escape gives 500)"
+  check: "test/integration/booking.test.ts, test/unit/sign-in-rules.test.ts (2 failed)"
+  result: bit
+  ref: "the reviewer, PR #168 at fa3f92e, review 6220696681"
+
+- number: A1
+  broke: "the /_.data form of a data request not read as React Router reads it"
+  check: "test/integration/booking.test.ts, test/unit/sign-in-rules.test.ts (2 failed)"
+  result: bit
+  ref: "the reviewer, PR #168 at fa3f92e, review 6220696681"
+
+- number: A2
+  broke: "an unreadable stored hash fails without the stand-in verification"
+  check: "test/unit/password.test.ts (1 failed)"
+  result: bit
+  ref: "the reviewer, PR #168 at 5308dac, review 6220388202"
+
+- number: A3
+  broke: "the lock starts one wrong password later (failed_logins > the limit instead of >=)"
+  check: "test/integration/sign-in.test.ts test/unit/sign-in-verifications.test.ts (6 failed)"
+  result: bit
+  ref: "scratch at b9d1f71 (A3-lock-count)"
+
+- number: A4
+  broke: "the per-address limit allows 100 times the configured failures"
+  check: "test/integration/administration.test.ts test/integration/sign-in-limit.test.ts test/unit/config.test.ts test/unit/sign-in-rules.test.ts test/unit/sign-in-verifications.test.ts (7 failed)"
+  result: bit
+  ref: "scratch at b9d1f71 (QR-14-points)"
+
+- number: A4
+  broke: "the block logged on every refusal instead of once"
+  check: "test/integration/sign-in-limit.test.ts (1 failed)"
+  result: bit
+  ref: "the reviewer, PR #168 at 5308dac, review 6220388202"
+
+- number: A4
+  broke: "the README's SQL to clear a blocked address with a wrong key prefix"
+  check: "test/integration/administration.test.ts (1 failed)"
+  result: bit
+  ref: "the reviewer, PR #167 at ea6806d, review 6220342784"
+
+- number: A5
+  broke: "sign-in keeps the session identifier held before (no regenerate)"
+  check: "test/integration/sign-in.test.ts test/integration/sign-out.test.ts (1 failed)"
+  result: bit
+  ref: "scratch at b9d1f71 (A5-no-regenerate)"
+
+- number: A6
+  broke: "the start-up warning checks http: instead of https:; TRUST_PROXY=0 not counted; the warning off"
+  check: "test/unit/startup.test.ts (failed in each case)"
+  result: bit
+  ref: "the reviewer, PR #167 at ea6806d, review 6220342784"
+
+- number: A6
+  broke: "idle limit 1500 s instead of 1440; httpOnly false; sameSite strict; secure false; disableTouch true (five breaks)"
+  check: "test/integration/session.test.ts (failed in each case)"
+  result: bit
+  ref: "the reviewer, PR #167 at ea6806d, review 6220342784"
+
+- number: A7
+  broke: "a destination starting // (another host) is followed"
+  check: "test/integration/sign-in.test.ts test/unit/sign-in-rules.test.ts (2 failed)"
+  result: bit
+  ref: "scratch at b9d1f71 (A7-protocol-relative)"
+
+- number: A8
+  broke: "the cross-site check ignores the Origin and Sec-Fetch-Site headers"
+  check: "test/integration/booking.test.ts test/integration/cancel.test.ts test/integration/cross-site.test.ts test/unit/startup.test.ts (4 failed)"
+  result: bit
+  ref: "scratch at b9d1f71 (A8-origin)"
+
+- number: A8
+  broke: "the development server's start line without the site origin"
+  check: "test/unit/startup.test.ts (1 failed)"
+  result: bit
+  ref: "the reviewer, PR #167 at ea6806d, review 6220342784"
+
+- number: A9
+  broke: "the unique index on active bookings is an ordinary index (the database no longer refuses a second)"
+  check: "test/integration/booking.test.ts test/integration/schema.test.ts test/unit/booking-unique-refusal.test.ts (3 failed)"
+  result: bit
+  ref: "scratch at b9d1f71 (A9-index)"
+
+- number: A9
+  broke: "the booking no longer looks for an active booking of the member before writing"
+  check: "test/integration/booking.test.ts test/integration/schema.test.ts test/unit/booking-unique-refusal.test.ts (1 failed)"
+  result: bit
+  ref: "scratch at b9d1f71 (A9-app-check)"
+
+- number: A10
+  broke: "the capacity rule lets one more booking in (> capacity + 1)"
+  check: "test/integration/booking.test.ts (4 failed)"
+  result: bit
+  ref: "scratch at b9d1f71 (A10-capacity)"
+
+- number: A10
+  broke: "the seminar's row is read without FOR UPDATE, so concurrent bookings are not decided one at a time"
+  check: "test/integration/booking.test.ts (2 failed)"
+  result: bit
+  ref: "scratch at b9d1f71 (A10-no-lock)"
+
+- number: A11
+  broke: "the cancel token has 8 random bytes instead of DR-01's 32"
+  check: "test/integration/booking.test.ts test/integration/cancel.test.ts test/unit/cancel-rules.test.ts test/unit/token.test.ts (2 failed)"
+  result: bit
+  ref: "scratch at b9d1f71 (A11-short-token)"
+
+- number: A12
+  broke: "cancelling deletes the booking row instead of marking it cancelled"
+  check: "test/integration/booking.test.ts test/integration/cancel.test.ts test/unit/cancel-rules.test.ts (5 failed)"
+  result: bit
+  ref: "scratch at b9d1f71 (A12-delete)"
+
+- number: A13
+  broke: "the dietary note keeps 250 bytes instead of 200"
+  check: "test/integration/booking.test.ts test/unit/booking-rules.test.ts test/unit/sign-in-rules.test.ts (6 failed)"
+  result: bit
+  ref: "scratch at b9d1f71 (A13-limit)"
+
+- number: A13
+  broke: "a booking stores an empty name instead of the account's name at that moment"
+  check: "test/integration/booking.test.ts test/unit/booking-rules.test.ts test/unit/sign-in-rules.test.ts (1 failed)"
+  result: bit
+  ref: "scratch at b9d1f71 (QR-04-name)"
+
+- number: A13
+  broke: "dietaryNote keeps the NUL"
+  check: "test/unit/booking-rules.test.ts, test/integration/booking.test.ts (2 failed)"
+  result: bit
+  ref: "the reviewer, PR #170 at 28d2606, review 6220669302"
+
+- number: A14
+  broke: "argon2id memory cost 4 MiB instead of DR-05's 19 MiB"
+  check: "test/integration/sample-data.test.ts test/integration/set-password.test.ts test/unit/password.test.ts (3 failed)"
+  result: bit
+  ref: "scratch at b9d1f71 (A14-params)"
+
+- number: A17
+  broke: "the cancel link is built on a fixed other host instead of the configured site address"
+  check: "test/integration/booking.test.ts test/integration/cancel.test.ts test/integration/sign-in.test.ts test/integration/sign-out.test.ts test/unit/confirmation-mail.test.ts (4 failed)"
+  result: bit
+  ref: "scratch at b9d1f71 (A17-link)"
+
+- number: A19
+  broke: "the request log writes the whole address, query string (token) included"
+  check: "test/integration/booking-mail-failure.test.ts test/integration/booking.test.ts test/integration/cancel.test.ts test/integration/housekeeping.test.ts test/integration/sign-in-limit.test.ts test/integration/sign-in.test.ts (2 failed)"
+  result: bit
+  ref: "scratch at b9d1f71 (A19-query-in-log)"
+
+- number: A19
+  broke: "no delete of an empty count after a successful sign-in"
+  check: "test/integration/sign-in-limit.test.ts (1 failed)"
+  result: bit
+  ref: "the reviewer, PR #168 at 5308dac, review 6220388202"
+
+- number: A19
+  broke: "startSignInLimitPrune() removed, and separately pruneSessionInterval removed"
+  check: "the whole integration suite (all passed; the prune test read two constants only)"
+  result: did-not-bite
+  ref: "the reviewer, PR #168 at 5308dac, review 6220388202"
+
+- number: A19
+  broke: "startSignInLimitPrune() removed; pruneSessionInterval removed (two breaks)"
+  check: "test/integration/housekeeping.test.ts (failed in each case; the test added after the did-not-bite above)"
+  result: bit
+  ref: "the reviewer, PR #168 at fa3f92e, review 6220696681"
+
+- number: A20
+  broke: "health is healthy when either check passes"
+  check: "test/integration/health.test.ts (7 failed)"
+  result: bit
+  ref: "scratch at b9d1f71 (A20-or)"
+
+- number: A20
+  broke: "the health check holds its connection without an error listener (a connection lost during the check stops the process)"
+  check: "test/integration/health.test.ts (1 failed)"
+  result: bit
+  ref: "scratch at b9d1f71 (A20-health-listener)"
+
+- number: A20
+  broke: "the health query without its own limit (the pool's 10 s applies)"
+  check: "test/integration/health.test.ts (1 failed)"
+  result: bit
+  ref: "the reviewer, PR #170 at 28d2606, review 6220669302"
+
+- number: A20
+  broke: "the health check holds its connection without an error listener"
+  check: "no test (the run's unhandled-error count only)"
+  result: did-not-bite
+  ref: "the reviewer, PR #170 at 28d2606, review 6220669302"
+
+- number: A21
+  broke: "the root middleware ignores the error hook's mark (a database lost after the settings read gives the 500 page)"
+  check: "test/integration/failures.test.ts (8 failed)"
+  result: bit
+  ref: "scratch at b9d1f71 (A21-mark-ignored)"
+
+- number: A21
+  broke: "a transaction holds its connection without an error listener"
+  check: "test/integration/failures.test.ts (1 failed)"
+  result: bit
+  ref: "scratch at b9d1f71 (A33-tx-listener)"
+
+- number: A21
+  broke: "handleError returns without marking the request"
+  check: "test/integration/failures.test.ts (8 failed)"
+  result: bit
+  ref: "the reviewer, PR #170 at 28d2606, review 6220669302"
+
+- number: A21
+  broke: "isDatabaseUnreachable no longer counts a query past its limit"
+  check: "test/integration/failures.test.ts (1 failed)"
+  result: bit
+  ref: "the reviewer, PR #170 at 28d2606, review 6220669302"
+
+- number: A22
+  broke: "the pages' error boundary draws nothing for a failure (no heading, no sentence)"
+  check: "test/integration/booking.test.ts test/integration/cancel.test.ts test/integration/failures.test.ts (4 failed)"
+  result: bit
+  ref: "scratch at b9d1f71 (A22-empty-boundary)"
+
+- number: A23
+  broke: "a mail failure is thrown on after logging, so the booking answer fails"
+  check: "test/integration/booking-mail-failure.test.ts test/integration/booking.test.ts (3 failed)"
+  result: bit
+  ref: "scratch at b9d1f71 (A23-rethrow)"
+
+- number: A24
+  broke: "the transport never requires TLS"
+  check: "test/integration/health.test.ts test/integration/mail-transport.test.ts (3 failed)"
+  result: bit
+  ref: "scratch at b9d1f71 (A24-no-tls)"
+
+- number: A25
+  broke: "the booking button reads Book instead of legacy's Sign up"
+  check: "test/integration/booking.test.ts test/integration/cancel.test.ts test/integration/failures.test.ts test/integration/sign-out.test.ts test/unit/booking-rules.test.ts (1 failed)"
+  result: bit
+  ref: "scratch at b9d1f71 (A25-button)"
+
+- number: A26
+  broke: "the list's today is taken in UTC instead of the site zone"
+  check: "test/integration/booking.test.ts test/integration/list.test.ts test/unit/time.test.ts (2 failed)"
+  result: bit
+  ref: "scratch at b9d1f71 (A26-utc-list)"
+
+- number: A27
+  broke: "the settings are read once per process and kept"
+  check: "test/integration/booking.test.ts test/integration/list.test.ts (4 failed)"
+  result: bit
+  ref: "scratch at b9d1f71 (A27-cached)"
+
+- number: A28
+  broke: "the reference-data script overwrites existing settings"
+  check: "test/integration/reference-data.test.ts test/unit/config.test.ts (1 failed)"
+  result: bit
+  ref: "scratch at b9d1f71 (A28-overwrite)"
+
+- number: A28
+  broke: "the reference-data script also creates an account"
+  check: "test/integration/reference-data.test.ts test/unit/config.test.ts (2 failed)"
+  result: bit
+  ref: "scratch at b9d1f71 (QR-19-account)"
+
+- number: A29
+  broke: "the mail says it is ISO-8859-1"
+  check: "test/integration/booking.test.ts test/unit/confirmation-mail.test.ts (5 failed)"
+  result: bit
+  ref: "scratch at b9d1f71 (A29-charset)"
+
+- number: A30
+  broke: "the pages name a site icon at another address"
+  check: "test/integration/failures.test.ts (1 failed)"
+  result: bit
+  ref: "scratch at b9d1f71 (A30-icon)"
+
+- number: A32
+  broke: "a page-domain module imports pg and queries outside server/db"
+  check: "lint (eslint server/booking/booking.server.ts): an error from the A32 rule"
+  result: bit
+  ref: "scratch at b9d1f71 (A32-lint)"
+
+- number: A33
+  broke: "a failed transaction is neither rolled back nor discarded: its connection goes back to the pool mid-transaction"
+  check: "test/integration/booking.test.ts test/integration/failures.test.ts test/unit/eslint-rules.test.ts (2 failed)"
+  result: bit
+  ref: "scratch at b9d1f71 (A33-no-rollback)"
+
+- number: A33
+  broke: "a transaction holds its connection without an error listener"
+  check: "test/integration/failures.test.ts (1 failed)"
+  result: bit
+  ref: "scratch at b9d1f71 (A33-tx-listener)"
+
+- number: A34
+  broke: "a domain module reads the clock directly"
+  check: "lint (eslint server/booking/booking.server.ts): an error from the A34 rule"
+  result: bit
+  ref: "scratch at b9d1f71 (A34-lint)"
+
+- number: A35
+  broke: "a domain module reads the environment directly"
+  check: "lint (eslint server/booking/booking.server.ts): an error from the A35 rule"
+  result: bit
+  ref: "scratch at b9d1f71 (A35-lint)"
+
+- number: A36
+  broke: "phpTrim without NUL and vertical tab at the end"
+  check: "test/unit/sign-in-rules.test.ts (2 failed)"
+  result: bit
+  ref: "the reviewer, PR #168 at 5308dac, review 6220388202"
+
+- number: A36
+  broke: "the pre-router failure page draws its own heading instead of FailureContent"
+  check: "test/integration/failures.test.ts (1 failed)"
+  result: bit
+  ref: "the reviewer, PR #170 at 28d2606, review 6220669302"
+
+- number: A37
+  broke: "page code imports the data-access layer"
+  check: "lint (eslint app/routes/list.tsx): an error from the A37 rule"
+  result: bit
+  ref: "scratch at b9d1f71 (A37-lint)"
+
+- number: A37
+  broke: "bookingRedirect lets a visitor without a session through"
+  check: "test/unit/sign-in-rules.test.ts, test/integration/booking.test.ts (6 failed)"
+  result: bit
+  ref: "the reviewer, PR #168 at 5308dac, review 6220388202"
+
+- number: QR-01
+  broke: "the list's today is taken in UTC instead of the site zone"
+  check: "test/integration/booking.test.ts test/integration/list.test.ts test/unit/time.test.ts (2 failed)"
+  result: bit
+  ref: "scratch at b9d1f71 (A26-utc-list)"
+
+- number: QR-02
+  broke: "the dietary note keeps 250 bytes instead of 200"
+  check: "test/integration/booking.test.ts test/unit/booking-rules.test.ts test/unit/sign-in-rules.test.ts (6 failed)"
+  result: bit
+  ref: "scratch at b9d1f71 (A13-limit)"
+
+- number: QR-03
+  broke: "cancelling deletes the booking row instead of marking it cancelled"
+  check: "test/integration/booking.test.ts test/integration/cancel.test.ts test/unit/cancel-rules.test.ts (5 failed)"
+  result: bit
+  ref: "scratch at b9d1f71 (A12-delete)"
+
+- number: QR-04
+  broke: "a booking stores an empty name instead of the account's name at that moment"
+  check: "test/integration/booking.test.ts test/unit/booking-rules.test.ts test/unit/sign-in-rules.test.ts (1 failed)"
+  result: bit
+  ref: "scratch at b9d1f71 (QR-04-name)"
+
+- number: QR-05
+  broke: "the root middleware ignores the error hook's mark (a database lost after the settings read gives the 500 page)"
+  check: "test/integration/failures.test.ts (8 failed)"
+  result: bit
+  ref: "scratch at b9d1f71 (A21-mark-ignored)"
+
+- number: QR-06
+  broke: "a mail failure is thrown on after logging, so the booking answer fails"
+  check: "test/integration/booking-mail-failure.test.ts test/integration/booking.test.ts (3 failed)"
+  result: bit
+  ref: "scratch at b9d1f71 (A23-rethrow)"
+
+- number: QR-07
+  broke: "the pages' error boundary draws nothing for a failure (no heading, no sentence)"
+  check: "test/integration/booking.test.ts test/integration/cancel.test.ts test/integration/failures.test.ts (4 failed)"
+  result: bit
+  ref: "scratch at b9d1f71 (A22-empty-boundary)"
+
+- number: QR-08
+  broke: "the request log writes the whole address, query string (token) included"
+  check: "test/integration/booking-mail-failure.test.ts test/integration/booking.test.ts test/integration/cancel.test.ts test/integration/housekeeping.test.ts test/integration/sign-in-limit.test.ts test/integration/sign-in.test.ts (2 failed)"
+  result: bit
+  ref: "scratch at b9d1f71 (A19-query-in-log)"
+
+- number: QR-09
+  broke: "the unique index on active bookings is an ordinary index (the database no longer refuses a second)"
+  check: "test/integration/booking.test.ts test/integration/schema.test.ts test/unit/booking-unique-refusal.test.ts (3 failed)"
+  result: bit
+  ref: "scratch at b9d1f71 (A9-index)"
+
+- number: QR-09
+  broke: "the booking no longer looks for an active booking of the member before writing"
+  check: "test/integration/booking.test.ts test/integration/schema.test.ts test/unit/booking-unique-refusal.test.ts (1 failed)"
+  result: bit
+  ref: "scratch at b9d1f71 (A9-app-check)"
+
+- number: QR-10
+  broke: "the seminar's row is read without FOR UPDATE, so concurrent bookings are not decided one at a time"
+  check: "test/integration/booking.test.ts (2 failed)"
+  result: bit
+  ref: "scratch at b9d1f71 (A10-no-lock)"
+
+- number: QR-11
+  broke: "idle limit 1500 s instead of 1440; httpOnly false; sameSite strict; secure false; disableTouch true (five breaks)"
+  check: "test/integration/session.test.ts (failed in each case)"
+  result: bit
+  ref: "the reviewer, PR #167 at ea6806d, review 6220342784"
+
+- number: QR-12
+  broke: "the email field of the sign-in form is no longer tied to its label"
+  check: "e2e/specs (new target, --grep @QR-12; 6 failed, among them [S-04.03.07] labels the sign-in fields with visible text)"
+  result: bit
+  ref: "scratch at b9d1f71 (QR-12-label)"
+
+- number: QR-13
+  broke: "the mail says it is ISO-8859-1"
+  check: "test/integration/booking.test.ts test/unit/confirmation-mail.test.ts (5 failed)"
+  result: bit
+  ref: "scratch at b9d1f71 (A29-charset)"
+
+- number: QR-14
+  broke: "the per-address limit allows 100 times the configured failures"
+  check: "test/integration/administration.test.ts test/integration/sign-in-limit.test.ts test/unit/config.test.ts test/unit/sign-in-rules.test.ts test/unit/sign-in-verifications.test.ts (7 failed)"
+  result: bit
+  ref: "scratch at b9d1f71 (QR-14-points)"
+
+- number: QR-15
+  broke: "the transport never requires TLS"
+  check: "test/integration/health.test.ts test/integration/mail-transport.test.ts (3 failed)"
+  result: bit
+  ref: "scratch at b9d1f71 (A24-no-tls)"
+
+- number: QR-17
+  broke: "the cancel link is built on a fixed other host instead of the configured site address"
+  check: "test/integration/booking.test.ts test/integration/cancel.test.ts test/integration/sign-in.test.ts test/integration/sign-out.test.ts test/unit/confirmation-mail.test.ts (4 failed)"
+  result: bit
+  ref: "scratch at b9d1f71 (A17-link)"
+
+- number: QR-18
+  broke: "a session secret shorter than the minimum is accepted"
+  check: "test/unit/config.test.ts (1 failed)"
+  result: bit
+  ref: "scratch at b9d1f71 (QR-18-short-secret)"
+
+- number: QR-19
+  broke: "the reference-data script overwrites existing settings"
+  check: "test/integration/reference-data.test.ts test/unit/config.test.ts (1 failed)"
+  result: bit
+  ref: "scratch at b9d1f71 (A28-overwrite)"
+
+- number: QR-19
+  broke: "the reference-data script also creates an account"
+  check: "test/integration/reference-data.test.ts test/unit/config.test.ts (2 failed)"
+  result: bit
+  ref: "scratch at b9d1f71 (QR-19-account)"
+
+- number: QR-21
+  broke: "health is healthy when either check passes"
+  check: "test/integration/health.test.ts (7 failed)"
+  result: bit
+  ref: "scratch at b9d1f71 (A20-or)"
+
+- number: QR-21
+  broke: "the health check holds its connection without an error listener (a connection lost during the check stops the process)"
+  check: "test/integration/health.test.ts (1 failed)"
+  result: bit
+  ref: "scratch at b9d1f71 (A20-health-listener)"
+
+- number: QR-22
+  broke: "argon2id memory cost 4 MiB instead of DR-05's 19 MiB"
+  check: "test/integration/sample-data.test.ts test/integration/set-password.test.ts test/unit/password.test.ts (3 failed)"
+  result: bit
+  ref: "scratch at b9d1f71 (A14-params)"
+
+- number: QR-23
+  broke: "the pages name a site icon at another address"
+  check: "test/integration/failures.test.ts (1 failed)"
+  result: bit
+  ref: "scratch at b9d1f71 (A30-icon)"
+
+- number: QR-24
+  broke: "the cross-site check ignores the Origin and Sec-Fetch-Site headers"
+  check: "test/integration/booking.test.ts test/integration/cancel.test.ts test/integration/cross-site.test.ts test/unit/startup.test.ts (4 failed)"
+  result: bit
+  ref: "scratch at b9d1f71 (A8-origin)"
