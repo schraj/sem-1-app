@@ -54,7 +54,8 @@ export async function signIn(attempt: { email: string; password: string; clientA
   const checkable = seen !== null && !isLocked(seen, figures) ? seen : null;
   const matches = checkable ? await verifyPassword(checkable.password_hash, attempt.password) : await verifyAgainstStandIn(attempt.password);
   const result = await withTransaction(async (tx): Promise<SignInResult> => {
-    const current = await lockAccount(tx, checkable?.id ?? null);
+    // The same locking read for every attempt, unknown and locked accounts included, so the round trips reveal neither (A2).
+    const current = await lockAccount(tx, seen?.id ?? null);
     // Refused and not counted: nothing was checkable, the account has gone, a lock began meanwhile, or its password
     // was changed after the one verified was read.
     if (checkable === null || current === null || isLocked(current, figures) || current.password_hash !== checkable.password_hash) {

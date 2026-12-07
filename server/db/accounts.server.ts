@@ -36,10 +36,11 @@ export async function accountForSignIn(email: string): Promise<SignInAccount | n
 
 /**
  * The account as stored now, locked for the rest of the transaction, so that the attempts on one account record their
- * outcomes one at a time, each from the count the one before left (A3). Null for no id or no such account.
+ * outcomes one at a time, each from the count the one before left (A3). Null for no id or no such account. The query
+ * runs for a null id too (it matches no row), so every attempt makes the same round trips whether or not its address
+ * belongs to an account (A2).
  */
 export async function lockAccount(tx: pg.PoolClient, id: number | null): Promise<SignInAccount | null> {
-  if (id === null) return null;
   const { rows } = await tx.query<SignInAccount>(
     "SELECT id, name, password_hash, failed_logins, last_failed FROM accounts WHERE id = $1 FOR UPDATE",
     [id],

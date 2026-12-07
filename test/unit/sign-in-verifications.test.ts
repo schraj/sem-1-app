@@ -127,6 +127,22 @@ describe("[A3] the outcome is decided from the account as it is after the verifi
     expect(openAtVerify).toEqual([0, 0, 0, 0]);
   });
 
+  it("[A2] [A3] makes the same locking read for every attempt that reaches the transaction, unknown and locked accounts included", async () => {
+    stored(null);
+    await attempt("right");
+    stored(account({ failed_logins: 5, last_failed: new Date("2026-12-07T11:50:00Z") }));
+    await attempt("right");
+    stored(account());
+    await attempt("wrong");
+    expect(lockAccount.mock.calls.map((c) => c[1])).toEqual([null, 7, 7]);
+    // The read itself queries for a null id too (matching no row), so the round trips are the same.
+    const actual = await vi.importActual<typeof import("../../server/db/accounts.server")>("../../server/db/accounts.server");
+    const query = vi.fn(async () => ({ rows: [] }));
+    expect(await actual.lockAccount({ query } as never, null)).toBeNull();
+    expect(query).toHaveBeenCalledTimes(1);
+    expect(query.mock.calls[0]).toEqual([expect.stringContaining("FOR UPDATE"), [null]]);
+  });
+
   it("[A3] a lock that began while the password was verified refuses the right password, and counts nothing", async () => {
     read.mockResolvedValue(account({ failed_logins: 4, last_failed: new Date("2026-12-07T11:59:00Z") }));
     lockAccount.mockResolvedValue(account({ failed_logins: 5, last_failed: new Date("2026-12-07T11:59:30Z") }));
