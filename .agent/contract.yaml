@@ -12,5 +12,5 @@ criteria:
       design file differing from every parent still needs its own entry; ordinary commits are unchanged.
     tests:
       - kind: unit
-        plan: test/unit/design-change-check.test.ts, a throwaway repository with both kinds of merge.
+        plan: test/unit/design-change-check.test.ts, throwaway repositories with a clean merge, a merge resolved by hand and a merge with -s ours.
     evidence: [test]
