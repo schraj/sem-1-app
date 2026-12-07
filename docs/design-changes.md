@@ -115,5 +115,6 @@ Status-line updates that change no statement (PR #142) are not design changes an
   limit fails once, within the limit, and its connection is discarded"), each bite-checked.
 - **Why, and who found it:** the reviewer, on PR #162 (review 6218942203): the approved A21 had no case for a
   database that accepts a connection and then stops answering, and every page waited without end.
-- **Reviewer's class:** pending.
+- **Reviewer's class:** `stronger` (schraj-agentic-reviewer, PR #164 review 6219685299: the clause adds protection
+  the approved A21 lacked, weakens nothing, and relates the query limit to DR-06's figure instead of repeating it).
 - **Second reviewer's class:** second reviewer unavailable: Codex usage limit (`docs/second-reviewer-log.md`).
