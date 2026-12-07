@@ -16,7 +16,7 @@ criteria:
       destroyed, not returned to the pool.
     tests:
       - kind: integration
-        plan: The app with a reachable test relay (200, both ok); with the database stopped (503, database failing); with the relay closed (503, relay failing); a proxy to PostgreSQL that stops answering on an open pooled connection (503 within the limit, no connection kept).
+        plan: The app with a reachable test relay (200, both ok); with the database stopped (503, database failing); with the relay closed (503, relay failing); a proxy to PostgreSQL that stops answering on an open pooled connection (503 within the limit, no connection kept); a listener that accepts and never answers (503 within the limit).
     evidence: [test]
   - id: AC2
     text: >-

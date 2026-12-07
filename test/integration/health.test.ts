@@ -238,4 +238,31 @@ describe("[A20] [QR-21] a database that stops answering on an open connection", 
     // The stuck connection was destroyed, not kept out of the pool or handed back to it.
     expect(pool.totalCount).toBe(0);
   }, 15_000);
+
+  it("[A20] [QR-21] answers 503 naming the database as failing within the check's limit when a connection never completes", async () => {
+    // A listener that accepts connections and never answers: the connection is never ready, so only the limit ends it.
+    const silent = new Set<net.Socket>();
+    const listener = net.createServer((s) => {
+      silent.add(s);
+      s.on("error", () => undefined);
+    });
+    await new Promise<void>((resolve) => listener.listen(0, "127.0.0.1", resolve));
+    try {
+      relay = await startRelay();
+      const port = (listener.address() as AddressInfo).port;
+      t = await appWithRelayAt(relay.port, { DATABASE_URL: `postgres://seminars:seminars-local-only@127.0.0.1:${port}/seminars` });
+      const { DATABASE_CHECK_LIMIT_MS } = await t.load<DbHealth>("./server/db/health.server.ts");
+
+      const started = performance.now();
+      const res = await probe();
+      const took = performance.now() - started;
+      expect(res.status).toBe(503);
+      expect(res.text).toBe('{"status":"unhealthy","checks":{"database":"failing","mailRelay":"ok"}}');
+      expect(took).toBeGreaterThanOrEqual(DATABASE_CHECK_LIMIT_MS - 50);
+      expect(took).toBeLessThan(DATABASE_CHECK_LIMIT_MS + 1_000);
+    } finally {
+      for (const s of silent) s.destroy();
+      await new Promise<void>((resolve) => listener.close(() => resolve()));
+    }
+  }, 15_000);
 });

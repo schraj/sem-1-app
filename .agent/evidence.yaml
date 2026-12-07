@@ -6,6 +6,7 @@ criteria:
   - test: "test/integration/health.test.ts::[A20] [QR-21] answers 503 naming the database as failing when PostgreSQL cannot be reached"
   - test: "test/integration/health.test.ts::[A20] [QR-21] answers 503 naming the mail relay as failing when the relay cannot be reached"
   - test: "test/integration/health.test.ts::[A20] [QR-21] answers 503 naming the database as failing within the check's limit, and keeps no stuck connection"
+  - test: "test/integration/health.test.ts::[A20] [QR-21] answers 503 naming the database as failing within the check's limit when a connection never completes"
 - id: AC2
   evidence:
   - test: "test/integration/health.test.ts::[A20] [A24] answers 503 when the relay offers authentication and no credentials are configured"
