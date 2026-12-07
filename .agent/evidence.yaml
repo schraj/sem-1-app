@@ -1,14 +1,11 @@
-contract: sem1-veo
+contract: sem1-7sp
 criteria:
   - id: AC1
     evidence:
-      - test: test/unit/spec-lint.test.ts::fails a setup action passing the answer on, on R3-test-route-setup-only only
-      - test: test/unit/spec-lint.test.ts::fails a spec destructuring the environment, on R4-no-target-branch only
-      - test: test/unit/spec-lint.test.ts::fails test.use in a spec, on R4-no-target-branch only
-      - test: test/unit/spec-lint.test.ts::fails a spec reading the environment, on R4-no-target-branch only
-      - test: test/unit/spec-lint.test.ts::fails a spec inspecting its driver, on R4-no-target-branch only
-      - test: test/unit/spec-lint.test.ts::fails launchOptions set in the fixtures, on R4-no-target-branch only
-      - test: test/unit/spec-lint.test.ts::fails a setup action keeping the answer in a field, on R3-test-route-setup-only only
-      - test: test/unit/spec-lint.test.ts::fails a setup action keeping the answer in a variable, on R3-test-route-setup-only only
-      - test: test/unit/spec-lint.test.ts::passes a suite that keeps every rule, including the allowed cases
+      - artifact: e2e/COVERAGE.md
+  - id: AC2
+    evidence:
+      - artifact: docs/parity-proofs.md
+  - id: AC3
+    evidence:
       - test: test/unit/spec-lint.test.ts::passes the suite in this repository
