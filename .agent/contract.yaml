@@ -1,59 +1,85 @@
-item: sem1-uzt
-stories: [S-01.03.04]
-title: Part review fixes G4 - A6's start-up warning and session tests, A8's README warning and origin log, the SQL that clears an address, dead code
-tier: standard
+item: sem1-d01
+title: Part review fixes G1 - sign-in and access departures (A1, A2, A4, A15, A19, A36, A37; economy 3.2, 4.1, 4.2)
+tier: full
 tier_reason: >-
-  Findings of the stage 9 audit (A6 D4, A8 D5) and the economy and fidelity review (6.3, 6.4, 6.7, 5.1-5.3, 5.8, 5.9,
-  1.7, 3.1). Server start-up messages (server/main.ts and one new module in server/config/), the README, section 4 of
-  the design (one line, with a design-change entry), driver dead code and comments, and new integration and unit
-  tests for the session cookie and idle limit. No page, rule, data, migration or e2e assertion changes.
-design: [A6, A8]
+  Access and secrets: fixes to commitments found departing by the reviewer's audit at fc32d23. The sign-in
+  destination of a data request (A1), the time an attempt against an unreadable stored hash takes (A2), the proxy
+  setting that decides the client address the attempt limit counts (A4, A15), how long limiter and session rows are
+  kept (A19), and the module edges between page and domain code (A36, A37). It touches server/auth, the session
+  store's options, the proxy check in server/config, one new data-access module for the limiter's rows, and the
+  sign-in, sign-out, booking-page and bookings routes. No migration; no user-visible change on a page or form.
+design: [A1, A2, A4, A15, A19, A36, A37]
+design_approval: "#141"
 criteria:
   - id: AC1
     text: >-
-      [A6] When the site address is https and no proxy is trusted, the application warns at start that the session
-      cookie may not be set; with an http site address, or with a trusted proxy, it gives no such warning.
+      [A1] A data request for a booking page (GET /seminars/1.data, with or without ?_routes=…) or a booking
+      submission (POST /bookings.data) without a session is refused with the redirect to sign-in whose `next` is
+      exactly the page's own address (/seminars/1, /bookings): no `.data` suffix and no `_routes` parameter; other
+      query parameters are kept.
     tests:
+      - kind: integration
+        plan: The A1 data-request test asserts the exact sign-in address for the GET (with and without _routes) and the POST.
       - kind: unit
-        plan: The start-up messages for an https site without a trusted proxy contain the warning; http, or https with a proxy list or hop count, do not.
+        plan: The page address of a data request URL, for /seminars/1.data, /_root.data, _routes alongside another parameter.
     evidence: [test]
   - id: AC2
     text: >-
-      [A8] The application logs the configured origin at start, in production and in development alike.
+      [A2] A sign-in against an account whose stored value is not a readable hash fails, and takes one full password
+      verification (against the stand-in hash), as an unknown address does.
     tests:
       - kind: unit
-        plan: The start-up messages for both modes name the configured origin; main.ts prints them in both branches.
+        plan: verifyPassword with an unreadable stored value returns false and runs one argon2 verification that completes (the stand-in hash).
     evidence: [test]
   - id: AC3
     text: >-
-      [A6] [S-01.03.04] Every first visit sets the session cookie, HttpOnly, SameSite=Lax, path /, with no expiry date and
-      no Max-Age; Secure when the site address is https (behind a trusted proxy), not Secure when it is http.
+      [A4] [A15] The application refuses to start when the proxy setting would trust any forwarded address: a range
+      shorter than /8 (IPv4) or /32 (IPv6), the same for IPv4-mapped ranges, a set of ranges that together cover
+      every address of a family, or a value that is not a hop count, a named set (loopback, linklocal, uniquelocal),
+      an address or a range. Single addresses, narrow ranges and the named sets are accepted.
     tests:
-      - kind: integration
-        plan: The first visit's Set-Cookie, on an http site and on an https site behind a trusted loopback proxy.
+      - kind: unit
+        plan: readConfig with 0.0.0.0/0, 0.0.0.0/1 with 128.0.0.0/1, ::/0, ::/1 with 8000::/1, ::ffff:0:0/96, 10.0.0.0/7, a netmask form and a word refused; 10.0.0.1, 10.0.0.0/8, 2001:db8::/32, loopback accepted.
     evidence: [test]
   - id: AC4
     text: >-
-      [A6] A session ends after DR-05's idle period (1 440 s) without a request that reaches a page; each such request
-      restarts the period; a session past its period is not signed in.
+      [A4] One log line records that an address was blocked, once per block: the refusal that crosses the allowance
+      logs it; later refusals in the same block do not.
     tests:
       - kind: integration
-        plan: After sign-in the stored session expires 1 440 s from now; a later page moves it on; a session whose expiry has passed (clock moved by setting it) shows the page signed out.
+        plan: Attempts past the allowance from one address; the log holds the block line once.
     evidence: [test]
   - id: AC5
     text: >-
-      [A8] The README warns that the application must be reached at exactly the configured site address (a form sent
-      from another origin gets 403), and gives the SQL that clears a blocked address; section 4 of the design names
-      the redirect-Location middleware, with its design-change entry.
+      [A19] A successful sign-in from an address with no failure leaves no row for the address; a failure row is
+      deleted within one minute after its window (or block) ends; session rows are pruned within one minute after the
+      session ends.
     tests:
-      - kind: manual
-        plan: Read README.md and docs/system-design.md section 4; docs/design-changes.md has the entry; the design-change check passes.
-    evidence: [note]
+      - kind: integration
+        plan: A success leaves no sign_in_limits row; a row past its expiry is removed by the prune and a live one kept; the running application schedules the count prune and the session prune at 60 s, and each scheduled callback deletes an ended row and keeps a live one.
+    evidence: [test]
   - id: AC6
     text: >-
-      Dead code and process residue are gone (settleFromNow, Regions.header, Mail.received, work-item comments in the
-      drivers, the stale README line) and the new-target suite still passes unchanged.
+      [A36] [A37] PHP's trim is defined once and used by sign-in and booking; the sign-in destination functions take
+      plain values (the `next` cookie value, the address's and the form's parameters), not a request; the booking
+      access rules (a session is needed; a GET of /bookings goes to the list) are a domain function the page
+      middleware calls; sign-in and sign-out reach the session the same way, through the session API from the route,
+      with no pass-through domain module.
     tests:
+      - kind: unit
+        plan: The destination rules' unit tests with plain values; the booking access function's cases.
+      - kind: integration
+        plan: The existing A1, A5, A7 and sign-out integration tests pass unchanged in their assertions.
       - kind: e2e
-        plan: The new-target suite on a local build; typecheck and lint pass.
+        plan: F-01.01, F-01.02, F-01.03 and F-03.01 on the new application.
     evidence: [test]
+rollback: >-
+  Nothing is deployed in this run. Revert the squashed commit; no migration is added. Rows the prune removed were
+  expired and no longer read; sessions keep working across the revert.
+data_checks:
+  - The prune deletes only sign_in_limits rows whose expiry has passed, and after a success only the address's row
+    whose count is back to zero; a live failure count is kept (the attempt limit is unchanged).
+  - Session rows are deleted only after they have expired (connect-pg-simple's prune).
+out_of_scope:
+  - The failure page drawn two ways (A36's second item), A21 and the database time limits - fix group G2.
+  - Test-only routes, A18 and A31 E2E checks - G3; A6 and A8 - G4.

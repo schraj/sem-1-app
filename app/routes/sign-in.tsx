@@ -2,6 +2,7 @@ import { data, Form, redirect, useRouteLoaderData } from "react-router";
 import { destinationForForm, destinationOfAttempt, safeDestination } from "../../server/auth/destination.server";
 import { signIn } from "../../server/auth/signIn.server";
 import { clientAddressContext, redirectLocationContext, sessionContext } from "../context";
+import { nextCookie } from "../requestValues";
 import type { RootData } from "../root";
 import { pageTitle } from "../title";
 import type { Route } from "./+types/sign-in";
@@ -12,13 +13,13 @@ export const meta: Route.MetaFunction = ({ matches }) => pageTitle("Sign in", ma
 
 /** The form, carrying the destination; opening it changes nothing (S-01.01.10). */
 export function loader({ request }: Route.LoaderArgs) {
-  return { next: destinationForForm(request), email: "", failed: false };
+  return { next: destinationForForm({ nextCookie: nextCookie(request), query: new URL(request.url).searchParams }), email: "", failed: false };
 }
 
 /** One attempt: on success a new session and the destination; on failure the form again with the one message. */
 export async function action({ request, context }: Route.ActionArgs) {
   const form = await request.formData();
-  const next = destinationOfAttempt(request, form);
+  const next = destinationOfAttempt({ nextCookie: nextCookie(request), query: new URL(request.url).searchParams, form });
   const result = await signIn({
     email: String(form.get("email") ?? ""),
     password: String(form.get("password") ?? ""),

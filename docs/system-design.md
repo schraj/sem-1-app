@@ -127,10 +127,12 @@ docs/                this document, decisions, requirements views, records the r
 
 Boundaries:
 - **Domain logic is apart from page logic** (the operator's direction, DR-02). The rules for signing in, booking,
-  cancelling and listing, and all data access, live in `server/` as plain functions (`signIn`, `signOut`,
+  cancelling and listing, and all data access, live in `server/` as plain functions (`signIn`, `bookingRedirect`,
   `listSeminars`, `seminarForBooking`, `book`, `openCancel`, `confirmCancel`) that take values and return results.
   They know nothing of React, routes or requests, so any page, script or test can call them. A route module only
-  reads the request, calls one domain function, and renders or redirects (A37).
+  reads the request, calls one domain function, and renders or redirects (A37). A route changes the session only
+  through the session API in its load context: sign-in after `signIn` has accepted the attempt, sign-out (which has
+  no rule beyond ending the session) directly.
 - **Only `server/` talks to PostgreSQL, the mail relay and the environment.** The browser receives HTML, React
   Router's scripts and one stylesheet; every form and link is a whole-page request, and the browser calls no API of
   its own (A31).
@@ -240,7 +242,7 @@ Read once at start by `config/`, validated, and refused with a clear message whe
 | `MAX_LOGIN_ATTEMPTS`, `LOCKOUT_MINUTES` | 5, 15 | the account lock (S-04.01.07) |
 | `SIGNUP_CLOSE_HOUR` | 17 | the closing rule (S-04.01.08) |
 | `SIGNIN_ADDRESS_LIMIT`, `SIGNIN_ADDRESS_WINDOW_MINUTES`, `SIGNIN_ADDRESS_BLOCK_MINUTES` | DR-10's figures | the per-address limit |
-| `TRUST_PROXY` | unset (off) | a hop count or a list of proxy addresses when a proxy is in front; `true` is refused at start (A4, A15) |
+| `TRUST_PROXY` | unset (off) | a hop count or a list of proxy addresses when a proxy is in front; `true`, a range wider than /8 (IPv4) or /32 (IPv6), and ranges that together cover every address are refused at start (A4, A15) |
 | `DEBUG` | `false` | shows the database error text before the "not available" sentence (S-04.01.09) |
 | `TEST_ROUTES` | unset (off) | `on` mounts the test-only routes (A16) |
 | `PORT` | 3000 | listening port |
