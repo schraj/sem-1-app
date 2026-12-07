@@ -1,11 +1,21 @@
-contract: sem1-ayv
+contract: sem1-5bn
 criteria:
 - id: AC1
   evidence:
-  - note: "docs/bite-checks.yaml has entries for 55 of the 61 trace rows (every row but A15, A16, A18, A31, QR-16 and QR-20, which PR #169's reviewer checks cover); every row with an entry has at least one `bit`. 37 breaks were made on scratch copies of main at b9d1f71 (34 unit, integration or lint, 2 for the error listeners, and 1 E2E on the new target for QR-12), each red; the rest are the reviewer's breaks on PRs #167, #168 and #170 for code unchanged since. `npm run trace` regenerated docs/trace.md: 61 rows, 55 shown to bite."
+  - test: "test/unit/request-values.test.ts::[A36] [A37] gives a text field's value, empty text for a missing field and for a field sent as a file"
+  - test: "test/integration/sign-in.test.ts::[A36] [A37] an address sent as a file in a multipart form reads as empty: the form again with an empty address field"
+  - note: Both failed first on main (formText missing; the form showed "[object file]"); the page tests of booking and cancel stay green.
 - id: AC2
   evidence:
-  - test: "test/integration/housekeeping.test.ts::[A19] deletes the failed-sign-in counts whose window has ended, every minute from the start"
-  - test: "test/integration/housekeeping.test.ts::[A19] deletes ended sessions every minute once sessions are in use"
-  - test: "test/integration/health.test.ts::[A20] [QR-21] a connection lost during the check's own query answers 503, stops nothing, and the next check answers 200"
-  - note: "Two checks did not bite when first broken (both recorded in docs/bite-checks.yaml): A19's prune (the reviewer on PR #168 at 5308dac) and A20's health-check error listener (the reviewer on PR #170 at 28d2606). The tests above were added in those PRs; on main at b9d1f71 removing startSignInLimitPrune()/pruneSessionInterval (reviewer, fa3f92e) and the health listener (scratch run A20-health-listener) each turns them red. No break on main left its checks green, so this PR adds no test."
+  - test: "test/integration/list.test.ts::[A26] [A37] listSeminars takes the settings and finds today in their zone"
+  - test: "test/integration/list.test.ts::[A26] [QR-01] lists from today in the site zone: just after midnight in London (still yesterday in UTC), yesterday's seminar is gone"
+  - test: "test/unit/eslint-rules.test.ts::[A26] [A37] refuses page code importing the time module: the site zone and today are the domain's"
+  - note: The first failed first on main (a zone was expected, the settings were given). The lint test failed before the rule; a page importing server/time now fails lint (shown on app/routes/list.tsx, then removed).
+- id: AC3
+  evidence:
+  - test: "test/integration/failures.test.ts::[A22] [A36] the failure page before the pages and the one inside them show the same title and main part"
+  - test: "test/integration/failures.test.ts::[A25] [S-04.03.10] an address that is no page answers 404 with a whole page in the layout"
+  - test: "test/integration/failures.test.ts::[A30] every page names the one site icon, at the browser's default icon address"
+- id: AC4
+  evidence:
+  - test: "test/integration/failures.test.ts::[A21] [S-04.01.09] the error text is shown as text: markup in it is escaped, never run"

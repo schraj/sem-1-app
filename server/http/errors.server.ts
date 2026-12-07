@@ -8,15 +8,13 @@
 //   - Anything else before the pages: 500 and a whole page in the site's layout saying the request could not be
 //     completed (A22), drawn by the page the caller gives (app/failurePage.tsx, from server/app.ts). Failures inside the
 //     pages are React Router's, rendered by the root ErrorBoundary; both draw the page's own part with FailureContent.
+import escapeHtml from "escape-html";
 import type { ErrorRequestHandler, RequestHandler } from "express";
 import { config } from "../config/config.server";
 import { passedQueryLimit } from "../db/pool.server";
 import { loadSettings, SHIPPED_SETTINGS } from "../settings/settings.server";
 
 export const DATABASE_UNAVAILABLE = "Database not available. Please try again later.";
-
-const escapeHtml = (text: string) =>
-  text.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
 function errorText(err: unknown): string {
   if (!(err instanceof Error)) return String(err);

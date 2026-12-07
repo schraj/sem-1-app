@@ -1,28 +1,46 @@
-item: sem1-ayv
-stories: []
-title: Stage 9.3 bite checks for the numbered statements and quality requirements, with tests added where a check does not bite
-tier: light
+item: sem1-5bn
+stories: [S-02.01.01, S-01.01.01, S-03.01.04, S-03.03.02]
+title: Part review fix group G5 - the low economy findings no group took (3.4, 4.7, 4.8, 4.11, 4.12, 5.3)
+tier: standard
 tier_reason: >-
-  Records and tests only: docs/bite-checks.yaml (what was broken, the check that failed, where), the regenerated
-  docs/trace.md, and new or stronger tests under test/ for any statement or quality requirement whose check stayed
-  green when its rule was broken in the application. No application code changes (breaks are made on scratch copies
-  and never committed). A15, A16, A18, A31, QR-16 and QR-20 are bite-checked on PR #169 and recorded separately.
-design: []
+  Stage 9.6 economy and fidelity findings of low severity. Refactors page code in app/ (one way to read form values,
+  one way to write a page title and the document head, the list page no longer derives the site zone), the failure
+  answer's escaper (a maintained library instead of a hand-written one), a test helper, and removes an unused
+  re-export. No page, route, migration, record or statement changes; nothing a user sees through the application's own
+  pages changes.
+design: [A26, A36, A37]
 criteria:
   - id: AC1
     text: >-
-      Every statement A1-A37 and quality requirement in docs/trace.md, apart from the six above, has at least one
-      entry in docs/bite-checks.yaml naming the rule broken in one place, the check run, and the result; the trace's
-      bite column shows it.
+      [A36] [A37] Form values are read one way in page code (formText): a field sent as a file reads as empty, as for
+      cancel today, so sign-in, booking and cancel read text fields alike.
     tests:
       - kind: unit
-        plan: npm run trace regenerates docs/trace.md from the tests and docs/bite-checks.yaml; the trace generator refuses a malformed entry.
-    evidence: [note]
+        plan: formText gives the text of a text field, "" for a missing field and "" for a file field.
+      - kind: integration
+        plan: a multipart sign-in whose email is a file shows the form again with an empty email field.
+    evidence: [test]
   - id: AC2
     text: >-
-      A check that stayed green when its rule was broken gets a test tagged with the rule's number that fails on that
-      break and passes on the restored code; both results are recorded.
+      [A26] [A37] The list's "today" is computed in the domain from the settings: listSeminars takes the settings, and
+      no page derives the site zone.
     tests:
       - kind: integration
-        plan: the new or strengthened tests under test/, each run on the break and on the restored code.
-    evidence: [test, note]
+        plan: listSeminars with a zone setting where today differs from UTC lists the seminar of the zone's today; the existing list tests stay green.
+    evidence: [test]
+  - id: AC3
+    text: >-
+      [A36] A page title is written one way (`<page> - <site name>`) for pages, the not-found page and the failure
+      page, and the document head (charset, viewport, the one stylesheet, the icon) is listed once for the layout and
+      the failure page drawn without the router.
+    tests:
+      - kind: integration
+        plan: the existing failure-page and not-found tests (titles, stylesheet and icon) stay green.
+    evidence: [test]
+  - id: AC4
+    text: >-
+      [A21] With debug on, the error text before the database sentence is still escaped, now by a maintained escaper.
+    tests:
+      - kind: integration
+        plan: the existing A21 debug-escaping test stays green.
+    evidence: [test]

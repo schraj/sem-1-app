@@ -1,3 +1,5 @@
+import { titleText } from "./title";
+
 /** What every failure page says, from the browser's ErrorBoundary and from the server's answers alike (A22). */
 export const REQUEST_FAILED = "Sorry, the request could not be completed.";
 
@@ -8,7 +10,7 @@ export const REQUEST_FAILED = "Sorry, the request could not be completed.";
 export function FailureContent({ siteName }: { siteName: string }) {
   return (
     <>
-      <title>{`Error - ${siteName}`}</title>
+      <title>{titleText("Error", siteName)}</title>
       <h1>Error</h1>
       <p>{REQUEST_FAILED}</p>
     </>

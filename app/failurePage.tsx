@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
-import pico from "@picocss/pico/css/pico.classless.min.css?url";
 import { FailureContent } from "./failure";
 import { Frame } from "./frame";
+import { HEAD_LINKS, HeadMeta } from "./head";
 
 /**
  * The whole page for a request that failed before the pages (A22): the site's layout, its one stylesheet and icon, and
@@ -15,10 +15,10 @@ export function renderFailurePage(site: { siteName: string; contactEmail: string
     renderToStaticMarkup(
       <html lang="en">
         <head>
-          <meta charSet="utf-8" />
-          <meta name="viewport" content="width=device-width, initial-scale=1" />
-          <link rel="stylesheet" href={pico} />
-          <link rel="icon" href="/favicon.ico" type="image/x-icon" />
+          <HeadMeta />
+          {HEAD_LINKS.map((link) => (
+            <link key={link.rel} {...link} />
+          ))}
         </head>
         <body>
           <Frame siteName={site.siteName} contactEmail={site.contactEmail} signedInAs={undefined}>
