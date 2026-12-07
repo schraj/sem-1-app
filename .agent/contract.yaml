@@ -1,60 +1,196 @@
-item: sem1-08s
-stories: [S-01.02.01, S-01.03.01, S-01.03.02]
-title: W4 Sign out and the signed-in state - signOut, the sign-out link, the header's user box
-tier: standard
+item: sem1-2vq
+stories: [S-03.01.01, S-03.01.02, S-03.01.03, S-03.01.04, S-03.01.05, S-03.01.06, S-03.01.07, S-03.01.08, S-03.01.09, S-03.01.10, S-03.01.11, S-03.01.12, S-03.01.13, S-03.02.01, S-03.02.02, S-03.02.03, S-03.02.04, S-03.02.05]
+title: W5 Booking and its confirmation mail - the booking page, the booking transaction (A9, A10), the cancel token and the mail (DR-07)
+tier: full
 tier_reason: >-
-  One small route (GET /sign-out) and a domain function in server/auth that ends the server-side session through the
-  session API W3 built; the header's user box is already rendered by app/root.tsx and is checked here. It writes only
-  the session table (a delete) and touches no account, no booking and no migration. The parts of F-01.02 and F-01.03
-  that need the booking or cancel pages (A1's redirect to sign-in among them) are W5 and W6.
-design: [A1, A5, A17, A25, A37]
+  Data and access: the booking page and submission (sign-in required, A1), the one transaction that writes a booking
+  under a lock on the seminar with legacy's rules in legacy's order (A9, A10; B-10 fixed), the cancel token whose hash
+  is stored (A11), the dietary note's trim and cut (A13; B-14 fixed), and the confirmation mail through an SMTP
+  transport that requires TLS by default (A24, A29; DR-07). It writes the signups table, reads accounts, seminars and
+  settings, and sends mail. No migration: the table and its partial unique index came with W1.
+design: [A1, A8, A9, A10, A11, A12, A13, A17, A19, A22, A23, A24, A25, A26, A29, A33, A37]
+design_approval: "#141"
 criteria:
   - id: AC1
     text: >-
-      [A5] [S-01.02.01] Signing out deletes the session on the server and sends the person to the seminar list with no
-      message; the cookie held before is not signed in when presented again; signing out does not change the account's
-      count of wrong passwords.
+      [A1] [S-03.01.01] [S-03.01.13] Without a signed-in session, opening a booking page (any seminar number, unknown or
+      not a number included), submitting a booking, or asking for either as a data request is answered with a redirect
+      to sign-in whose destination is the address asked for (the booking page; /bookings for a submission), before
+      anything about the seminar is read; nothing is booked and no mail is sent. Signing in from there returns to the
+      booking page asked for; after a submission it lands on the list. Any signed-in account may book, an inactive one
+      included, and only for itself.
     tests:
       - kind: integration
-        plan: Sign in, sign out; the session row is gone; the old cookie replayed shows the page not signed in; failed_logins unchanged.
+        plan: GET /seminars/7, /seminars/999, /seminars/abc, POST /bookings and the .data requests without a session give the sign-in redirect with the destination; no row, no mail; the seminar is not read (a lock held on it does not delay the answer).
       - kind: e2e
-        plan: F-01.02 [S-01.02.01] list and sign-in-form tests, and F-01.01 [S-01.01.04] (counted across a sign-out) and [S-01.01.05], on both applications.
+        plan: F-03.01 [S-03.01.01] (visitor, back on the page, the form books for the member), F-02.01 [S-02.01.05] visitor, F-01.01 [S-01.01.03] and [S-01.01.07], F-01.03 [S-01.03.02] and [S-01.03.03] on both applications.
     evidence: [test]
   - id: AC2
     text: >-
-      [A1] [S-01.02.01] [S-01.03.02] Sign-out needs no session: signing out when not signed in (or when the sign-in has
-      already ended) simply goes to the seminar list; it is a plain link with no confirmation and no cross-site check
-      (B-06 kept); the list and the sign-in form open without sign-in.
+      [A25] [S-03.01.02] A booking address with no seminar number, 0, text, or a number no seminar has sends the member
+      to the list with no message; the number is read by its leading digits (8abc is 8); a past seminar is not unknown
+      (its page says sign-up has closed); GET /seminars and GET /bookings lead to the list.
     tests:
+      - kind: unit
+        plan: The seminar number reading (leading digits, sign, spaces, empty, too large for the column).
       - kind: integration
-        plan: GET /sign-out with no cookie and with a cross-site Sec-Fetch-Site and Origin answers 302 to /.
+        plan: The redirects for /seminars, /seminars/, /seminars/0, /seminars/x, /seminars/999, GET /bookings and a submission naming no seminar.
       - kind: e2e
-        plan: F-01.02 "already ended" and "link on another site" tests; F-01.03 [S-01.03.02] list and sign-in form test.
+        plan: F-03.01 [S-03.01.02] on both applications.
     evidence: [test]
   - id: AC3
     text: >-
-      [A17] The redirect after sign-out names the path / only and never uses a request header (Host, X-Forwarded-Host).
+      [A25] [A26] [S-03.01.03] [S-03.01.04] The page is titled "Sign up - <site name>" and shows the seminar's title as
+      its heading, the line "<long date> at <time>, <room>" (date in the site zone, full weekday and month), and the
+      description with its line breaks (nothing when there is none or it is "0"), in every state. While open it shows
+      "Name: <the account's name as recorded now>", the empty field "Dietary needs (optional)", the button "Sign up"
+      and "Sign-up closes at <configured hour>:00 the day before."; it shows neither the places left nor an existing
+      place; opening it books nothing.
     tests:
+      - kind: unit
+        plan: The long date (PHP's 'l j F Y') across months and weekdays.
       - kind: integration
-        plan: The Location header with a forged Host and X-Forwarded-Host.
+        plan: The page's HTML for an open seminar, a description with line breaks and markup, the description "0", a name changed by SQL after sign-in, and SIGNUP_CLOSE_HOUR=9.
+      - kind: e2e
+        plan: F-03.01 [S-03.01.03] and [S-03.01.04] (form shown, empty after a refusal), F-02.01 [S-02.01.05] signed in, F-01.03 [S-01.03.01] on both applications.
     evidence: [test]
   - id: AC4
     text: >-
-      [A25] [S-01.03.01] Every page shows "Signed in as <name> | Sign out" to a signed-in person, the name as copied at
-      sign-in and shown as plain text, and "Sign in" to anyone else, leading to sign-in and then to the seminar list.
+      [A26] [A10] [S-03.01.05] [S-03.01.06] [QR-01] Booking closes at the start of the day before the seminar in the
+      site zone plus the configured closing hour counted as elapsed hours (18:00 BST before the spring change, 16:00
+      GMT before the autumn one); from that instant the page says "Sign-up for this seminar has closed." with "Back to
+      the list" and no form, and a submission is not recorded and sends no mail; the closing instant is judged with the
+      time read after the seminar's lock is granted.
     tests:
+      - kind: unit
+        plan: closingInstant on ordinary days, the two clock-change days, other zones, and an hour above 24.
       - kind: integration
-        plan: The header signed in and out; a name changed after sign-in is not shown; markup in a name is escaped.
+        plan: With the clock just before and at the closing instant, the page and a submission; a submission whose lock wait spans the closing instant is refused as closed.
       - kind: e2e
-        plan: F-01.03 [S-01.03.01] "a person not signed in sees Sign in" on both applications.
+        plan: F-03.01 [S-03.01.05] on both applications.
     evidence: [test]
   - id: AC5
     text: >-
-      [A37] The sign-out rule lives in server/auth (signOut); the route only calls it and redirects.
+      [A13] [S-03.01.07] [QR-02] [QR-04] The dietary note is trimmed of space, tab, line feed, carriage return, NUL and
+      vertical tab, then cut without a message to at most 200 bytes of UTF-8, back to the last whole character; an empty
+      note is accepted; the note is stored with the booking and shown nowhere (not on the result page, not in the mail).
     tests:
       - kind: unit
-        plan: The project lint (A37) over the repository.
+        plan: The trim and the cut (ASCII, a multi-byte character across byte 200, exactly 200 bytes, trailing space after the cut).
+      - kind: integration
+        plan: The stored note after a submission with a long multi-byte note; the result page and the mail do not contain the note.
+    evidence: [test]
+  - id: AC6
+    text: >-
+      [A9] [A10] [S-03.01.08] [S-03.01.12] [QR-09] A member with an active booking on the seminar is refused with "You
+      already have a place on this seminar." and the form again; a cancelled booking does not count; the duplicate check
+      comes before the capacity check; simultaneous submissions by one member, from one session or two, give one booking
+      and one mail, the others the duplicate message; the database itself refuses a second active booking.
+    tests:
+      - kind: integration
+        plan: Duplicate after a booking, after a cancelled one, on an over-full seminar; ten concurrent submissions from two sessions of one account give one row and one mail; a direct second INSERT fails on the index and the booking code maps the violation to the message.
+      - kind: e2e
+        plan: F-03.01 [S-03.01.08] first test, F-03.02 [S-03.02.01] refused booking, on both applications.
+    evidence: [test]
+  - id: AC7
+    text: >-
+      [A10] [A22] [S-03.01.09] [S-03.01.10] [QR-10] A booking is refused with "Sorry, this seminar is full." only when the
+      active bookings already exceed the capacity (capacity + 1 can be taken; cancelled ones do not count), also under
+      simultaneous submissions by different members; when over capacity and waitlist_enabled is "1", nothing is stored,
+      no mail is sent and the error page (status 500) is shown; a wait for the seminar's lock longer than 5 seconds ends
+      in the error page with nothing stored.
+    tests:
+      - kind: integration
+        plan: Capacity 2 takes 3, refuses the 4th; cancelled not counted; 12 concurrent members on capacity 4 give exactly 5 rows and 5 mails; waitlist "1"; a lock held by the test for 6 s.
+    evidence: [test]
+  - id: AC8
+    text: >-
+      [A11] [A12] [A13] [A25] [S-03.01.11] [QR-04] An accepted booking stores the seminar, the account, the account's
+      name as it is at that moment, the note, the time it was made and the SHA-256 hash of a fresh 32-byte token (never
+      the token); the response to the submission is the result page itself (status 200, no redirect): the details,
+      "Thank you, your place is booked. A confirmation has been sent to <the account's email>." and "Back to the list",
+      with no form.
+    tests:
+      - kind: integration
+        plan: The stored row after a booking (name changed by SQL after sign-in, created_at from the clock, the hash of the mailed token, no clear token stored); the response status and page.
+      - kind: unit
+        plan: The token size and hash (existing token tests).
+    evidence: [test]
+  - id: AC9
+    text: >-
+      [A29] [A17] [S-03.02.01] [S-03.02.02] [S-03.02.03] [S-03.02.05] [QR-13] [QR-17] Each accepted booking sends exactly
+      one mail, to the account's address only, composed as legacy's: the headers To (the bare address), Subject "Your
+      place at: <title>", From (the mail_from setting, read on that request) and Content-Type "text/plain; charset=utf-8"
+      and no other; legacy's body line by line with the seminar's long date, CR LF line endings and the sign-off followed
+      by an empty line; the cancel link "<configured site address>/cancel?token=<token>" whatever the request's Host or
+      X-Forwarded-Host; a control character in To, Subject or From becomes a space; the envelope sender is the address
+      inside mail_from (empty when none). A refused booking sends none.
+    tests:
+      - kind: unit
+        plan: composeConfirmation's raw message byte for byte; control characters; the envelope sender from several mail_from values.
+      - kind: integration
+        plan: A booking against a test SMTP server records one message, its raw bytes, envelope and recipients; forged Host and X-Forwarded-Host; a non-ASCII title; mail_from changed by SQL.
+      - kind: e2e
+        plan: F-03.02 [S-03.02.01] refused booking on both applications (the rest of F-03.02 books, and waits for the cancel page, W6, to tidy up).
+    evidence: [test]
+  - id: AC10
+    text: >-
+      [A23] [A19] [S-03.02.04] [QR-06] [QR-08] When the relay refuses, is closed, or never answers (timeouts 5 s connect,
+      5 s greeting, 10 s socket), the booking stands, the member sees the same confirmation page, one log line records
+      the failure, and nothing is retried. No log line holds the cancel token, the note or a query string.
+    tests:
+      - kind: integration
+        plan: SMTP on a closed port, a listener that never answers, and a relay that rejects the recipient; the row, the page, one failure line, one connection attempt; the captured log searched for the token and the note.
+    evidence: [test]
+  - id: AC11
+    text: >-
+      [A24] [QR-15] The transport requires TLS by default and sends nothing in clear when the relay offers no STARTTLS;
+      with SMTP_REQUIRE_TLS=false it still upgrades whenever STARTTLS is offered; with credentials configured TLS is
+      required whatever the setting and sending fails unless the relay accepts them, including a relay that offers no
+      authentication; the certificate is always verified.
+    tests:
+      - kind: integration
+        plan: A test SMTP server (smtp-server) with STARTTLS and a test CA passed in the test only; without TLS offered; wrong credentials; credentials with no AUTH offered; an untrusted certificate.
+    evidence: [test]
+  - id: AC12
+    text: >-
+      [A22] [A33] [QR-07] An unexpected failure while booking (the waiting-list branch, the lock timeout, a database
+      error) answers status 500 with the complete error page in the site's layout and keeps no partial booking; every
+      multi-statement write goes through the one transaction helper.
+    tests:
+      - kind: integration
+        plan: The waiting-list and lock-timeout cases check the status, the page and that no row exists; the transaction is ended (the next booking succeeds).
+      - kind: unit
+        plan: The project lint (A33) over the repository.
+    evidence: [test]
+  - id: AC13
+    text: >-
+      [A37] The booking rules and every read and write sit in server-only domain and data functions taking plain values;
+      the pages only read the request, call them and render or redirect.
+    tests:
+      - kind: unit
+        plan: The project lint (A37, A32) over the repository.
+    evidence: [test]
+  - id: AC14
+    text: >-
+      [A8] Regression: a booking submission from another site (a foreign Origin or Sec-Fetch-Site cross-site) is refused
+      with 403 and books nothing, also as a data request.
+    tests:
+      - kind: integration
+        plan: POST /bookings while signed in with a foreign Origin, with Sec-Fetch-Site cross-site, and to /bookings.data; no row, no mail.
     evidence: [test]
 out_of_scope:
-  - The F-01.02, F-01.03 and F-01.01 tests that open a booking form or the cancel page (they move with W5 and W6), and
-    A1's redirect of the booking page to sign-in (W5).
+  - The cancel page (W6). F-03.01 and F-03.02 tests that book a place end by cancelling it through the mailed link (the
+    suite's tidy-up, e2e/README.md rule 4), so they stay in e2e/pending/ until the cancel page exists; they move with W6,
+    with the B-16 booking pair and the reload and envelope-sender pins.
+  - Health's relay check and the start-time warning of A24 (W7, with A20).
+  - F-01.02's booking-form tests (they need W4's sign-out as well) and F-04.x's booking-page tests (W7's features).
+rollback: >-
+  Nothing is deployed in this run. Revert the squashed commit; no migration is added (the signups table and its index
+  came with W1). Bookings written meanwhile stay stored and are harmless to the earlier code.
+data_checks:
+  - After the integration suite, no seminar has more active bookings than its capacity + 1, and no account has two
+    active bookings on one seminar (the unique index holds).
+  - >-
+    No stored row holds a clear cancel token; every cancel_token_hash is 32 bytes, and no mailed token appears in the
+    table.

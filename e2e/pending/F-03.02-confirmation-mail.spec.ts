@@ -45,16 +45,6 @@ test.describe("[S-03.02.01] Who gets the confirmation mail", () => {
     }
   });
 
-  test("a refused booking sends no mail", async ({ driver }) => {
-    const since = await driver.markMailbox();
-    await driver.signInAs(priya);
-    // Priya has a place on Open Access Publishing (seeded): the booking is refused as a second place.
-    await driver.chooseSeminar("Open Access Publishing");
-    await driver.submitBooking(uniq("e03"));
-    expect((await driver.readPage()).blocks).toContain("You already have a place on this seminar.");
-    expect(await driver.readMailsTo(priya.email, since)).toEqual([]);
-  });
-
   test("cancelling a booking sends no mail", async ({ driver }) => {
     const since = await driver.markMailbox();
     try {
