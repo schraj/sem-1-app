@@ -1,46 +1,28 @@
-item: sem1-xpq
-stories: [S-03.03.03]
-title: Part review 9.3, E2E bite checks - a second confirmation from a cancel page opened before cancelling; the bite record
+item: sem1-1jv
+stories: []
+title: Stage 11 - the development server serves its pages; README fixes from the newcomer test
 tier: standard
 tier_reason: >-
-  Stage 9.3 bite checks of the parity suite (does-not-happen specs, exceptions, driver readers). One spec did not bite
-  on the new application: "confirming a second time, by reloading after cancelling" reaches no second confirmation
-  there, because a reload is a GET (D-17). This adds a test in the same story that sends the second confirmation on
-  both applications, from a copy of the cancel page opened in another tab before cancelling, and the two driver
-  actions it needs (open an address in another tab, return to the first tab). No application code changes; the
-  bite record is docs/bite-checks-e2e.md.
-design: [A12]
+  The newcomer test of stage 11 found that `npm run dev`, as the README gives it, answers 500 on every page in a
+  fresh clone: React Router is loaded twice (Vite's development copy and Node's production copy), so the request
+  context fails its class check. The fix is one flag on the dev script. Nothing changes for the production build,
+  the pages or any statement. The rest is README wording the newcomer asked for.
+design: []
 criteria:
   - id: AC1
     text: >-
-      [A12] [S-03.03.03] On both applications, a cancellation confirmed from a copy of the cancel page opened before
-      the booking was cancelled says the booking could not be found, shows no button, and changes nothing: the places
-      left are as before the booking.
+      `npm run dev`, started as the README gives it with a fresh database, serves the sign-in page and the seminar list
+      with status 200.
     tests:
-      - kind: e2e
-        plan: A test in the S-03.03.03 describe of F-03.03 opens the link in two tabs, confirms in the second, then confirms in the first; it fails on the new application when a confirmation cancels a booking already cancelled.
+      - kind: integration
+        plan: spawn the package's dev script on a free port against a fresh database and request /sign-in and /.
     evidence: [test]
   - id: AC2
     text: >-
-      The driver can work in a second tab of the same browser and return to the first as it was left; reading the
-      page, the problems in the browser and the security headers follow the tab in use.
-    tests:
-      - kind: e2e
-        plan: The AC1 test uses both actions on both applications; the A31 fixture check runs over both tabs.
-    evidence: [test]
-  - id: AC3
-    text: >-
-      docs/bite-checks-e2e.md records, for every does-not-happen spec, every exception and every driver reader, what
-      was broken, on which application, and the check that failed, or that it did not bite and what was done.
+      The README says what to do when the development ports are taken, that npm 11's install-script warning needs no
+      action, where the end-to-end pid file goes (not /tmp, started empty), that the end-to-end app shares the
+      development database server and Mailpit, and that a legacy instance is shared and reset with its own script.
     tests:
       - kind: manual
-        plan: Read the record against the break catalogue and its run logs.
+        plan: the newcomer test's report (stage 11), re-read against the README.
     evidence: [artifact]
-  - id: AC4
-    text: >-
-      Regression: every existing E2E test still passes on the new application, and the changed spec file and the
-      driver change pass on legacy three times.
-    tests:
-      - kind: e2e
-        plan: The whole new suite locally; F-03.03 on legacy three times and the whole legacy suite once, through the lock.
-    evidence: [test]
