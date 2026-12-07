@@ -624,7 +624,10 @@ kind of test that will hold it; the trace names the tests. **[commitment]** mark
   relay result may be reused for at most the time set in DR-07. Check: integration.
 - **A21 [commitment] Database unavailable.** When PostgreSQL cannot be reached during a page request, the response
   is only the sentence `Database not available. Please try again later.` (with the error text before it when the debug
-  setting is on), status 200 as legacy's, and nothing else of the page. Check: integration.
+  setting is on), status 200 as legacy's, and nothing else of the page. A database that stops answering counts as one
+  that cannot be reached: opening a connection and each query on an open one have a time limit (the query's longer
+  than DR-06's lock wait), and a connection whose query passed its limit is discarded, never used again.
+  Check: integration.
 - **A22 [commitment] Any other failure gives an error status and a complete page.** An unexpected failure answers
   with status 500 and a complete page in the site's layout saying the request could not be completed. No partial
   booking or cancellation is kept (B-19 fixed). Check: integration.
