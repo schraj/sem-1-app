@@ -586,3 +586,229 @@
   check: "e2e/fixtures.ts end-of-test check (data request; failed)"
   result: bit
   ref: "the reviewer, PR #169 at 58ea964, review 6220675589"
+
+# Answers round (#197): A2, A3, A4 (PR #204), A23 (PR #199) and A38 (PR #201) changed or were added after the part
+# review. The reviewer's breaks on each pull request, and the author's own on PR #204; logs in the reviews and in
+# sem-1-runlog/review-199, review-201, review-204 and sem1-6x6/bite.log.
+
+- number: A38
+  broke: "the legacy-address redirect middleware made a no-op"
+  check: "test/integration/legacy-addresses.test.ts (10 of 12 failed)"
+  result: bit
+  ref: "the reviewer, PR #201 at e4c38b9, review 6226981836"
+
+- number: A38
+  broke: "/login.php drops its query"
+  check: "test/integration/legacy-addresses.test.ts (3 of 12 failed)"
+  result: bit
+  ref: "the reviewer, PR #201 at e4c38b9, review 6226981836"
+
+- number: A38
+  broke: "the first seminar number of the query used instead of the last"
+  check: "test/integration/legacy-addresses.test.ts (1 of 12 failed)"
+  result: bit
+  ref: "the reviewer, PR #201 at e4c38b9, review 6226981836"
+
+- number: A38
+  broke: "the Location built from the Host header"
+  check: "test/integration/legacy-addresses.test.ts (9 of 12 failed)"
+  result: bit
+  ref: "the reviewer, PR #201 at e4c38b9, review 6226981836"
+
+- number: A38
+  broke: "the seminar number not encoded as one path segment"
+  check: "test/integration/legacy-addresses.test.ts (2 of 12 failed)"
+  result: bit
+  ref: "the reviewer, PR #201 at e4c38b9, review 6226981836"
+
+- number: A38
+  broke: "GET only (HEAD not redirected)"
+  check: "test/integration/legacy-addresses.test.ts (1 of 12 failed)"
+  result: bit
+  ref: "the reviewer, PR #201 at e4c38b9, review 6226981836"
+
+- number: A38
+  broke: "/cancel.php redirected too"
+  check: "test/integration/legacy-addresses.test.ts (1 of 12 failed)"
+  result: bit
+  ref: "the reviewer, PR #201 at e4c38b9, review 6226981836"
+
+- number: A38
+  broke: "a POST to an old address redirected too"
+  check: "test/integration/legacy-addresses.test.ts (1 of 12 failed)"
+  result: bit
+  ref: "the reviewer, PR #201 at e4c38b9, review 6226981836"
+
+- number: A38
+  broke: "302 instead of 301"
+  check: "test/integration/legacy-addresses.test.ts (9 of 12 failed)"
+  result: bit
+  ref: "the reviewer, PR #201 at e4c38b9, review 6226981836"
+
+- number: A38
+  broke: "the old addresses matched without regard to case"
+  check: "test/integration/legacy-addresses.test.ts (1 of 12 failed)"
+  result: bit
+  ref: "the reviewer, PR #201 at e4c38b9, review 6226981836"
+
+- number: A38
+  broke: "the legacy-address redirect middleware made a no-op, on a built application"
+  check: "e2e/specs/F-01.01-sign-in.spec.ts, F-02.01-seminar-list.spec.ts, F-03.01-booking.spec.ts on the new target (3 failed: the three old-bookmark tests)"
+  result: bit
+  ref: "the reviewer, PR #201 at e4c38b9, review 6226981836"
+
+- number: A23
+  broke: "the sender reports the mail as sent whatever the relay did"
+  check: "test/integration/booking-mail-failure.test.ts test/integration/booking.test.ts (4 failed)"
+  result: bit
+  ref: "the reviewer, PR #199 at 68e5dc0, review 6226887847"
+
+- number: A23
+  broke: "the booking passes the mail as sent whatever the sender reported"
+  check: "test/integration/booking-mail-failure.test.ts test/integration/booking.test.ts (4 failed)"
+  result: bit
+  ref: "the reviewer, PR #199 at 68e5dc0, review 6226887847"
+
+- number: A23
+  broke: "the booked page ignores whether the mail was sent"
+  check: "test/integration/booking-mail-failure.test.ts test/integration/booking.test.ts (4 failed)"
+  result: bit
+  ref: "the reviewer, PR #199 at 68e5dc0, review 6226887847"
+
+- number: A23
+  broke: "the sender reports every mail as not sent"
+  check: "test/integration/booking-mail-failure.test.ts test/integration/booking.test.ts (11 failed)"
+  result: bit
+  ref: "the reviewer, PR #199 at 68e5dc0, review 6226887847"
+
+- number: A2
+  broke: "an unknown email makes no locking read (the read skipped for no account)"
+  check: "the sign-in tests (test/integration/sign-in*.test.ts, test/unit/sign-in-*.test.ts) and test/integration/administration.test.ts (1 failed)"
+  result: bit
+  ref: "the reviewer, PR #204 at 2cffc5a, review 6227521471"
+
+- number: A2
+  broke: "the locking read made only for an account whose password is checked (not for a locked one)"
+  check: "the sign-in tests (test/integration/sign-in*.test.ts, test/unit/sign-in-*.test.ts) and test/integration/administration.test.ts (1 failed)"
+  result: bit
+  ref: "the reviewer, PR #204 at 2cffc5a, review 6227521471"
+
+- number: A2
+  broke: "no locking read for unknown or locked accounts"
+  check: "test/unit/sign-in-verifications.test.ts (1 failed)"
+  result: bit
+  ref: "the author, PR #204 at a62ebc9 (sem-1-runlog/sem1-6x6/bite.log)"
+
+- number: A2
+  broke: "the locking read skipped for no account"
+  check: "test/unit/sign-in-verifications.test.ts (1 failed)"
+  result: bit
+  ref: "the author, PR #204 at a62ebc9 (sem-1-runlog/sem1-6x6/bite.log)"
+
+- number: A3
+  broke: "the account's row read without FOR UPDATE"
+  check: "the sign-in tests (test/integration/sign-in*.test.ts, test/unit/sign-in-*.test.ts) and test/integration/administration.test.ts (passed in one full run; 4 of 6 runs of sign-in.test.ts and sign-in-limit.test.ts passed, the others failed only by chance)"
+  result: did-not-bite
+  ref: "the reviewer, PR #204 at e9a572a, review 6227204450"
+
+- number: A3
+  broke: "every password verified inside the transaction"
+  check: "the sign-in tests (test/integration/sign-in*.test.ts, test/unit/sign-in-*.test.ts) and test/integration/administration.test.ts (2 failed)"
+  result: bit
+  ref: "the reviewer, PR #204 at 2cffc5a, review 6227521471"
+
+- number: A3
+  broke: "an unknown email's stand-in verification inside the transaction"
+  check: "the sign-in tests (test/integration/sign-in*.test.ts, test/unit/sign-in-*.test.ts) and test/integration/administration.test.ts (2 failed)"
+  result: bit
+  ref: "the reviewer, PR #204 at 2cffc5a, review 6227521471"
+
+- number: A3
+  broke: "a locked account's stand-in verification inside the transaction"
+  check: "the sign-in tests (test/integration/sign-in*.test.ts, test/unit/sign-in-*.test.ts) and test/integration/administration.test.ts (2 failed)"
+  result: bit
+  ref: "the reviewer, PR #204 at 2cffc5a, review 6227521471"
+
+- number: A3
+  broke: "the lock not checked again on the row read under the lock"
+  check: "the sign-in tests (test/integration/sign-in*.test.ts, test/unit/sign-in-*.test.ts) and test/integration/administration.test.ts (7 failed)"
+  result: bit
+  ref: "the reviewer, PR #204 at 2cffc5a, review 6227521471"
+
+- number: A3
+  broke: "the count taken from the first read instead of the row read under the lock"
+  check: "the sign-in tests (test/integration/sign-in*.test.ts, test/unit/sign-in-*.test.ts) and test/integration/administration.test.ts (6 failed)"
+  result: bit
+  ref: "the reviewer, PR #204 at 2cffc5a, review 6227521471"
+
+- number: A3
+  broke: "the account's row read without FOR UPDATE"
+  check: "the sign-in tests (test/integration/sign-in*.test.ts, test/unit/sign-in-*.test.ts) and test/integration/administration.test.ts (4 failed)"
+  result: bit
+  ref: "the reviewer, PR #204 at 2cffc5a, review 6227521471"
+
+- number: A3
+  broke: "the count not started again after a lock has ended"
+  check: "the sign-in tests (test/integration/sign-in*.test.ts, test/unit/sign-in-*.test.ts) and test/integration/administration.test.ts (7 failed)"
+  result: bit
+  ref: "the reviewer, PR #204 at 2cffc5a, review 6227521471"
+
+- number: A3
+  broke: "no check that the password changed since it was read"
+  check: "the sign-in tests (test/integration/sign-in*.test.ts, test/unit/sign-in-*.test.ts) and test/integration/administration.test.ts (1 failed)"
+  result: bit
+  ref: "the reviewer, PR #204 at 2cffc5a, review 6227521471"
+
+- number: A3
+  broke: "an account with no time of a wrong password treated as locked"
+  check: "the sign-in tests (test/integration/sign-in*.test.ts, test/unit/sign-in-*.test.ts) and test/integration/administration.test.ts (2 failed)"
+  result: bit
+  ref: "the reviewer, PR #204 at 2cffc5a, review 6227521471"
+
+- number: A3
+  broke: "the count incremented from the stored count, ignoring an ended lock"
+  check: "the sign-in tests (test/integration/sign-in*.test.ts, test/unit/sign-in-*.test.ts) and test/integration/administration.test.ts (7 failed)"
+  result: bit
+  ref: "the reviewer, PR #204 at 2cffc5a, review 6227521471"
+
+- number: A3
+  broke: "the account's row read without FOR UPDATE"
+  check: "test/integration/sign-in-row-lock.test.ts (2 or 3 of 4 failed, in each of 4 runs)"
+  result: bit
+  ref: "the author, PR #204 at a62ebc9 (sem-1-runlog/sem1-6x6/bite.log)"
+
+- number: A3
+  broke: "the count taken from the first read instead of the row read under the lock"
+  check: "test/integration/sign-in-row-lock.test.ts (3 of 4 failed, in each of 3 runs)"
+  result: bit
+  ref: "the author, PR #204 at a62ebc9 (sem-1-runlog/sem1-6x6/bite.log)"
+
+- number: A4
+  broke: "the key without the email"
+  check: "the sign-in tests (test/integration/sign-in*.test.ts, test/unit/sign-in-*.test.ts) and test/integration/administration.test.ts (7 failed)"
+  result: bit
+  ref: "the reviewer, PR #204 at 2cffc5a, review 6227521471"
+
+- number: A4
+  broke: "the key without the client address"
+  check: "the sign-in tests (test/integration/sign-in*.test.ts, test/unit/sign-in-*.test.ts) and test/integration/administration.test.ts (6 failed)"
+  result: bit
+  ref: "the reviewer, PR #204 at 2cffc5a, review 6227521471"
+
+- number: A4
+  broke: "the key on the email as typed instead of trimmed and lower-cased"
+  check: "the sign-in tests (test/integration/sign-in*.test.ts, test/unit/sign-in-*.test.ts) and test/integration/administration.test.ts (1 failed)"
+  result: bit
+  ref: "the reviewer, PR #204 at 2cffc5a, review 6227521471"
+
+- number: A4
+  broke: "an IPv6 client keyed on all 128 bits instead of its /64"
+  check: "the sign-in tests (test/integration/sign-in*.test.ts, test/unit/sign-in-*.test.ts) and test/integration/administration.test.ts (3 failed)"
+  result: bit
+  ref: "the reviewer, PR #204 at 2cffc5a, review 6227521471"
+
+- number: A4
+  broke: "the email stored in the key unhashed"
+  check: "the sign-in tests (test/integration/sign-in*.test.ts, test/unit/sign-in-*.test.ts) and test/integration/administration.test.ts (4 failed)"
+  result: bit
+  ref: "the reviewer, PR #204 at 2cffc5a, review 6227521471"

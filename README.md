@@ -63,12 +63,6 @@ DELETE FROM sign_in_limits WHERE key = 'rlflx:192.0.2.10 ' || encode(sha256(conv
 DELETE FROM sign_in_limits WHERE key LIKE 'rlflx:192.0.2.10 %';  -- clears every block from an address
 ```
 
-Failed sign-ins are counted per client address and account address together, so one person's failures block only
-that account's sign-in from that address, never a colleague's. A block is named in the log line
-`sign-in refused: address blocked for one account (192.0.2.10)`, which gives the client address and not the email
-(an IPv6 address is counted by its /64, as the log line gives it). The row's key is `rlflx:`, that address, a space,
-and the SHA-256 in hex of the account address as typed, trimmed and lower-cased, as the first line computes it.
-
 Then set the account's password; it is asked for, never typed on the command line:
 
 ```sh
@@ -78,6 +72,12 @@ npm run set-password -- jo.bloggs@example.org
 Until then the account cannot sign in. The seminar date is a real date (`YYYY-MM-DD`): the database refuses anything
 else.
 
+Failed sign-ins are counted per client address and account address together, so one person's failures block only
+that account's sign-in from that address, never a colleague's. A block is named in the log line
+`sign-in refused: address blocked for one account (192.0.2.10)`, which gives the client address and not the email
+(an IPv6 address is counted by its /64, as the log line gives it). The row's key is `rlflx:`, that address, a space,
+and the SHA-256 in hex of the account address as typed, trimmed and lower-cased, as the first `DELETE` above computes it.
+
 ## Test it
 
 ```sh
@@ -86,19 +86,24 @@ npm run lint            # includes the project's rules (A31-A37 in the design)
 npm test                # unit and integration tests (vitest; needs the compose.dev.yml database, or DB_SERVER_URL)
 ```
 
+Each integration test file creates its own randomly named database on `DB_SERVER_URL` and drops it afterwards, so
+test runs from several checkouts never collide.
+
 The end-to-end suite runs the same specs against legacy and the new application (`e2e/`, Playwright):
 
 ```sh
 npx playwright install chromium
 npm run build
 rm -f reports/seminars.pids                                         # the script appends: start from an empty file
-APP_PORT=3100 APP_PIDFILE=reports/seminars.pids ci/start-app.sh     # a fresh database "seminars_e2e" and the app on :3100
+DB_NAME=seminars_e2e_mine APP_PORT=3100 APP_PIDFILE=reports/seminars.pids ci/start-app.sh   # a fresh database and the app on :3100
 NEW_BASE_URL=http://localhost:3100 npm run e2e:new
 kill $(cat reports/seminars.pids)                                   # stop the app by the id it recorded
 ```
 
-The end-to-end application uses the same PostgreSQL server (its own database, `seminars_e2e`) and the same Mailpit as
-`compose.dev.yml`, and runs beside a development server on :3000 without trouble.
+The end-to-end application uses the same PostgreSQL server and the same Mailpit as `compose.dev.yml`, and runs beside
+a development server on :3000 without trouble. `ci/start-app.sh` drops and recreates the database named by `DB_NAME`
+(a plain name of your own); without it, it uses `seminars_e2e`, so a second checkout's run would destroy the first's
+database: give each checkout its own `DB_NAME` and `APP_PORT`.
 
 `npm run e2e:legacy` runs the suite against legacy at `http://localhost:8480` (mail at `:8481`); no address variable
 is needed. Start legacy with `schraj/seminars-legacy-env` (its README); its seeded sign-in is
