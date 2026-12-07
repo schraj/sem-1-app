@@ -81,3 +81,8 @@ exceptions:
     difference: D-06
     reason: >-
       New behaviour for B-16: a cancel form sent from another site is refused with 403 and the booking stays active (A8, QR-24).
+  - test: "specs/F-03.03-cancel.spec.ts :: [S-03.03.06] How the booking number of a cancel request is read › letters added after the token in the link find no booking @new-only"
+    kind: legacy-bug
+    difference: D-07
+    reason: >-
+      New behaviour for B-08 (the leading-digit reading): the token is matched whole, so a link with letters added finds no booking and the booking itself is untouched (A11).

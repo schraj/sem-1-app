@@ -335,6 +335,21 @@ test.describe("[S-03.03.06] How the booking number of a cancel request is read",
     }
   });
 
+  test("letters added after the token in the link find no booking @new-only", async ({ driver }) => {
+    const since = await driver.markMailbox();
+    try {
+      const link = await book(driver, tom);
+      await driver.openAddress(editIdentifier(link, (identifier) => `${identifier}abc`));
+      const page = await driver.readPage();
+      expect(page.blocks).toEqual([NOT_FOUND, BACK]);
+      expect(page.buttons).toEqual([]);
+      await driver.openAddress(link);
+      expect((await driver.readPage()).blocks).toEqual([question("Tom Okafor"), BACK]);
+    } finally {
+      await cancelBookingsMailedAfter(driver, [tom], since);
+    }
+  });
+
   test("the mailed link, with its double slash before the cancel page, opens the booking", async ({ driver }) => {
     const since = await driver.markMailbox();
     try {

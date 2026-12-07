@@ -23,6 +23,7 @@ criteria:
   - test: 'e2e/specs/F-03.03-cancel.spec.ts::the link of a booking already cancelled says it could not be found, with no button'
   - test: 'e2e/specs/F-03.03-cancel.spec.ts::a link whose identifier is 0, negative, not a number, unknown or empty says the same'
   - test: 'e2e/specs/F-03.03-cancel.spec.ts::the mailed link, with its double slash before the cancel page, opens the booking'
+  - test: e2e/specs/F-03.03-cancel.spec.ts::letters added after the token in the link find no booking @new-only
 - id: AC3
   evidence:
   - test: 'test/unit/cancel-rules.test.ts::[A11] [A12] [S-03.03.02] a confirmation cancels by the SHA-256 of the whole value'
