@@ -118,3 +118,32 @@ Status-line updates that change no statement (PR #142) are not design changes an
 - **Reviewer's class:** `stronger` (schraj-agentic-reviewer, PR #164 review 6219685299: the clause adds protection
   the approved A21 lacked, weakens nothing, and relates the query limit to DR-06's figure instead of repeating it).
 - **Second reviewer's class:** second reviewer unavailable: Codex usage limit (`docs/second-reviewer-log.md`).
+
+## 7. Sign-out without a domain function; proxy ranges; the limiter's clean-up (commit `4c533a7`)
+
+- **Sections changed:** §4 (Boundaries: the list of domain functions), §6.3 (`TRUST_PROXY` row), DR-10 (change log
+  only).
+- **What was approved, quoted:** §4: "The rules for signing in, booking, cancelling and listing, and all data access,
+  live in `server/` as plain functions (`signIn`, `signOut`, `listSeminars`, `seminarForBooking`, `book`, `openCancel`,
+  `confirmCancel`) that take values and return results." §6.3: "`TRUST_PROXY` | unset (off) | a hop count or a list of
+  proxy addresses when a proxy is in front; `true` is refused at start (A4, A15)". DR-10, Appendix A, alternative (b):
+  "Expired rows are removed by the library's own periodic clean-up (`clearExpiredByTimeout`, default on)."
+- **What is now:**
+  - Sign-out has no domain function: it has no rule beyond ending the session, so the route calls the session API
+    directly, as sign-in does once `signIn` has accepted the attempt (`app/routes/sign-out.tsx:7`,
+    `app/routes/sign-in.tsx:29`); `server/auth/signOut.server.ts`, a pass-through, is removed. The booking gate's rules
+    (A1 and S-01.03.03) are the domain function `bookingRedirect` (`server/auth/access.server.ts:10`), which §4 now
+    lists. A5 and A37 are unchanged.
+  - `TRUST_PROXY` also refuses a range wider than /8 (IPv4) or /32 (IPv6), the same for IPv4-mapped ranges, and a
+    set of ranges that together cover every address (`server/config/config.server.ts`, `trustProxy`), as A4 and A15
+    already require ("a setting that would trust any forwarded address is refused at start").
+  - The library's clean-up is off; the application deletes ended counts every minute and an empty count after a
+    success (`server/auth/addressLimit.server.ts`, `pruneSignInLimits`, `giveAttemptBack`), so A19's "until their
+    window ends" holds. DR-10's alternative text is left as written, with a change-log line.
+  - Tests: `test/unit/config.test.ts` ("[A15] [A4] refuses proxy ranges that would trust any forwarded address, alone
+    or together"), `test/unit/sign-in-rules.test.ts` ("[A1] [A37] who may ask for booking"),
+    `test/integration/sign-in-limit.test.ts` ("[A19] what the limit keeps").
+- **Why, and who found it:** the reviewer's audit at `fc32d23` (`docs/design-audit-claude.md`, D3, D7, D11) and the
+  economy review (`docs/economy-fidelity-claude.md`, 4.1; ledger sem1-7gf).
+- **Reviewer's class:** pending.
+- **Second reviewer's class:** second reviewer unavailable: Codex usage limit (`docs/second-reviewer-log.md`).
