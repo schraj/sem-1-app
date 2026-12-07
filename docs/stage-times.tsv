@@ -3,3 +3,4 @@ workspace	2	0	0	0	0
 doc-ingest + kb-bootstrap	~50	0	0	0	0
 requirements (reconcile, story review, quality requirements)	~19	0	0	0	0
 briefing (to the gate)	~9	0	~2	0	~22 (waiting at the briefing gate)
+design (to approval; includes the round-1 revision)	~67	0	~10	0	~61 (spike S4 ~24; waiting at the design gate ~37)
