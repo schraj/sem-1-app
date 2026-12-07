@@ -77,6 +77,14 @@ criteria:
       - kind: unit
         plan: The project lint (A37) over the repository.
     evidence: [test]
+rollback: >-
+  Nothing is deployed in this run. Revert the squashed commit; no migration is added. Bookings cancelled meanwhile
+  stay marked cancelled, which the earlier code reads as cancelled too.
+data_checks:
+  - Cancelling deletes no row - after the cancel integration tests every booking made is still stored, those
+    cancelled with their cancel time (A12).
+  - A booking already cancelled keeps its first cancel time; nothing marks an active booking cancelled except a
+    submitted token that matches it.
 out_of_scope:
   - The F-04.x tests that open the cancel page (titles, words not colour) - W7.
   - The two operator-directed regressions whose pins W5 left pending - F-03.01's reload of a confirmation (D-17) and
