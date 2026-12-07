@@ -4,7 +4,7 @@
 # and the new behaviour). difference: its entry in docs/differences.md. approval: the URL of the reviewer's approving
 # pull-request review; CI checks that the review exists, is APPROVED and is by a login in REVIEWER_LOGINS.
 exceptions:
-  - test: "specs/F-01.01-sign-in.spec.ts :: [S-01.01.01] Sign in with email address and password › a sign-in form submitted from another site's page signs the person in (B-06 pinned)"
+  - test: "specs/F-01.01-sign-in.spec.ts :: [S-01.01.01] Sign in with email address and password › a sign-in form submitted from another site's page signs the person in (B-06 pinned) @legacy-only"
     kind: legacy-bug
     difference: D-06
     reason: >-
@@ -14,22 +14,22 @@ exceptions:
     difference: D-06
     reason: >-
       New behaviour for B-06: the cross-site sign-in is refused with 403 and nobody is signed in (A8, QR-24).
-  - test: "specs/F-01.01-sign-in.spec.ts :: [S-01.01.11] The destination after sign-in is not checked › a destination on another site is followed as given (B-01 pinned)"
+  - test: "specs/F-01.01-sign-in.spec.ts :: [S-01.01.11] The destination after sign-in is not checked › a destination on another site is followed as given (B-01 pinned) @legacy-only"
     kind: legacy-bug
     difference: D-05
     reason: >-
       Legacy pin of B-01: legacy follows a destination on another site. The new application goes to the seminar list (A7).
-  - test: "specs/F-01.01-sign-in.spec.ts :: [S-01.01.11] The destination after sign-in is not checked › a destination on another site written without its scheme is followed as given (B-01 pinned)"
+  - test: "specs/F-01.01-sign-in.spec.ts :: [S-01.01.11] The destination after sign-in is not checked › a destination on another site written without its scheme is followed as given (B-01 pinned) @legacy-only"
     kind: legacy-bug
     difference: D-05
     reason: >-
       Legacy pin of B-01 (//host form): legacy follows it. The new application goes to the seminar list (A7).
-  - test: "specs/F-01.01-sign-in.spec.ts :: [S-01.01.11] The destination after sign-in is not checked › a destination on another site, with or without its scheme, leads to the seminar list instead @new-only"
+  - test: "specs/F-01.01-sign-in.spec.ts :: [S-01.01.11] The destination after sign-in is not checked › a destination on another site, with or without its scheme or with a space before it, leads to the seminar list instead @new-only"
     kind: legacy-bug
     difference: D-05
     reason: >-
       New behaviour for B-01: an off-site destination leads to the seminar list (A7).
-  - test: "specs/F-01.01-sign-in.spec.ts :: [S-01.01.11] The destination after sign-in is not checked › a destination containing a line break leaves the person signed in, on an empty page (B-02 pinned)"
+  - test: "specs/F-01.01-sign-in.spec.ts :: [S-01.01.11] The destination after sign-in is not checked › a destination containing a line break leaves the person signed in, on an empty page (B-02 pinned) @legacy-only"
     kind: legacy-bug
     difference: D-05
     reason: >-

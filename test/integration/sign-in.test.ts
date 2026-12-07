@@ -190,8 +190,8 @@ describe("[A7] [A17] [S-01.01.11] the destination", () => {
     for (const next of ["/seminars/3", "/x?y=1", "seminars/3"]) expect((await signInTo({ next })).headers.location, next).toBe(next);
   });
 
-  it("[A7] [S-01.01.11] sends another site's address, a scheme-less one, javascript: or a line break to the list (B-01, B-02 fixed)", async () => {
-    for (const next of ["http://localhost:8481/livez", "//localhost:8481/livez", "/\\evil.example", "javascript:alert(1)", "/\nX: y"]) {
+  it("[A7] [S-01.01.11] sends another site's address, a scheme-less one, javascript:, a line break or a leading space to the list (B-01, B-02 fixed)", async () => {
+    for (const next of ["http://localhost:8481/livez", "//localhost:8481/livez", "/\\evil.example", "javascript:alert(1)", "/\nX: y", " //localhost:8481/livez"]) {
       const res = await signInTo({ next });
       expect(res.status, JSON.stringify(next)).toBe(302);
       expect(res.headers.location, JSON.stringify(next)).toBe("/");

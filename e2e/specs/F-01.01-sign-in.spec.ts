@@ -48,7 +48,7 @@ test.describe("[S-01.01.01] Sign in with email address and password", () => {
     expect((await driver.readPage()).userBox).toBe(signedInAs(marek.name));
   });
 
-  test("a sign-in form submitted from another site's page signs the person in (B-06 pinned)", async ({ driver }) => {
+  test("a sign-in form submitted from another site's page signs the person in (B-06 pinned) @legacy-only", async ({ driver }) => {
     await driver.openSite();
     await driver.startSignIn();
     await driver.sendFormFromAnotherSite({ "Email address": anna.email, Password: anna.password });
@@ -240,23 +240,24 @@ test.describe("[S-01.01.10] The sign-in form", () => {
 });
 
 test.describe("[S-01.01.11] The destination after sign-in is not checked", () => {
-  test("a destination on another site is followed as given (B-01 pinned)", async ({ driver }) => {
+  test("a destination on another site is followed as given (B-01 pinned) @legacy-only", async ({ driver }) => {
     const elsewhere = driver.addressOnAnotherSite();
     await driver.openSignInWithDestination(elsewhere);
     await driver.submitSignIn(anna.email, anna.password);
     expect(await driver.readAddress()).toBe(elsewhere);
   });
 
-  test("a destination on another site written without its scheme is followed as given (B-01 pinned)", async ({ driver }) => {
+  test("a destination on another site written without its scheme is followed as given (B-01 pinned) @legacy-only", async ({ driver }) => {
     const elsewhere = driver.addressOnAnotherSite();
     await driver.openSignInWithDestination(elsewhere.replace(/^https?:/, ""));
     await driver.submitSignIn(anna.email, anna.password);
     expect(await driver.readAddress()).toBe(elsewhere);
   });
 
-  test("a destination on another site, with or without its scheme, leads to the seminar list instead @new-only", async ({ driver }) => {
+  test("a destination on another site, with or without its scheme or with a space before it, leads to the seminar list instead @new-only", async ({ driver }) => {
     const elsewhere = driver.addressOnAnotherSite();
-    for (const destination of [elsewhere, elsewhere.replace(/^https?:/, "")]) {
+    const schemeless = elsewhere.replace(/^https?:/, "");
+    for (const destination of [elsewhere, schemeless, ` ${schemeless}`]) {
       await driver.openSignInWithDestination(destination);
       await driver.submitSignIn(anna.email, anna.password);
       const page = await driver.readPage();
@@ -265,7 +266,7 @@ test.describe("[S-01.01.11] The destination after sign-in is not checked", () =>
     }
   });
 
-  test("a destination containing a line break leaves the person signed in, on an empty page (B-02 pinned)", async ({ driver }) => {
+  test("a destination containing a line break leaves the person signed in, on an empty page (B-02 pinned) @legacy-only", async ({ driver }) => {
     await driver.openSignInWithDestination("/\nX: y");
     await driver.submitSignIn(anna.email, anna.password);
     const page = await driver.readPage();

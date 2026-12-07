@@ -39,8 +39,10 @@ export function destinationOfAttempt(request: Request, form: FormData): string {
  */
 export function safeDestination(destination: string): string {
   if (destination === "") return "";
+  // A browser drops spaces and control characters at either end of a Location ("  //host" becomes "//host"), so a
+  // destination that has any there, or a control character anywhere, is not judged as written: it goes to the list.
   // eslint-disable-next-line no-control-regex
-  if (/[\u0000-\u001f\u007f]/.test(destination)) return DEFAULT_DESTINATION;
+  if (/[\u0000-\u001f\u007f]|^[\u0000-\u0020]|[\u0000-\u0020]$/.test(destination)) return DEFAULT_DESTINATION;
   if (destination.startsWith("/")) return /^\/[/\\]/.test(destination) ? DEFAULT_DESTINATION : destination;
   if (destination.includes("\\")) return DEFAULT_DESTINATION;
   const beforeSlash = destination.split("/")[0]!;

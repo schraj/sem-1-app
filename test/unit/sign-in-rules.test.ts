@@ -23,6 +23,7 @@ describe("[A7] the destination after sign-in", () => {
     for (const d of [
       "https://example.com/x", "http://localhost:8481/livez", "//evil.example/x", "/\\evil.example", "\\\\evil.example",
       "javascript:alert(1)", "JavaScript:alert(1)", "mailto:a@b.c", "data:text/html,x", "x:y/z", "/\nX: y", "/a\rb", "/a\tb", "/a\u007fb", "a\\b",
+      " //evil.example/x", "  https://example.com/x", "//evil.example/x ", " /seminars/3", "seminars/3 ",
     ]) expect(safeDestination(d), JSON.stringify(d)).toBe("/");
   });
 
