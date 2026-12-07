@@ -97,6 +97,15 @@ export interface Driver {
   readSeminarList(): Promise<SeminarList>;
   /** The mails received for this address since the given moment, oldest first. */
   readMailsTo(email: string, since: Date): Promise<Mail[]>;
+
+  // --- added for e03 ---
+  /**
+   * Another site, open in the same browser, sends a copy of the form now shown in the main part of the page (the
+   * booking form or the cancel form) with the same fields and values, these texts typed into the fields with these
+   * labels first, as a forged page would; the person presses its button and the browser shows what the site answers.
+   * The other site is a page of the mail catcher, the only other host the test browser reaches.
+   */
+  sendFormFromAnotherSite(texts?: Record<string, string>): Promise<void>;
 }
 
 export type DriverClass = new (page: Page, mailURL: string) => Driver;

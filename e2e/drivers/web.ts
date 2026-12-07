@@ -76,4 +76,35 @@ export class WebDriver implements Driver {
   readPage(): Promise<PageView> { return readPage(this.page, this.site.regions); }
   readSeminarList(): Promise<SeminarList> { return readSeminarList(this.page, this.site.regions); }
   readMailsTo(email: string, since: Date): Promise<Mail[]> { return readMailsTo(this.page.request, this.mailURL, email, since); }
+
+  // --- added for e03 ---
+  async sendFormFromAnotherSite(texts: Record<string, string> = {}) {
+    for (const [label, text] of Object.entries(texts)) await this.main.getByLabel(label).fill(text);
+    // The form as the browser would send it: its absolute address, its method and its fields with their values.
+    const form = await this.main.locator("form").first().evaluate((f: HTMLFormElement) => ({
+      action: f.action,
+      method: f.method,
+      fields: Array.from(new FormData(f).entries()).map(([name, value]) => [name, String(value)] as [string, string]),
+    }));
+    // A page of another site (a plain answer of the mail catcher) is given a copy of the form and a button.
+    await this.page.goto(`${this.mailURL}/sem-1-another-site`);
+    await this.page.evaluate((copy) => {
+      const f = document.createElement("form");
+      f.method = copy.method;
+      f.action = copy.action;
+      for (const [name, value] of copy.fields) {
+        const input = document.createElement("input");
+        input.type = "hidden";
+        input.name = name;
+        input.value = value;
+        f.appendChild(input);
+      }
+      const button = document.createElement("button");
+      button.type = "submit";
+      button.textContent = "Send";
+      f.appendChild(button);
+      document.body.replaceChildren(f);
+    }, form);
+    await this.act(() => this.page.getByRole("button", { name: "Send", exact: true }).click());
+  }
 }
