@@ -67,3 +67,30 @@ export function listDate(date: string): string {
   const d = DateTime.fromISO(date, { zone: "UTC" });
   return `${DAYS[d.weekday - 1]} ${d.day} ${MONTHS[d.month - 1]} ${d.year}`;
 }
+
+const LONG_DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+const LONG_MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+
+/**
+ * A `YYYY-MM-DD` date as the booking page and the mail write it, "Monday 14 December 2026" (PHP's `l j F Y`,
+ * legacy's nice_date in includes/common.php:58-60 at cd6344d, English whatever the locale).
+ */
+export function longDate(date: string): string {
+  const d = DateTime.fromISO(date, { zone: "UTC" });
+  return `${LONG_DAYS[d.weekday - 1]} ${d.day} ${LONG_MONTHS[d.month - 1]} ${d.year}`;
+}
+
+/**
+ * The moment booking for a seminar on this date closes (A26): the start of the day before in the site zone, plus the
+ * closing hour counted as elapsed hours, as legacy computes it (`strtotime(date . ' -1 day') + hour * 3600`,
+ * signup.php:16 at cd6344d). On a clock-change day that is not the closing hour on the clock (S-03.01.06).
+ */
+export function closingInstant(date: string, zone: string, closeHour: number): Date {
+  const dayBefore = DateTime.fromISO(date, { zone }).minus({ days: 1 }).startOf("day");
+  return plusSeconds(dayBefore.toJSDate(), closeHour * 3600);
+}
+
+/** Whether booking for a seminar on this date has closed now (from the closing instant on). */
+export function bookingClosed(date: string, zone: string, closeHour: number): boolean {
+  return now().getTime() >= closingInstant(date, zone, closeHour).getTime();
+}

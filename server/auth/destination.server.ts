@@ -46,3 +46,12 @@ export function safeDestination(destination: string): string {
   const beforeSlash = destination.split("/")[0]!;
   return beforeSlash.includes(":") ? DEFAULT_DESTINATION : destination;
 }
+
+/**
+ * The sign-in address that brings a person back to the address they asked for (A1; legacy's require_login(),
+ * includes/common.php:36-41 at cd6344d): the path and query of the request, form-encoded as the destination.
+ */
+export function signInAddressFor(requestUrl: string): string {
+  const { pathname, search } = new URL(requestUrl);
+  return `/sign-in?${new URLSearchParams({ next: pathname + search }).toString()}`;
+}

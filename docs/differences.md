@@ -39,7 +39,7 @@ Each needs the reviewer's agreement on its work item before merge.
 | D-12 | A dietary note is cut to 200 bytes without splitting a character. | B-14; QR-02; A13; `signup.php:21` | W5 |
 | D-13 | An unexpected failure answers with an error status and a complete page saying the request could not be completed, instead of a page cut off with status 200. | B-19; QR-07; A22 | W7 |
 | D-14 | The session cookie is HttpOnly and SameSite=Lax (and Secure behind https). | B-20 (cookie flags); A6; QR-24 | scaffold (#144) |
-| D-15 | Control characters in the sender setting cannot add mail headers. | A29 | W5 |
+| D-15 | Control characters in the sender setting cannot add mail headers. | A29; `signup.php:59-61` (the setting is written into the headers as stored, and `mail()` cleans only To and Subject) | W5 |
 
 ## one-side-only
 
