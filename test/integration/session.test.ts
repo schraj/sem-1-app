@@ -18,7 +18,7 @@ afterAll(async () => { await t?.close(); });
 
 const sessionCookie = (res: request.Response) =>
   ((res.headers["set-cookie"] as unknown as string[] | undefined) ?? []).find((c) => c.startsWith("sid="));
-const sidOf = (cookie: string) => decodeURIComponent(cookie.split(";")[0]!.slice("sid=".length)).replace(/^s:/, "").split(".")[0];
+const sidOf = (cookie: string) => decodeURIComponent(cookie.split(";")[0]!.slice("sid=".length)).replace(/^s:/, "").split(".")[0]!;
 /** Seconds from now until the stored session expires. */
 async function secondsLeft(sid: string) {
   const { rows } = await t.db.sql.query("SELECT extract(epoch FROM expire - now()) AS left FROM session WHERE sid = $1", [sid]);

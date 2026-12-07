@@ -14,14 +14,14 @@ const COOKIE_WARNING = /SITE_URL is https and no proxy is trusted \(TRUST_PROXY\
 
 describe("start-up messages", () => {
   it("[A6] warns that the cookie may not be set when the site address is https and no proxy is trusted", () => {
-    for (const trust of [{}, { TRUST_PROXY: "" }, { TRUST_PROXY: "0" }]) {
+    for (const trust of [{}, { TRUST_PROXY: "" }, { TRUST_PROXY: "0" }] as Array<Record<string, string>>) {
       const { warnings } = startupMessages(cfg({ SITE_URL: "https://seminars.example.org/", ...trust }));
       expect(warnings.join("\n"), JSON.stringify(trust)).toMatch(COOKIE_WARNING);
     }
   });
 
   it("[A6] gives no cookie warning for an http site address or a trusted proxy", () => {
-    const cases = [
+    const cases: Array<Record<string, string>> = [
       { SITE_URL: "http://localhost:3000/" },
       { SITE_URL: "https://seminars.example.org/", TRUST_PROXY: "1" },
       { SITE_URL: "https://seminars.example.org/", TRUST_PROXY: "10.0.0.5" },
