@@ -62,14 +62,17 @@ export function composeConfirmation(c: Confirmation): RawMail {
 }
 
 /**
- * Sends the confirmation once (A23): a failure is logged on one line and does not undo the booking; nothing is
- * retried. The line names neither the token nor the note (A19).
+ * Sends the confirmation once (A23) and tells whether the relay took it. A failure, a refusal or a wait past DR-07's
+ * time limits is logged on one line and does not undo the booking; nothing is retried. The line names neither the
+ * token nor the note (A19).
  */
-export async function sendConfirmation(c: Confirmation): Promise<void> {
+export async function sendConfirmation(c: Confirmation): Promise<boolean> {
   try {
     await sendRawMail(composeConfirmation(c));
+    return true;
   } catch (err) {
     const e = err as { code?: unknown; message?: unknown };
     console.error(`confirmation mail not sent: ${String(e.code ?? "")} ${String(e.message ?? err)}`.replace(/\s+/g, " ").trim());
+    return false;
   }
 }

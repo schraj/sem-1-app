@@ -225,7 +225,8 @@ Sent to the account's email address once per accepted booking, after the booking
 raw message with exactly legacy's header set (To, Subject, From, Content-Type `text/plain; charset=utf-8`), legacy's
 body text with CR LF line endings, and the cancel link `<site address>/cancel?token=<token>`. The site address is
 used as configured; legacy's shipped value ends in `/`, which yields legacy's double slash (B-15 kept). It is handed
-to nodemailer as a raw message with an explicit envelope (DR-07; spike S3).
+to nodemailer as a raw message with an explicit envelope (DR-07; spike S3). The booking's result page waits for the send and says
+whether the relay took the mail (A23, D-21).
 
 ### 6.3 Configuration (environment)
 
@@ -470,8 +471,10 @@ Not fixes, listed as regressions with a recommendation: the administrator's SQL 
 instead of epoch numbers, `password_hash` set by the password script, empty text instead of `NULL` for optional
 columns; #138). Not a fix, an `approved-change` approved by the owner on #197: the mail envelope sender (#139).
 
-Kept although it looks wrong (the defects rule; #140): B-06 for sign-out, B-07, B-09, B-11, B-12 (as a failure),
-B-13, B-15, B-17, B-18, B-22, inactive accounts signing in (Q-01), the account lock's re-lock behaviour (D-01, Q-02).
+Kept although it looks wrong (the defects rule; #140): B-06 for sign-out, B-07, B-09, B-11 (except its wording: a
+failed send is said on the page, D-21; a member whose mail was lost still has no other way to cancel), B-12 (as a
+failure), B-13, B-15, B-17, B-18, B-22, inactive accounts signing in (Q-01), the account lock's re-lock behaviour
+(D-01, Q-02).
 
 ## 15. Assumptions, each linked to its question item
 
@@ -639,8 +642,11 @@ kind of test that will hold it; the trace names the tests. **[commitment]** mark
   with status 500 and a complete page in the site's layout saying the request could not be completed. No partial
   booking or cancellation is kept (B-19 fixed). Check: integration.
 - **A23 [commitment] A mail failure does not undo a booking.** The confirmation is sent once, after the booking is
-  committed. If sending fails or times out (timeouts: DR-07), the booking stands, the failure is logged, the member
-  sees the same confirmation page, and nothing is retried. Check: integration.
+  committed, and the result page is sent only once the relay has taken the mail or sending has failed. If sending
+  fails, is refused or times out (timeouts: DR-07), the booking stands, the failure is logged, nothing is retried, and
+  the member sees the booked page with legacy's first sentence followed by "The confirmation could not be sent to
+  <email>." instead of legacy's claim that it was sent (the owner on #197, D-21). When the relay takes the mail, the
+  page is legacy's. Check: integration.
 - **A24 [commitment] Mail travels encrypted and authenticated where possible.** By default the transport requires TLS
   (STARTTLS or implicit) and refuses to send in clear; only a configuration that names a local mail catcher turns that
   off, and even then STARTTLS is used whenever offered. When credentials are configured, they are sent only over TLS
