@@ -304,7 +304,7 @@ On `main` as `ab32d0c` (the squash merge of PR #169); the commits named above ar
   build."
 - **Reviewer's class:** `weaker` (schraj-agentic-reviewer, PR #199 review 6226887847: the approved commitment A23 promised the member "sees the same confirmation page" when sending fails, and that is no longer kept; decided by the owner on #197, item 3, so it stands and is listed as D-21). It is the owner's own decision, so no `design-change` question is opened.
 
-## 15. Redirects from legacy's three page addresses: DR-15 replaces DR-11 in part (commits `2da96d9`, `42f2c07`)
+## 15. Redirects from legacy's three page addresses: DR-15 replaces DR-11 in part (commits `2da96d9`, `42f2c07`, `0e9d92a`)
 
 - **Sections changed:** §1, §3 (the decisions table: DR-15 added), §6.1 (the opening paragraph; three rows added; the
   "anything else" row), §14 (the new addresses, now under their own paragraph: directed by the operator and approved
@@ -329,6 +329,8 @@ On `main` as `ab32d0c` (the squash merge of PR #169); the commits named above ar
   parity test per feature ("an old bookmark of …" in F-01.01 `[S-01.01.10]`, F-02.01 `[S-02.01.01]`, F-03.01
   `[S-03.01.03]`), proven on legacy three times (2026-12-07T17:49:57Z, 17:49:59Z, 17:50:01Z,
   `sem-1-runlog/legacy-runs.log`) and passing on the new application.
+  Commit `0e9d92a` merges `main` (PR #199) into this branch: in `docs/system-design.md` it keeps both main's A23, §6.2
+  and §14 wording (entry 14) and this entry's changes; it changes nothing else.
 - **Why, and who found it:** the owner on #197 (item 4, #196;
   https://github.com/schraj/sem-1-app/issues/197#issuecomment-7489817736): "yes, permanent redirects from the three
   page addresses (list, sign-in, booking page). Old cancel links: leave as they are."
