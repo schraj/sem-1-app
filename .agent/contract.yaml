@@ -1,18 +1,19 @@
-item: sem1-gi7
-title: Gate follow-up - the design-change check needs a named part, and the merge check's first-pipeline exemption needs a 404
+item: sem1-7sp
+title: Spec lint - the parity suite's mechanical rules, each shown failing on a fixture that breaks it
 tier: light
 tier_reason: >-
-  Two small tightenings of existing gates, from the reviewer's notes A and B on PR #144; no application code.
+  A gate over test code only (e2e/), with its own fixtures and test; no application code, no data, no user-visible
+  behaviour.
 criteria:
   - id: AC1
-    text: The design-change check passes an entry that names the commit and a section, statement or decision record, and fails a design commit with no entry (no exemption) or with an entry whose sections line names no part.
+    text: The spec lint fails each fixture that breaks one rule (including the evasions the reviewer found on #145), on that rule only, and passes a fixture that keeps every rule and uses every allowed case.
     tests:
       - kind: unit
-        plan: A throwaway repository per case, the check run on it.
+        plan: Run the lint on each fixture the test writes (the clean suite with one file changed).
     evidence: [test]
   - id: AC2
-    text: The merge check exempts a gate pull request from "changes nothing else" only when its base certainly has no pipeline (the contents API answers 404); any other failure stops the check.
+    text: The suite in this repository passes the spec lint, and `npm run lint` (the CI lint job) runs it.
     tests:
-      - kind: manual
-        plan: Run the merge check on an open pull request (the base has a pipeline, so no exemption).
-    evidence: [note]
+      - kind: unit
+        plan: Run the lint on the repository.
+    evidence: [test]
