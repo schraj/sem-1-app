@@ -1,6 +1,6 @@
 # AGENTS.md
 
-True at commit `9715217`. Read this first; `README.md` has the full run instructions.
+True at commit `38f4b49` (`main`, the last code change). Read this first; `README.md` has the full run instructions.
 
 ## What this is
 

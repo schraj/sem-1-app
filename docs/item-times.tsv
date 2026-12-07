@@ -30,3 +30,8 @@ sem1-2ld answers 7: refusal at capacity (#203)	~44	28	~20 (review findings)	~10 
 sem1-6x6 answers 5, 6, 8: sign-in allowance, password check, count after a lock (#204)	~44	30	~25 (two review rounds and fixes)	0	~8 (three merges of main)
 sem1-96w answers 9: gate hardening (#202)	~40	32	~60 (three review rounds and fixes)	0	~30 (merges, splitting out the allow-list, a stalled run)
 sem1-jkn the empty pending allow-list (#205)	~5	16	~2	0	~3 (the contract the evidence gate asked for)
+sem1-sd8 H2 user guide draft from the walkthrough on the new application (#207)	~6	9	~2	0	0
+sem1-7cf H1 conventions, AGENTS.md, CLAUDE.md (#206)	~5	31	~5	0	~3 (two infra failures, empty commits)
+sem1-fb2 H5 newcomer test and the guide fixes (#209)	~8	12	~15 (the reviewer chose the task and marked the change)	0	~40 (the newcomer run)
+sem1-eee H6 process residue removed (#208 gate part, #210 the rest)	~17	31	~10 (gate review of #208)	~9 (parity-full on #210)	~5 (copy to the knowledge base)
+sem1-4vl gate: merge-check ignores a run replaced on the same head (#211)	~3	~10	~7	0	0
