@@ -37,7 +37,7 @@ Each needs the reviewer's agreement on its work item before merge.
 | D-10 | An account whose stored address has capital letters can sign in (the address typed is matched without regard to ASCII case; an exact match is preferred). | B-05; A2; `login.php:8-14` | W3 |
 | D-11 | At most one active booking per member and seminar, also for submissions at the same moment, and capacity + 1 is not exceeded by simultaneous bookings. | B-10; QR-09, QR-10; A9, A10; `signup.php:23-27`, `:30-34`, `:45-48`, `setup/schema.sql:29-37` | W5 |
 | D-12 | A dietary note is cut to 200 bytes without splitting a character. | B-14; QR-02; A13; `signup.php:21` | W5 |
-| D-13 | An unexpected failure answers with an error status and a complete page saying the request could not be completed, instead of a page cut off with status 200. | B-19; QR-07; A22 | W7 |
+| D-13 | An unexpected failure answers with an error status and a complete page saying the request could not be completed, instead of a page cut off with status 200. | B-19; QR-07; A22; `includes/common.php:8` (errors raised as exceptions that no page catches), `signup.php:36-37` (an insert into a table the schema lacks), `setup/schema.sql:1-37`; R-200 | W7 |
 | D-14 | The session cookie is HttpOnly and SameSite=Lax (and Secure behind https). | B-20 (cookie flags); A6; QR-24 | scaffold (#144) |
 | D-15 | Control characters in the sender setting cannot add mail headers. | A29 | W5 |
 

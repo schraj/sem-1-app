@@ -72,7 +72,7 @@ describe("[A18] security headers on responses the Express layer gives", () => {
     bare.use(errorHandler());
     const res = await request(bare).get("/");
     expect(res.status).toBe(500);
-    expect(res.text).toBe("Sorry, the request could not be completed.");
+    expect(res.text).toMatch(/^<!DOCTYPE html>.*<p>Sorry, the request could not be completed\.<\/p>.*<\/html>$/s);
     expectSecurityHeaders(res);
   });
 });

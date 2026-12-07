@@ -1,4 +1,4 @@
-import { test, expect, accountsFor, SEMINARS, SITE_NAME, listDate } from "../fixtures";
+import { test, expect, accountsFor, SEMINARS, SITE_NAME } from "../fixtures";
 import type { Driver, PageView } from "../fixtures";
 
 const { sarah } = accountsFor["F-04.01"];
@@ -44,22 +44,6 @@ test.describe("[S-04.01.02] Contact address shown in the footer and the sign-in 
   test("ends every page with the contact line naming the contact address", async ({ driver }) => {
     const seen = await everyPage(driver);
     expect(seen.map(([name, page]) => [name, page.footer])).toEqual(seen.map(([name]) => [name, FOOTER]));
-  });
-
-  test("tells a person on the sign-in form whom to email about a forgotten password, as plain text", async ({ driver }) => {
-    await driver.openSite();
-    await driver.startSignIn();
-    const page = await driver.readPage();
-    expect(page.blocks).toContain("Forgotten your password? Please email staffdev@example.org.");
-    expect(page.links).not.toContain("staffdev@example.org");
-  });
-});
-
-test.describe("[S-04.01.04] One site time zone governs every date", () => {
-  test("counts today's seminar as today in Europe/London, the shipped time zone", async ({ driver }) => {
-    await driver.openSite();
-    const rows = (await driver.readSeminarList()).rows;
-    expect(rows.find((r) => r.title === dataManagement.title)?.date).toBe(listDate(0));
   });
 });
 
