@@ -1,11 +1,8 @@
-import { test, expect, accountsFor } from "../fixtures";
+import { test, expect, accountsFor, SEMINARS, SITE_NAME, signedInAs, seededRows } from "../fixtures";
 
 const { sarah } = accountsFor["F-04.03"];
 
-const SITE_NAME = "Staff Development Seminars";
-
-/** The rows of the seeded seminars; seminars other tests create carry the run's prefix and are not read here. */
-const seededRows = <T extends { title: string }>(rows: T[]) => rows.filter((r) => !r.title.startsWith("sem-1-"));
+const { dataManagement, presenting, copyright, ethics, statistics, openAccess } = SEMINARS;
 
 test.describe("[S-04.03.03] Page title format", () => {
   test("titles each page '<page title> - <site name>': Seminars, Sign in, Sign up and Cancel", async ({ driver }) => {
@@ -17,7 +14,7 @@ test.describe("[S-04.03.03] Page title format", () => {
     await driver.openCancelLinkFor("0");
     titles.push((await driver.readPage()).title);
     await driver.signInAs(sarah);
-    await driver.chooseSeminar("Statistics Refresher");
+    await driver.chooseSeminar(statistics.title);
     titles.push((await driver.readPage()).title);
     expect(titles).toEqual([`Seminars - ${SITE_NAME}`, `Sign in - ${SITE_NAME}`, `Cancel - ${SITE_NAME}`, `Sign up - ${SITE_NAME}`]);
   });
@@ -25,7 +22,7 @@ test.describe("[S-04.03.03] Page title format", () => {
   test("keeps the title 'Sign up' when the booking page says booking has closed", async ({ driver }) => {
     await driver.signInAs(sarah);
     await driver.openSite();
-    await driver.chooseSeminar("Introduction to Research Data Management");
+    await driver.chooseSeminar(dataManagement.title);
     const page = await driver.readPage();
     expect(page.blocks).toContain("Sign-up for this seminar has closed.");
     expect(page.title).toBe(`Sign up - ${SITE_NAME}`);
@@ -50,10 +47,10 @@ test.describe("[S-04.03.06] Meaning is carried by words, not only colour", () =>
   test("says in words that booking has closed, and gives the closing note in words on the booking form", async ({ driver }) => {
     await driver.signInAs(sarah);
     await driver.openSite();
-    await driver.chooseSeminar("Introduction to Research Data Management");
+    await driver.chooseSeminar(dataManagement.title);
     expect((await driver.readPage()).blocks).toContain("Sign-up for this seminar has closed.");
     await driver.openSite();
-    await driver.chooseSeminar("Copyright for Teaching");
+    await driver.chooseSeminar(copyright.title);
     expect((await driver.readPage()).blocks).toContain("Sign-up closes at 17:00 the day before.");
   });
 
@@ -78,7 +75,7 @@ test.describe("[S-04.03.07] Accessibility as the pages have it", () => {
   test("labels the dietary needs field with visible text and the button with its action", async ({ driver }) => {
     await driver.signInAs(sarah);
     await driver.openSite();
-    await driver.chooseSeminar("Open Access Publishing");
+    await driver.chooseSeminar(openAccess.title);
     const page = await driver.readPage();
     expect(page.fields.map(({ label, kind }) => ({ label, kind }))).toEqual([{ label: "Dietary needs (optional)", kind: "textarea" }]);
     expect(page.buttons).toEqual(["Sign up"]);
@@ -109,16 +106,16 @@ test.describe("[S-04.03.09] What the sample data contains", () => {
     expect(signedOut.footer).toBe("Questions about a seminar? Contact staffdev@example.org");
     const rows = seededRows((await driver.readSeminarList()).rows);
     expect(rows.map((r) => r.title)).toEqual([
-      "Introduction to Research Data Management",
-      "Presenting with Confidence",
-      "Copyright for Teaching",
-      "Ethics in Fieldwork",
-      "Statistics Refresher",
-      "Open Access Publishing",
+      dataManagement.title,
+      presenting.title,
+      copyright.title,
+      ethics.title,
+      statistics.title,
+      openAccess.title,
     ]);
-    expect(rows.filter((r) => r.places === "Full").map((r) => r.title)).toEqual(["Ethics in Fieldwork"]);
+    expect(rows.filter((r) => r.places === "Full").map((r) => r.title)).toEqual([ethics.title]);
     await driver.signInAs(sarah);
-    expect((await driver.readPage()).userBox).toBe("Signed in as Sarah Jones | Sign out");
+    expect((await driver.readPage()).userBox).toBe(signedInAs("Sarah Jones"));
   });
 });
 

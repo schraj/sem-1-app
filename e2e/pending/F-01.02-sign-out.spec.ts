@@ -1,4 +1,4 @@
-import { test, expect, accountsFor } from "../fixtures";
+import { test, expect, accountsFor, SEMINARS, signedInAs } from "../fixtures";
 
 // F-01.02 Sign out. Account: jamal, signed in with only (never a wrong password, never a booking). That signing out
 // leaves the count of wrong passwords as it was (S-01.02.01, fourth criterion) is shown by the lock test of
@@ -6,7 +6,8 @@ import { test, expect, accountsFor } from "../fixtures";
 const { jamal } = accountsFor["F-01.02"];
 
 const LIST = "Upcoming seminars";
-const signedIn = `Signed in as ${jamal.name} | Sign out`;
+const signedIn = signedInAs(jamal.name);
+const { copyright } = SEMINARS;
 
 test.describe("[S-01.02.01] Sign out", () => {
   test("signing out from the seminar list ends the sign-in and shows the list, with no message @smoke", async ({ driver }) => {
@@ -24,8 +25,8 @@ test.describe("[S-01.02.01] Sign out", () => {
 
   test("signing out from a seminar's booking form goes to the list, not signed in", async ({ driver }) => {
     await driver.signInAs(jamal);
-    await driver.chooseSeminar("Copyright for Teaching");
-    expect((await driver.readPage()).heading).toBe("Copyright for Teaching");
+    await driver.chooseSeminar(copyright.title);
+    expect((await driver.readPage()).heading).toBe(copyright.title);
     await driver.signOut();
     const page = await driver.readPage();
     expect(page.heading).toBe(LIST);
@@ -45,7 +46,7 @@ test.describe("[S-01.02.01] Sign out", () => {
   test("after signing out, the booking form asks for sign-in again", async ({ driver }) => {
     await driver.signInAs(jamal);
     await driver.signOut();
-    await driver.chooseSeminar("Copyright for Teaching");
+    await driver.chooseSeminar(copyright.title);
     const page = await driver.readPage();
     expect(page.heading).toBe("Sign in");
     expect(page.userBox).toBe("Sign in");

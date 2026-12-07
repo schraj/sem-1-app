@@ -1,32 +1,23 @@
-import { test, expect, accountsFor } from "../fixtures";
+import { test, expect, accountsFor, SEMINARS, listDate, seededRows } from "../fixtures";
+import type { Seminar } from "../fixtures";
 
 const { sarah } = accountsFor["F-02.01"];
 
-const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const { dataManagement, presenting, copyright, ethics, statistics, openAccess, grantProposals, spreadsheets } = SEMINARS;
 
-/** The date `offset` days from today in Europe/London, written as the list writes it ("Mon 7 Dec 2026"). */
-function listDate(offset: number): string {
-  const [y = 0, m = 0, d = 0] = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/London", year: "numeric", month: "2-digit", day: "2-digit" })
-    .format(new Date())
-    .split("-")
-    .map(Number);
-  const day = new Date(Date.UTC(y, m - 1, d + offset));
-  return `${WEEKDAYS[day.getUTCDay()]} ${day.getUTCDate()} ${MONTHS[day.getUTCMonth()]} ${day.getUTCFullYear()}`;
-}
+/** A seeded seminar's row as the list shows it, with the places it shows. */
+const row = (seminar: Seminar, places: string) =>
+  ({ date: listDate(seminar.day), time: seminar.time, title: seminar.title, room: seminar.room, places, link: "Sign up" });
 
 /** The seeded seminars dated today or later, in the order the list shows them (e2e/README.md). */
 const COMING = () => [
-  { date: listDate(0), time: "09:30", title: "Introduction to Research Data Management", room: "Library Seminar Room", places: "23 left", link: "Sign up" },
-  { date: listDate(1), time: "14:00", title: "Presenting with Confidence", room: "Main Hall Room 2", places: "16 left", link: "Sign up" },
-  { date: listDate(7), time: "15:00", title: "Copyright for Teaching", room: "Library Seminar Room", places: "30 left", link: "Sign up" },
-  { date: listDate(7), time: "13:30", title: "Ethics in Fieldwork", room: "Arts Tower 4.12", places: "Full", link: "Sign up" },
-  { date: listDate(14), time: "10:00", title: "Statistics Refresher", room: "Maths Building 1.05", places: "18 left", link: "Sign up" },
-  { date: listDate(30), time: "11:00", title: "Open Access Publishing", room: "Library Seminar Room", places: "24 left", link: "Sign up" },
+  row(dataManagement, "23 left"),
+  row(presenting, "16 left"),
+  row(copyright, "30 left"),
+  row(ethics, "Full"),
+  row(statistics, "18 left"),
+  row(openAccess, "24 left"),
 ];
-
-/** The rows of the seeded seminars; seminars other tests create carry the run's prefix and are not read here. */
-const seededRows = <T extends { title: string }>(rows: T[]) => rows.filter((r) => !r.title.startsWith("sem-1-"));
 
 test.describe("[S-02.01.01] See which seminars are coming up", () => {
   test("lists every seminar dated today or later, and none dated before today, without signing in @smoke", async ({ driver }) => {
@@ -34,14 +25,14 @@ test.describe("[S-02.01.01] See which seminars are coming up", () => {
     const list = await driver.readSeminarList();
     expect(list.heading).toBe("Upcoming seminars");
     expect(seededRows(list.rows).map((r) => r.title)).toEqual(COMING().map((r) => r.title));
-    expect(list.rows.map((r) => r.title)).not.toContain("Writing Grant Proposals");
-    expect(list.rows.map((r) => r.title)).not.toContain("Spreadsheet Basics");
+    expect(list.rows.map((r) => r.title)).not.toContain(grantProposals.title);
+    expect(list.rows.map((r) => r.title)).not.toContain(spreadsheets.title);
   });
 
   test("keeps today's seminar on the list although booking for it has closed", async ({ driver }) => {
     await driver.openSite();
     const list = await driver.readSeminarList();
-    expect(list.rows.find((r) => r.title === "Introduction to Research Data Management")?.date).toBe(listDate(0));
+    expect(list.rows.find((r) => r.title === dataManagement.title)?.date).toBe(listDate(0));
   });
 
   test("shows the same list to a signed-in member of staff as to a visitor", async ({ driver }) => {
@@ -75,7 +66,7 @@ test.describe("[S-02.01.02] Order of the list", () => {
     await driver.openSite();
     const titles = seededRows((await driver.readSeminarList()).rows).map((r) => r.title);
     // Both on the same day: Copyright for Teaching at 15:00 comes before Ethics in Fieldwork at 13:30.
-    expect(titles.indexOf("Copyright for Teaching")).toBe(titles.indexOf("Ethics in Fieldwork") - 1);
+    expect(titles.indexOf(copyright.title)).toBe(titles.indexOf(ethics.title) - 1);
   });
 });
 
@@ -95,6 +86,7 @@ test.describe("[S-02.01.03] What the list shows for each seminar", () => {
     await driver.openSite();
     const list = await driver.readSeminarList();
     const shown = [...list.blocks, ...list.rows.flatMap((r) => Object.values(r))].join(" ");
+    // The opening words of each description, so that a shortened description is caught too.
     for (const description of [
       "A gentle run through the basics",
       "Small group discussion",
@@ -109,7 +101,7 @@ test.describe("[S-02.01.03] What the list shows for each seminar", () => {
     await driver.signInAs(sarah);
     await driver.openSite();
     const list = await driver.readSeminarList();
-    expect(list.rows.find((r) => r.title === "Introduction to Research Data Management")).toEqual(COMING()[0]);
+    expect(list.rows.find((r) => r.title === dataManagement.title)).toEqual(COMING()[0]);
     expect(list.blocks.join(" ")).not.toMatch(/booked|closed|your place/i);
   });
 });
@@ -119,12 +111,12 @@ test.describe("[S-02.01.04] Places left or Full", () => {
     await driver.openSite();
     const places = Object.fromEntries(seededRows((await driver.readSeminarList()).rows).map((r) => [r.title, r.places]));
     expect(places).toEqual({
-      "Introduction to Research Data Management": "23 left",
-      "Presenting with Confidence": "16 left",
-      "Copyright for Teaching": "30 left",
-      "Ethics in Fieldwork": "Full",
-      "Statistics Refresher": "18 left",
-      "Open Access Publishing": "24 left",
+      [dataManagement.title]: "23 left",
+      [presenting.title]: "16 left",
+      [copyright.title]: "30 left",
+      [ethics.title]: "Full",
+      [statistics.title]: "18 left",
+      [openAccess.title]: "24 left",
     });
   });
 });
@@ -138,7 +130,7 @@ test.describe("[S-02.01.05] Go from the list to booking a seminar", () => {
 
   test("leads a visitor who is not signed in to the sign-in form first", async ({ driver }) => {
     await driver.openSite();
-    await driver.chooseSeminar("Statistics Refresher");
+    await driver.chooseSeminar(statistics.title);
     const page = await driver.readPage();
     expect(page.heading).toBe("Sign in");
     expect(page.fields.map((f) => f.label)).toEqual(["Email address", "Password"]);
@@ -147,18 +139,18 @@ test.describe("[S-02.01.05] Go from the list to booking a seminar", () => {
   test("leads a signed-in member of staff to the booking form of the seminar chosen, even when it is full", async ({ driver }) => {
     await driver.signInAs(sarah);
     await driver.openSite();
-    await driver.chooseSeminar("Ethics in Fieldwork");
+    await driver.chooseSeminar(ethics.title);
     const page = await driver.readPage();
-    expect(page.heading).toBe("Ethics in Fieldwork");
+    expect(page.heading).toBe(ethics.title);
     expect(page.buttons).toEqual(["Sign up"]);
   });
 
   test("leads to 'Sign-up for this seminar has closed.' for a seminar whose booking has closed", async ({ driver }) => {
     await driver.signInAs(sarah);
     await driver.openSite();
-    await driver.chooseSeminar("Introduction to Research Data Management");
+    await driver.chooseSeminar(dataManagement.title);
     const page = await driver.readPage();
-    expect(page.heading).toBe("Introduction to Research Data Management");
+    expect(page.heading).toBe(dataManagement.title);
     expect(page.blocks).toContain("Sign-up for this seminar has closed.");
     expect(page.buttons).toEqual([]);
   });

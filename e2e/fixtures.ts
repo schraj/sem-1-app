@@ -40,3 +40,5 @@ export const uniq = (prefix: string) =>
 
 /** The seeded accounts each spec file may use (e2e/accounts.ts). Specs import everything from this file. */
 export { accountsFor } from "./accounts";
+/** The seeded seminars, dates as the pages write them, and the helpers specs share (e2e/support.ts). */
+export * from "./support";

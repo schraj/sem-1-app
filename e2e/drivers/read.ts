@@ -1,5 +1,5 @@
 import type { APIRequestContext, Page } from "@playwright/test";
-import type { Mail, PageView, SeminarList } from "./driver";
+import type { Mail, MailMark, PageView, SeminarList } from "./driver";
 
 /** Where each part of a page is, on one application. */
 export type Regions = { header: string; userBox: string; siteName: string; main: string; footer: string };
@@ -72,12 +72,33 @@ export async function readSeminarList(page: Page, regions: Regions): Promise<Sem
   };
 }
 
-/** Reads mails from a Mailpit mail catcher (both applications' test environments use one) through its API. */
-export async function readMailsTo(api: APIRequestContext, mailURL: string, email: string, since: Date): Promise<Mail[]> {
-  const list = await api.get(`${mailURL}/api/v1/search`, { params: { query: `to:"${email}"`, limit: "100" } });
-  if (!list.ok()) throw new Error(`setup: the mail catcher at ${mailURL} answered ${list.status()}`);
-  const found = ((await list.json()) as { messages: Array<{ ID: string; Created: string }> }).messages
-    .filter((m) => new Date(m.Created).getTime() >= since.getTime())
+/** As many mails as one listing asks for: more than a test mail catcher keeps. */
+const LISTING_LIMIT = 10000;
+
+type Listed = { ID: string; Created: string };
+
+/** Asks the Mailpit mail catcher (both applications' test environments use one) for a listing, through its API. */
+async function list(api: APIRequestContext, mailURL: string, path: string, params: Record<string, string>): Promise<Listed[]> {
+  const answer = await api.get(`${mailURL}/api/v1/${path}`, { params: { ...params, limit: String(LISTING_LIMIT) } });
+  if (!answer.ok()) throw new Error(`setup: the mail catcher at ${mailURL} answered ${answer.status()}`);
+  const { messages, messages_count, total } = (await answer.json()) as { messages: Listed[]; messages_count?: number; total: number };
+  const count = messages_count ?? total;
+  if (messages.length < count) throw new Error(`setup: the mail catcher listed ${messages.length} of ${count} mails`);
+  return messages;
+}
+
+/** Notes the mails the mail catcher holds now, in one listing. */
+export async function markMailbox(api: APIRequestContext, mailURL: string): Promise<MailMark> {
+  return { ids: new Set((await list(api, mailURL, "messages", {})).map((m) => m.ID)) };
+}
+
+/** Reads the mails to this address that are not in the mark, oldest first. */
+export async function readMailsTo(api: APIRequestContext, mailURL: string, email: string, after: MailMark): Promise<Mail[]> {
+  // The listing is newest first; reversed, and then put in order of receipt, mails received in the same instant stay
+  // in the order the mail catcher took them.
+  const found = (await list(api, mailURL, "search", { query: `to:"${email}"` }))
+    .filter((m) => !after.ids.has(m.ID))
+    .reverse()
     .sort((a, b) => a.Created.localeCompare(b.Created));
   const mails: Mail[] = [];
   for (const m of found) {

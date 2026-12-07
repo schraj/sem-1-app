@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
-import type { Account, Driver, Fetched, Mail, PageView, SeminarList } from "./driver";
-import { readMailsTo, readPage, readSeminarList, type Regions } from "./read";
+import type { Account, Driver, Fetched, Mail, MailMark, PageView, SeminarList } from "./driver";
+import { markMailbox, readMailsTo, readPage, readSeminarList, type Regions } from "./read";
 import { settle } from "./settle";
 
 /** What differs between the two applications for a driver: where things are on the page and two addresses. */
@@ -81,7 +81,8 @@ export class WebDriver implements Driver {
 
   readPage(): Promise<PageView> { return readPage(this.page, this.site.regions); }
   readSeminarList(): Promise<SeminarList> { return readSeminarList(this.page, this.site.regions); }
-  readMailsTo(email: string, since: Date): Promise<Mail[]> { return readMailsTo(this.page.request, this.mailURL, email, since); }
+  markMailbox(): Promise<MailMark> { return markMailbox(this.page.request, this.mailURL); }
+  readMailsTo(email: string, after: MailMark): Promise<Mail[]> { return readMailsTo(this.page.request, this.mailURL, email, after); }
 
   // --- added for e02e04 ---
   openCancelLinkFor(reference: string) { return this.act(() => this.page.goto(this.site.cancelAddress(reference))); }

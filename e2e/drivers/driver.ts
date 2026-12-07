@@ -52,6 +52,12 @@ export type Mail = {
 };
 
 /**
+ * The mailbox as it was at one moment: the mails the mail catcher held then. Mails are read "after a mark" by leaving
+ * out the ones it lists, never by comparing clocks: the mail catcher's clock and the test runner's may differ.
+ */
+export type MailMark = { readonly ids: ReadonlySet<string> };
+
+/**
  * What a person does and reads, shared by both applications. Each driver does it on its own application as a user
  * would. Drivers navigate, fill in and read; they never assert, never retry, and never translate one application's
  * output into the other's. Methods are named for what the person is trying to do, not for one application's pages.
@@ -95,8 +101,10 @@ export interface Driver {
   readPage(): Promise<PageView>;
   /** Reads the seminar list now shown (rows empty when the page has no table). */
   readSeminarList(): Promise<SeminarList>;
-  /** The mails received for this address since the given moment, oldest first. */
-  readMailsTo(email: string, since: Date): Promise<Mail[]>;
+  /** Notes which mails the mail catcher holds now, so that later reads can leave them out. */
+  markMailbox(): Promise<MailMark>;
+  /** The mails to this address that the mail catcher received after the mark (those not in it), oldest first. */
+  readMailsTo(email: string, after: MailMark): Promise<Mail[]>;
 
   // --- added for e02e04 ---
   /**

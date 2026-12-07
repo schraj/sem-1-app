@@ -8,7 +8,8 @@ acceptance criteria (`requirements/requirements.md`), written once; a driver per
 e2e/
   targets.json            the two applications: address, mail catcher, driver
   accounts.ts             the seeded sample accounts, and which spec file may use which
-  fixtures.ts             `test` with the `driver` fixture, `uniq()`, `accountsFor`; fails a test that reaches another host
+  fixtures.ts             `test` with the `driver` fixture, `uniq()`, `accountsFor`, and support.ts; fails a test that reaches another host
+  support.ts              what specs share: the seeded seminars, dates as the pages write them, mail and tidy-up helpers
   drivers/driver.ts       the Driver interface: what a person does and reads, named for their goals
   drivers/web.ts          its one implementation; legacy.ts and new.ts give only where things are and two addresses
   drivers/read.ts         page, list and mail readers (one call per page)
@@ -42,11 +43,29 @@ e2e/
    accounts `accountsFor["F-xx.yy"]` gives your file, and book the seeded seminars below. Every booking a test makes
    carries a `uniq("<file>")` prefix in its dietary note (the only free text) and is cancelled again through its own
    mailed link before the test ends, so the places shown stay as seeded for the next test.
-5. **A test creates what it asserts on.** Read mails only for your file's accounts and only since the test began
-   (`readMailsTo(email, since)`). Where a count of places matters, read it before and after your own action.
+5. **A test creates what it asserts on.** Read mails only for your file's accounts and only those received after a
+   mark the test took (`const since = await driver.markMailbox()`, then `readMailsTo(email, since)`). The mark lists
+   the mails the mail catcher holds; it is not a clock time, since the mail catcher's clock and the runner's differ. Where a count of places matters, read it before and after your own action.
 6. **No retries, no fixed waits, nothing focused or skipped.** The driver waits for the page.
 7. **What a spec cannot show on legacy** (a 15-minute wait, a clock-change day, a database failure, an
    administrator's SQL) is not faked: list it in `COVERAGE.md` with the test level that holds it instead.
+
+## Shared helpers (`support.ts`)
+
+Specs use these rather than writing their own; they come in through `../fixtures` like everything else. Anything two
+spec files would write the same way belongs here.
+
+- `SEMINARS`: the table below, one entry per seeded seminar (number, title, day from today, time, room, capacity,
+  description); `SITE_NAME`.
+- `longDate(days)` ("Monday 14 December 2026", the booking page and the mail) and `listDate(days)` ("Mon 14 Dec
+  2026", the list): the date that many days from today in Europe/London.
+- `signedInAs(name)`: the top of a page for a signed-in person. `seededRows(rows)`: the list's seeded rows only.
+- `cancelLinkIn(mail)`: the cancel link of a confirmation mail. `placesShownFor(driver, title)`: the list's Places for
+  a seminar. `cancelBookingsMailedAfter(driver, people, mark)`: the tidy-up every booking test ends with.
+- The types `Account`, `Driver`, `Mail`, `MailMark`, `PageView`, `SeminarRow`, `Seminar`.
+
+Helpers here never assert and never touch a page: they act and read only through the driver. Wording a test asserts
+stays in its spec, where a reader of the story sees it.
 
 ## The seeded seminars (both applications, dates from today in Europe/London)
 
