@@ -119,7 +119,27 @@ Status-line updates that change no statement (PR #142) are not design changes an
   the approved A21 lacked, weakens nothing, and relates the query limit to DR-06's figure instead of repeating it).
 - **Second reviewer's class:** second reviewer unavailable: Codex usage limit (`docs/second-reviewer-log.md`).
 
-## 7. No test-only routes: DR-14 replaces DR-12's routes (commit `df6bb06`)
+## 7. Section 4: the redirect Location and the start-up messages (commit `e6ba8c5`)
+
+- **Sections changed:** §4 (the `config/` and `http/` lines of the layout, and the boundary "Express does what is the
+  same for every request").
+- **What was approved, quoted:** §4: "`config/` reads and validates the environment once at start (the only reader of
+  process.env)"; "`http/` Express middleware: security headers and the per-request nonce, slash redirect, request
+  log, cross-site check of every form submission (before React Router's own origin check), session (express-session)
+  and the session API handed to React Router, static files, health"; "Express does what is the same for every
+  request (DR-04): headers, nonce, slash redirect, request log, cross-site check, session, static files, health and
+  test routes."
+- **What is now:** §4 also names the middleware that sends a redirect's Location exactly as given
+  (`server/http/redirectLocation.server.ts:1-4`, mounted in `server/app.ts`), built for A7 and S-01.01.11 in W3, and
+  the start-up messages in `config/` (`server/config/startup.server.ts`, printed by both branches of
+  `server/main.ts`): the origin A8 says is logged, and the warning A6 asks for. No statement changes; A6, A7 and A8
+  are as approved.
+- **Why, and who found it:** the reviewer's economy and fidelity review, finding 6.7 (the middleware is built but §4
+  does not list it); the start-up messages are the fix for the audit's departures D4 (A6) and D5 (A8).
+- **Reviewer's class:** `same` (schraj-agentic-reviewer, PR #167 review 6220342784: the entry adds to §4 two mechanisms already built for A6, A7 and A8; no statement, commitment or decision record changes, and nothing protected or tested is lost).
+- **Second reviewer's class:** second reviewer unavailable: Codex usage limit (`docs/second-reviewer-log.md`).
+
+## 8. No test-only routes: DR-14 replaces DR-12's routes (commit `df6bb06`)
 
 - **Sections changed:** §3 (decisions table: DR-12's row, DR-14 added), §4 (the `testSupport/` line, Express's list,
   the e2e suite's boundary), §6.1 (the `/__test/…` row), §6.3 (the `TEST_ROUTES` row removed), §6.4, §8 (the
@@ -149,10 +169,10 @@ Status-line updates that change no statement (PR #142) are not design changes an
 - **Why, and who found it:** the reviewer, in the economy and fidelity review of the part (6.1, high; 1.1): the routes
   were never built, the setting switched nothing on, and `e2e/COVERAGE.md` named a route for two criteria that
   integration tests hold. DR-14's Appendix A gives the evidence that no criterion needed a route.
-- **Reviewer's class:**
+- **Reviewer's class:** `stronger` (schraj-agentic-reviewer, PR #169 review 6220675589: no route exists and no setting can switch one on, a stricter form of A16's protection, now tested with the switch on and absent; no build-scope criterion loses a test, since each state a route would make is held by integration tests and unreachable on legacy's pages).
 - **Second reviewer's class:** second reviewer unavailable: Codex usage limit (`docs/second-reviewer-log.md`).
 
-## 8. Route components held by integration tests of the rendered HTML (commit `df6bb06`)
+## 9. Route components held by integration tests of the rendered HTML (commit `df6bb06`)
 
 - **Sections changed:** §9 (`frontend`), §10 (the Integration row).
 - **What was approved, quoted:** §9: "`frontend`: the React Router production build, and render tests of the route
@@ -163,10 +183,10 @@ Status-line updates that change no statement (PR #142) are not design changes an
   tests; `test/integration/failures.test.ts`, the not-found and failure pages).
 - **Why, and who found it:** the reviewer, in the economy and fidelity review of the part (6.6, low): no render test
   was built, and the HTML tests hold what they would hold.
-- **Reviewer's class:**
+- **Reviewer's class:** `same` (schraj-agentic-reviewer, PR #169 review 6220675589: no commitment named the render tests; the integration tests render each page through Express and React Router and assert its HTML, which holds what a render test would, and entry 10 holds the browser half).
 - **Second reviewer's class:** second reviewer unavailable: Codex usage limit (`docs/second-reviewer-log.md`).
 
-## 9. A31's browser check runs on both applications (commit `df6bb06`)
+## 10. A31's browser check runs on both applications (commit `df6bb06`)
 
 - **Sections changed:** §10 (the Parity E2E and New-only E2E rows).
 - **What was approved, quoted:** §10: "| New-only E2E | Playwright | page titles and headings (QR-12), no failed
@@ -182,5 +202,5 @@ Status-line updates that change no statement (PR #142) are not design changes an
   and a missing framing header.
 - **Why, and who found it:** the reviewer, in the economy and fidelity review of the part (6.5): neither check had been
   built. Running the A31 check on both applications needs no exception entry and compares like with like.
-- **Reviewer's class:**
+- **Reviewer's class:** `stronger` (schraj-agentic-reviewer, PR #169 review 6220675589: the approved single new-only check becomes the same check at the end of every test on both applications, plus a walk of every kind of page; the new-only header check is kept as approved).
 - **Second reviewer's class:** second reviewer unavailable: Codex usage limit (`docs/second-reviewer-log.md`).

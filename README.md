@@ -9,7 +9,8 @@ mail with a cancel link, and cancels from that link. What it must do, and why it
 - `docs/system-design.md` and `docs/decisions/`: the approved design, its rules (`A1`, `A2`, …) and decisions;
 - `docs/quality-requirements.md`: what holds beyond the pages (`QR-…`).
 
-Built so far: the foundation and the sign-in form. Every other page comes in its own work item.
+Every page of legacy is built: signing in and out, the seminar list, the booking form and its confirmation mail, and
+cancelling from the link in that mail. `docs/differences.md` lists every way it differs from legacy.
 
 ## Run it locally
 
@@ -32,7 +33,14 @@ The sample data has legacy's twelve sample accounts (passwords in `scripts/sampl
 For a live install, start from `.env.example` instead: every variable is described in `docs/system-design.md`
 section 6.3. The application refuses to start when a required value is missing or unsafe.
 
-`npm run build` then `npm start` runs the production build.
+**Reach the application only at its configured address, `SITE_URL`.** A form (sign-in, booking, cancel) sent from any
+other origin is refused with a plain-text 403, so `http://127.0.0.1:3000` does not work when `SITE_URL` is
+`http://localhost:3000/`. The application logs the origin it expects when it starts. When `SITE_URL` is https and
+a proxy ends TLS in front of the application, set `TRUST_PROXY` to that proxy's address or hop count; otherwise the
+session cookie is never set, and the application warns about it at start.
+
+`npm run build` then `npm start` runs the production build. `npm start`, the scripts and the development server run
+the TypeScript sources through `tsx`, which is why `tsx` is a runtime dependency rather than a development one.
 
 ## Administration
 
@@ -45,7 +53,12 @@ INSERT INTO seminars (title, seminar_date, start_time, room, capacity, descripti
   VALUES ('Effective Meetings', '2027-02-03', '10:00', 'Library Seminar Room', 20, '');
 UPDATE settings SET value = 'Staff Training' WHERE name = 'site_name';    -- shows on the next page
 UPDATE accounts SET failed_logins = 0 WHERE email = 'jo.bloggs@example.org';  -- clears a lock
+DELETE FROM sign_in_limits WHERE key = 'rlflx:192.0.2.10';  -- clears a blocked address
 ```
+
+A blocked address is named in the log line `sign-in refused: address blocked (192.0.2.10)`; the row's key is that
+address after `rlflx:` (an IPv6 address is blocked by its /64, as the log line gives it). Staff behind one shared
+address are blocked together, so clear it when one person's failures have locked the others out.
 
 Then set the account's password; it is asked for, never typed on the command line:
 

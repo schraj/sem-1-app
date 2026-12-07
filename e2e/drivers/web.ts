@@ -10,10 +10,10 @@ export type Site = {
   bookingAddress(number: string): string;
   /** The address of the sign-in form carrying a destination. */
   signInAddress(destination: string): string;
-  // --- added for e02e04 ---
+  // --- Cancel links and addresses fetched directly -------------------------------------------------------------------
   /** The address a cancel link has, with the booking reference as typed. */
   cancelAddress(reference: string): string;
-  // --- added for e01 ---
+  // --- Other sites, destinations and the address bar -----------------------------------------------------------------
   /** The address of the sign-in form carrying a destination sent as a list of one item (`next[]=`). */
   signInAddressWithDestinationList(destination: string): string;
 };
@@ -117,7 +117,7 @@ export class WebDriver implements Driver {
   markMailbox(): Promise<MailMark> { return markMailbox(this.page.request, this.mailURL); }
   readMailsTo(email: string, after: MailMark): Promise<Mail[]> { return readMailsTo(this.page.request, this.mailURL, email, after); }
 
-  // --- added for e02e04 ---
+  // --- Cancel links and addresses fetched directly -------------------------------------------------------------------
   openCancelLinkFor(reference: string) { return this.act(() => this.page.goto(this.site.cancelAddress(reference))); }
   async fetchAddress(address: string): Promise<Fetched> {
     // The browser's own request context: same cookies, same address resolution; nothing is intercepted or rewritten.
@@ -125,7 +125,7 @@ export class WebDriver implements Driver {
     return { status: response.status(), text: await response.text() };
   }
 
-  // --- added for e01 ---
+  // --- Other sites, destinations and the address bar -----------------------------------------------------------------
   /** The mail catcher's health page: an empty page on another origin, with no scripts of its own. */
   addressOnAnotherSite() { return `${new URL(this.mailURL).origin}/livez`; }
   async readAddress() { return this.page.url(); }
@@ -149,7 +149,7 @@ export class WebDriver implements Driver {
     await this.page.evaluate((d) => { document.cookie = `next=${encodeURIComponent(d)}; path=/`; }, destination);
   }
 
-  // --- added for e03 ---
+  // --- Forms sent from another site ----------------------------------------------------------------------------------
   async sendFormFromAnotherSite(texts: Record<string, string> = {}) {
     for (const [label, text] of Object.entries(texts)) await this.main.getByLabel(label).fill(text);
     // The form as the browser would send it: its absolute address, its method and its fields with their values.
@@ -180,7 +180,7 @@ export class WebDriver implements Driver {
     await this.act(() => this.page.getByRole("button", { name: "Send", exact: true }).click());
   }
 
-  // --- added for w7 ---
+  // --- Stylesheets and images ----------------------------------------------------------------------------------------
   async readBrokenStylesheetsAndImages() {
     return (await Promise.all(this.broken)).filter((url): url is string => url !== null);
   }

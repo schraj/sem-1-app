@@ -47,8 +47,6 @@ export type Mail = {
   headerNames: string[];
   /** The full message as received. */
   raw: string;
-  /** When the mail catcher received it (ISO 8601). */
-  received: string;
 };
 
 /**
@@ -63,7 +61,7 @@ export type MailMark = { readonly ids: ReadonlySet<string> };
  * output into the other's. Methods are named for what the person is trying to do, not for one application's pages.
  */
 export interface Driver {
-  // --- Going places ---------------------------------------------------------------------------------------------
+  // --- Going places --------------------------------------------------------------------------------------------------
   /** Opens the site at its own address, as typing it into the browser would. */
   openSite(): Promise<void>;
   /** Opens the sign-in form, as following "Sign in" at the top of the page would. */
@@ -81,7 +79,7 @@ export interface Driver {
   /** Reloads the page once it has finished loading, and accepts re-sending a form if the browser asks. */
   reloadPage(): Promise<void>;
 
-  // --- Signing in and out ---------------------------------------------------------------------------------------
+  // --- Signing in and out --------------------------------------------------------------------------------------------
   /** On the sign-in form now shown, types this email address and password and submits. */
   submitSignIn(email: string, password: string): Promise<void>;
   /** Signs in as this account from the top of the page, ending on whatever page signing in leads to. */
@@ -91,13 +89,13 @@ export interface Driver {
   /** The browser forgets its sign-in, as when the session ends or is closed: every cookie of the site is dropped. */
   loseSession(): Promise<void>;
 
-  // --- Booking and cancelling -----------------------------------------------------------------------------------
+  // --- Booking and cancelling ----------------------------------------------------------------------------------------
   /** On the booking page now shown, types the dietary note (may be empty) and presses "Sign up". */
   submitBooking(dietary: string): Promise<void>;
   /** On the cancel page now shown, presses "Yes, cancel my place". */
   confirmCancellation(): Promise<void>;
 
-  // --- Reading --------------------------------------------------------------------------------------------------
+  // --- Reading -------------------------------------------------------------------------------------------------------
   readPage(): Promise<PageView>;
   /** Reads the seminar list now shown (rows empty when the page has no table). */
   readSeminarList(): Promise<SeminarList>;
@@ -106,7 +104,7 @@ export interface Driver {
   /** The mails to this address that the mail catcher received after the mark (those not in it), oldest first. */
   readMailsTo(email: string, after: MailMark): Promise<Mail[]>;
 
-  // --- added for e02e04 ---
+  // --- Cancel links and addresses fetched directly -------------------------------------------------------------------
   /**
    * Opens the cancel page by typing a cancel link whose booking reference is this text (any text, as typed), as a
    * person does with a link copied wrongly or kept from an old mail. It reaches the cancel page without a booking.
@@ -118,7 +116,7 @@ export interface Driver {
    * text it sends. Used where the point is what the server hands out, which a page reader cannot see (a download).
    */
   fetchAddress(address: string): Promise<Fetched>;
-  // --- added for e01 ---
+  // --- Other sites, destinations and the address bar -----------------------------------------------------------------
   /**
    * An address on another site that this browser can open: a plain page of the mail catcher, the only other host the
    * test browser reaches. For destinations that lead off the site and for pages "another site" shows.
@@ -135,7 +133,7 @@ export interface Driver {
    * (cookies do not keep ports apart); the browser stays on that page.
    */
   anotherSiteLeavesDestinationCookie(destination: string): Promise<void>;
-  // --- added for e03 ---
+  // --- Forms sent from another site ----------------------------------------------------------------------------------
   /**
    * Another site, open in the same browser, sends a copy of the form now shown in the main part of the page (the
    * booking form or the cancel form) with the same fields and values, these texts typed into the fields with these
@@ -143,7 +141,7 @@ export interface Driver {
    * The other site is addressOnAnotherSite().
    */
   sendFormFromAnotherSite(texts?: Record<string, string>): Promise<void>;
-  // --- added for w7 ---
+  // --- Stylesheets and images ----------------------------------------------------------------------------------------
   /**
    * The stylesheets and images the page now shown asked for that did not load (the request failed, or the server
    * answered with an error status), by address; empty when all loaded. A person sees these as a page without its
