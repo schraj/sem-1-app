@@ -319,9 +319,12 @@ The README gives the commands and the seeded sign-in (`anna.berg@example.org`).
 Test titles carry the ids they hold (`[A9]`, `[QR-09]`, `[S-03.01.08]`).
 
 What parity cannot cover, and what holds it instead:
-- **Races** (QR-09, QR-10, S-03.01.12, second and third AC): integration tests with concurrent requests. The class of the B-10
-  fix is open (#137): proposed `unobservable-fix`, because legacy showed it once but no spec can show it reliably
-  without retries; the reviewer decides in stage 9.
+- **Races** (QR-09, QR-10, S-03.01.12, second and third AC): integration tests with concurrent requests. The B-10 fix is an
+  `unobservable-fix` (the operator's answer on #137): legacy showed it once, but no spec can show it reliably without
+  retries. It is established from the legacy code: the duplicate check, the capacity check and the insert are
+  separate statements with no transaction or lock (`signup.php:23-27`, `:30-34`, `:45-48` at `cd6344d`), and the
+  `signups` table has no uniqueness rule (`setup/schema.sql:29-37`). No legacy pin is written; the reviewer agrees on
+  its work item before merge.
 - **Failures of the database or the mail relay** (QR-05, QR-06, QR-07, QR-21): legacy's database and relay cannot be
   stopped from its pages. Integration tests only; the difference in status for other failures is listed.
 - **Settings and administration by SQL** (F-04.01, F-04.02): specs may not change legacy's settings or seeded data.
@@ -436,7 +439,7 @@ Fixed, each a difference listed in `docs/differences.md` with its kind (the defe
 | B-05 account stored with capital letters cannot sign in (A2) | blocks a task | `unobservable-fix` |
 | B-06 (sign-in) and B-16 cross-site sign-in, booking, cancelling (A8) | creates, loses or exposes a member's data | `legacy-bug` (the booking pin runs in a browser that does not default cookies to `SameSite=Lax`) |
 | B-08 numbered cancel links (A11) | exposes and loses data | `legacy-bug` |
-| B-10 two active bookings for one person (A9) | corrupts data | open, #137 (answer-soon); stage 7 measures a legacy pin first |
+| B-10 two active bookings for one person (A9) | corrupts data | `unobservable-fix` (the operator's answer on #137) |
 | B-14 half a character stored (A13) | corrupts data; the note is never shown, so only the code establishes it | `unobservable-fix` |
 | B-19 cut-off page with status 200 (A22) | a member cannot tell that nothing was done; legacy's pages reach it only through files B-21 removes | `unobservable-fix` |
 | B-20 security headers (A18), cookie flags (A6) | floor; the cookie flags are part of the QR-24 fix | `approved-change` (headers), `unobservable-fix` (flags); the version banner is an internal no user reads and is not listed |
@@ -466,7 +469,7 @@ B-13, B-15, B-17, B-18, B-22, inactive accounts signing in (Q-01), the account l
 | Assumption | Item |
 |---|---|
 | "React in front" is met by React Router rendering on the server and hydrating in the browser (the operator chose React Router in the design review) | #136 |
-| The B-10 fix is classed `unobservable-fix` (proposed; open) | #137 |
+| The B-10 fix is classed `unobservable-fix` | #137 (answered by the operator) |
 | Seminar dates are real dates; malformed SQL inserts are refused | #138 (confirmed by the operator) |
 | The mail envelope sender is the configured sender; an empty sender gives a null envelope | #139 (confirmed by the operator) |
 | Which legacy defects are fixed and which kept | #140 (confirmed by the operator) |
@@ -717,3 +720,4 @@ The operator approves these statements and decisions. Everything else is the bui
   commitments), A36; DR-02, DR-04, DR-13's spike citation); new addresses without `.php` (sections 6.1, 6.2, 14; A11;
   DR-11, DR-01); DR-03's reason about Kysely corrected; spike S4 added; spike S1 marked superseded for DR-02.
 - After approval: status line updated to record the operator's approval (no statement changed).
+- After approval: B-10's kind set to `unobservable-fix` as the operator answered on #137 (sections 10, 14, 15); entry 1 of `docs/design-changes.md`.
