@@ -46,3 +46,38 @@ exceptions:
     approval: https://github.com/schraj/sem-1-app/pull/154#pullrequestreview-6218267105
     reason: >-
       New behaviour for B-02: a destination with a control character leads to the seminar list, signed in (A7).
+  - test: "specs/F-03.01-booking.spec.ts :: [S-03.01.04] Booking form › a booking form sent from another site while the member is signed in books a place @legacy-only"
+    kind: legacy-bug
+    difference: D-06
+    reason: >-
+      Legacy pin of B-16: legacy books a place from a booking form another site sends while the member is signed in. The new application refuses it (A8).
+  - test: "specs/F-03.01-booking.spec.ts :: [S-03.01.04] Booking form › a booking form sent from another site while the member is signed in books nothing @new-only"
+    kind: legacy-bug
+    difference: D-06
+    reason: >-
+      New behaviour for B-16: a booking form sent from another site is refused with 403; nothing is booked and no mail is sent (A8, QR-24).
+  - test: "specs/F-03.03-cancel.spec.ts :: [S-03.03.01] Open a booking from its cancel link › a link edited to the booking made just before shows that booking and cancels it @legacy-only"
+    kind: legacy-bug
+    difference: D-07
+    reason: >-
+      Legacy pin of B-08: legacy's link carries the booking's sequential number, so counting it down opens and cancels someone else's booking. The new link carries an unguessable token (A11, DR-01).
+  - test: "specs/F-03.03-cancel.spec.ts :: [S-03.03.01] Open a booking from its cancel link › a link edited to the booking made just before finds no booking @new-only"
+    kind: legacy-bug
+    difference: D-07
+    reason: >-
+      New behaviour for B-08: an edited link finds no booking, and the booking it was edited from is untouched (A11).
+  - test: "specs/F-03.03-cancel.spec.ts :: [S-03.03.06] How the booking number of a cancel request is read › letters added after the number in the link still open the booking @legacy-only"
+    kind: legacy-bug
+    difference: D-07
+    reason: >-
+      Legacy pin of B-08 (its leading-digit reading): legacy reads the link's number by its leading digits. The new link's token is matched whole, so the same edit finds no booking (A11); the new behaviour is the @new-only test of S-03.03.01 and the integration test of A11.
+  - test: "specs/F-03.03-cancel.spec.ts :: [S-03.03.02] Confirm the cancellation › a cancel form sent from another site cancels the place @legacy-only"
+    kind: legacy-bug
+    difference: D-06
+    reason: >-
+      Legacy pin of B-16: legacy cancels a place from a cancel form another site sends. The new application refuses it (A8).
+  - test: "specs/F-03.03-cancel.spec.ts :: [S-03.03.02] Confirm the cancellation › a cancel form sent from another site cancels nothing @new-only"
+    kind: legacy-bug
+    difference: D-06
+    reason: >-
+      New behaviour for B-16: a cancel form sent from another site is refused with 403 and the booking stays active (A8, QR-24).

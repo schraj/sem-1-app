@@ -93,7 +93,7 @@ test.describe("[S-03.03.01] Open a booking from its cancel link", () => {
 
   // B-08 (A11, legacy-bug): legacy's link carries the booking's sequential number, so a person who counts it down
   // reaches the booking made just before, someone else's, and can cancel it.
-  test("a link edited to the booking made just before shows that booking and cancels it", async ({ driver }) => {
+  test("a link edited to the booking made just before shows that booking and cancels it @legacy-only", async ({ driver }) => {
     const since = await driver.markMailbox();
     try {
       const tomsLink = await book(driver, tom);
@@ -187,7 +187,7 @@ test.describe("[S-03.03.02] Confirm the cancellation", () => {
   });
 
   // B-16 (A8, legacy-bug): legacy's cancel form carries no protection against a submission from another site.
-  test("a cancel form sent from another site cancels the place", async ({ driver }) => {
+  test("a cancel form sent from another site cancels the place @legacy-only", async ({ driver }) => {
     const since = await driver.markMailbox();
     try {
       const link = await book(driver, tom);
@@ -324,7 +324,7 @@ test.describe("[S-03.03.05] Book again after cancelling", () => {
 test.describe("[S-03.03.06] How the booking number of a cancel request is read", () => {
   // Legacy reads the number by its leading digits. The new link carries no number (B-08, A11): this pin belongs with
   // the B-08 difference.
-  test("letters added after the number in the link still open the booking", async ({ driver }) => {
+  test("letters added after the number in the link still open the booking @legacy-only", async ({ driver }) => {
     const since = await driver.markMailbox();
     try {
       const link = await book(driver, tom);
