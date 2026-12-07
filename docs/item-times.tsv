@@ -21,3 +21,5 @@ sem1-j0c gate: TEST_ROUTES residue (#172)	~6	~6	~7	0	0
 sem1-5bn G5 low economy findings (#173)	~13	~15	~6	0	~3 (merging main)
 sem1-xpq bite checks, E2E specs, exceptions, readers (#174)	~36	~8	0	~25 (17 legacy runs)	~11 (the conflict with main)
 sem1-1jv npm run dev and README fixes from the newcomer test (#178)	~12	~8	0	0	~8 (the newcomer run)
+sem1-efz HSTS when the site address is https (#194)	~8	6	0	0	0
+sem1-qyb request bodies have a bound (#193; #180, #188)	~30	~22	0	0	~3 (merging main)
