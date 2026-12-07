@@ -1,18 +1,19 @@
-item: sem1-efz
+item: sem1-qyb
 stories: []
-title: Fix round - HSTS when the site address is https (finding #191, review-claude-09)
-tier: light
+title: Fix round - request bodies have a bound (findings #180, #188)
+tier: standard
 tier_reason: >-
-  Low closing-review finding: no Strict-Transport-Security header even when SITE_URL is https. One header, sent only
-  when the configured site address is https (max-age one year, this host only). Nothing a person sees, no statement,
-  decision record, gate or parity result changes (the local, CI and E2E site addresses are http).
+  Closing-review findings #180 and #188 (medium): Express parses no body and pages read the form from the request
+  stream, with no bound, so anyone could post hundreds of megabytes to /sign-in or /cancel and exhaust memory. One
+  middleware before the session refuses a body declared larger than legacy's PHP limit (8 MB) or sent without a
+  declared length. No form a person can fill in comes near it; no page, statement or parity result changes.
 design: [A18]
 criteria:
   - id: AC1
     text: >-
-      [A18] With an https site address every response carries Strict-Transport-Security max-age=31536000; with an
-      http site address none does.
+      A POST to any address with a body declared larger than 8 MiB is answered 413 before the body is read, with no
+      session written; one sent without a declared length (chunked) is answered 411; an ordinary form still works.
     tests:
       - kind: integration
-        plan: the security-header middleware with https on and off.
+        plan: real HTTP requests to /sign-in, /cancel and /bookings with a 9 MiB declared body (only its start sent), a chunked body, and an ordinary form.
     evidence: [test]

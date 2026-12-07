@@ -1,5 +1,7 @@
-contract: sem1-efz
+contract: sem1-qyb
 criteria:
 - id: AC1
   evidence:
-  - test: "test/integration/headers.test.ts::[A18] tells browsers to keep to https when the site address is https, and not otherwise"
+  - test: "test/integration/body-limit.test.ts::refuses a body declared larger than the limit on /sign-in, with 413 and no session"
+  - test: "test/integration/body-limit.test.ts::refuses a body sent without a declared length on /cancel, with 411"
+  - test: "test/integration/body-limit.test.ts::still reads an ordinary form"
