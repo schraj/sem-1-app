@@ -336,7 +336,7 @@ On `main` as `ab32d0c` (the squash merge of PR #169); the commits named above ar
   build."
 - **Reviewer's class:** `weaker` (schraj-agentic-reviewer, PR #199 review 6226887847: the approved commitment A23 promised the member "sees the same confirmation page" when sending fails, and that is no longer kept; decided by the owner on #197, item 3, so it stands and is listed as D-21). It is the owner's own decision, so no `design-change` question is opened.
 
-## 16. Sign-in: the allowance per client address and account address, the password checked with no connection held, the count after a lock (commits `44a0d3e`, `803e650`, `b0edba8`)
+## 16. Sign-in: the allowance per client address and account address, the password checked with no connection held, the count after a lock (commits `44a0d3e`, `803e650`, `b0edba8`, `e30947c`)
 
 - **Sections changed:** §3 (decisions table: DR-10's row, DR-16 added), §5 (`sign_in_limits` notes), §6.3 (the
   limit's row), §8 (the "Guessing passwords" row; a row for sign-in bursts), §12 (the shared-address risk replaced;
@@ -437,6 +437,7 @@ On `main` as `ab32d0c` (the squash merge of PR #169); the commits named above ar
   cost and the two risks in §12: the reviewer, PR #204 review 6227204450.
 - **Commits:** `44a0d3e` makes the change; `803e650` merges `main`, resolving §14's list of kept legacy behaviour by
   hand (main's B-11 wording from entry 14 and this entry's removal of the re-lock, both kept); `b0edba8` adds DR-16's
-  costs, A2's same database reads and the two §12 risks after the review.
+  costs, A2's same database reads and the two §12 risks after the review. `e30947c` merges `main` again, keeping
+  both lines of the design's change log by hand (entry 13's and this entry's); it changes nothing else.
 - **Reviewer's class:** `weaker` (schraj-agentic-reviewer, PR #204 review 6227204450: A4 protected a total per-client-address cap on failed sign-ins across all email addresses, and one address may now try any number of email addresses up to the allowance each; A3's approved re-lock, one guess per 15 minutes after a first lock, becomes five per lock; both decided by the owner on #197, items 5 and 6, which does not change the class). It is the owner's own decision, so no `design-change` question is opened.
 - **Second reviewer's class:** second reviewer unavailable: Codex usage limit (`docs/second-reviewer-log.md`).
