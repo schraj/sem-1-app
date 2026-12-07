@@ -1,21 +1,20 @@
-contract: sem1-69j
+contract: sem1-xpq
 criteria:
 - id: AC1
   evidence:
-  - test: "test/integration/test-routes.test.ts::[A16] [QR-16] every /__test/ address, read or sent, answers exactly as an unknown address"
-  - test: "test/unit/config.test.ts::[A16] [QR-16] has no setting that switches test-only routes on: there are none (DR-14)"
+  - test: "e2e/specs/F-03.03-cancel.spec.ts::confirming from a copy of the page opened before cancelling gives the message and changes nothing"
+  - note: >-
+      Fails on the new application when a confirmation may cancel a booking already cancelled (B23d,
+      F-03.03-cancel.spec.ts:284); passes on legacy three times (docs/parity-proofs.md).
 - id: AC2
   evidence:
-  - test: "e2e/specs/F-04.03-every-page.spec.ts::every page carries a content security policy and forbids framing and content sniffing: the list, the sign-in form, a booking form, the cancel page and an unknown address @new-only"
+  - test: "e2e/specs/F-03.03-cancel.spec.ts::confirming from a copy of the page opened before cancelling gives the message and changes nothing"
+  - test: "e2e/specs/F-04.03-every-page.spec.ts::no page shows a script error or a refused resource, and no page's script asks the server for anything: the list, the sign-in form, a failed sign-in, a booking form, a closed booking page, the cancel page and an unknown address"
 - id: AC3
   evidence:
-  - test: "e2e/specs/F-04.03-every-page.spec.ts::no page shows a script error or a refused resource, and no page's script asks the server for anything: the list, the sign-in form, a failed sign-in, a booking form, a closed booking page, the cancel page and an unknown address"
+  - artifact: docs/bite-checks-e2e.md
 - id: AC4
   evidence:
-  - artifact: docs/decisions/DR-14-no-test-only-routes.md
-  - artifact: docs/design-changes.md
-- id: AC5
-  evidence:
-  - test: "e2e/specs/F-04.03-every-page.spec.ts::the site icon answers at the browser's default icon address @new-only"
-  - test: "e2e/specs/F-04.03-every-page.spec.ts::answers Not Found for an address that is not a page"
+  - test: "e2e/specs/F-03.02-confirmation-mail.spec.ts::the mail is plain text in UTF-8 and carries no Date, MIME-Version or Content-Transfer-Encoding header"
+  - test: "e2e/specs/F-03.03-cancel.spec.ts::confirming a second time, by reloading after cancelling, gives the message and changes nothing"
   - artifact: docs/parity-proofs.md

@@ -75,3 +75,26 @@ this branch's uncommitted work, the change these runs prove):
 2026-12-07T11:17:31Z  5041880+dirty  (whole suite)                         exit=0  148 passed (2.5m)
 2026-12-07T11:20:08Z  5041880+dirty  (whole suite)                         exit=0  148 passed (2.6m)
 ```
+
+## Part review (stage 9.3): a second confirmation from an earlier copy of the cancel page
+
+The bite checks found that "confirming a second time, by reloading after cancelling" sends no second confirmation on
+the new application (a reload asks for the page again, D-17). The new test in F-03.03 sends it from a copy of the page
+still open in another tab, and the driver gained two actions for that, so the changed file was proven three times and
+the whole suite (`e2e/specs/`) once. Lines copied from the run log:
+
+```
+2026-12-07T12:59:41Z  eaa0493  e2e/specs/F-03.03-cancel.spec.ts  exit=0  18 passed (37.4s)
+2026-12-07T13:00:18Z  eaa0493  e2e/specs/F-03.03-cancel.spec.ts  exit=0  18 passed (37.1s)
+2026-12-07T13:00:56Z  eaa0493  e2e/specs/F-03.03-cancel.spec.ts  exit=0  18 passed (37.3s)
+2026-12-07T13:03:36Z  eaa0493  e2e/specs/ (whole suite)          exit=0  147 passed (2.6m)
+```
+
+The same branch moved the mail header helper of F-03.02 into `e2e/support.ts` (economy finding 4.9; the header values
+now come from the driver's one parse). No assertion changed, but the spec file did, so it was proven three times:
+
+```
+2026-12-07T13:06:11Z  09228aa  e2e/specs/F-03.02-confirmation-mail.spec.ts  exit=0  12 passed (16.4s)
+2026-12-07T13:06:28Z  09228aa  e2e/specs/F-03.02-confirmation-mail.spec.ts  exit=0  12 passed (16.5s)
+2026-12-07T13:06:45Z  09228aa  e2e/specs/F-03.02-confirmation-mail.spec.ts  exit=0  12 passed (16.2s)
+```
