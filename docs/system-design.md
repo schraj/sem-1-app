@@ -199,6 +199,8 @@ destination `next` is read as legacy reads it: from a cookie of that name, else 
 | `POST /cancel` (token in the form body) | no | cancels; the response is the result page itself | `/cancel.php` (POST) | S-03.03.02-06 |
 | `GET /health` | no | `200` or `503` with a one-line JSON body naming each check | none | QR-21, A20 |
 | `/assets/…`, `/favicon.ico` | no | React Router's scripts, the stylesheet and the site icon, cacheable | none | QR-23, A30 |
+| `/assets/…` naming no file | no | `404` with the plain text "Not found", answered before the session and the pages, so an asset miss makes no session | none | QR-23 |
+| an address the server rejects before the pages with a client-error status (for example a malformed percent-encoding, `/%E0%A4%A`) | no | that status with the plain text "Not found" (404) or "Bad request" (any other), not the failure page of A22; the security headers are kept (A18) | none | A22 |
 | `/__test/…` | no | nothing: answers as any unknown address; there are no test-only routes (DR-14) | none | QR-16, A16 |
 | anything else, legacy's `.php` addresses included | no | `404` with a not-found page in the site's layout | | S-04.03.10 |
 
@@ -726,3 +728,4 @@ The operator approves these statements and decisions. Everything else is the bui
 - After approval: status line updated to record the operator's approval (no statement changed).
 - After approval: B-10's kind set to `unobservable-fix` as the operator answered on #137 (sections 10, 14, 15); entry 1 of `docs/design-changes.md`.
 - After approval (part review, stage 9): no test-only routes (DR-14 replaces DR-12's routes; sections 3, 4, 6.1, 6.3, 6.4, 8, 9; A15, A16, A18), route components held by integration tests of the rendered HTML (sections 9, 10), the A31 browser check on both applications (section 10); entries 8, 9 and 10 of `docs/design-changes.md`.
+- After approval (part review, stage 9): section 6.1 names the two plain-text answers given before the pages (a missing asset, a client error); entry 11 of `docs/design-changes.md`.
