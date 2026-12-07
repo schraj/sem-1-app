@@ -1,19 +1,51 @@
-item: sem1-qyb
+item: sem1-96w
 stories: []
-title: Fix round - request bodies have a bound (findings #180, #188)
+title: Gate hardening - reviewer's classes checked against GitHub, pending specs allowed only by the reviewer, approvals pinned to this repository (#186, #187, #191 item 18)
 tier: standard
 tier_reason: >-
-  Closing-review findings #180 and #188 (medium): Express parses no body and pages read the form from the request
-  stream, with no bound, so anyone could post hundreds of megabytes to /sign-in or /cancel and exhaust memory. One
-  middleware before the session refuses a body declared larger than legacy's PHP limit (8 MB) or sent without a
-  declared length. No form a person can fill in comes near it; no page, statement or parity result changes.
-design: [A18]
+  A gate pull request the owner asked for on #197 (item 9). Three gates change: ci/design-change-check.mjs (each
+  reviewer's class must cite a review by REVIEWER_LOGINS whose body gives that class), the comparison
+  (.agentic/skills/parity-e2e/scripts/parity.py fails on a pending result unless the test is in a reviewer-approved
+  e2e/pending-allowed.yaml) and ci/check-exception-approvals.py (approval URLs must name this repository; it also
+  checks the allow-list), with ci/merge-check.mjs and the workflow wired to them. No application code, page, statement,
+  decision record or spec changes. Standard, not light: three gates at once, and a mistake would let an author approve
+  their own exception, pending spec or design-change class.
+design: []
 criteria:
   - id: AC1
     text: >-
-      A POST to any address with a body declared larger than 8 MiB is answered 413 before the body is read, with no
-      session written; one sent without a declared length (chunked) is answered 411; an ordinary form still works.
+      With classes required, a design-change entry passes only when its reviewer's class line cites `PR #<n> review
+      <id>` of a review in this repository whose author is in REVIEWER_LOGINS (never AGENT_LOGINS) and whose body
+      contains the class word; a pending class, a missing citation, a review by another login, a body without the
+      class, an unreadable review or an empty REVIEWER_LOGINS fails. All twelve entries on main pass against GitHub.
     tests:
-      - kind: integration
-        plan: real HTTP requests to /sign-in, /cancel and /bookings with a 9 MiB declared body (only its start sent), a chunked body, and an ordinary form.
+      - kind: unit
+        plan: throwaway repositories run through ci/design-change-check.mjs with a fixture of GitHub's answers, one case per broken rule; plus one local run against the real API.
+    evidence: [test]
+  - id: AC2
+    text: >-
+      The comparison fails on any pending result (a test only the baseline ran, under pending/) unless the test is
+      named by its full title in e2e/pending-allowed.yaml with a reason and a review URL; an allowed pending test passes
+      and is not counted as preserved; a malformed allow-list entry fails the comparison.
+    tests:
+      - kind: unit
+        plan: JUnit pairs compared by parity.py with and without the allow-list.
+    evidence: [test]
+  - id: AC3
+    text: >-
+      ci/check-exception-approvals.py refuses an approval URL whose owner/repository is not GITHUB_REPOSITORY (and
+      refuses to run without it), and checks the entries of e2e/pending-allowed.yaml as it checks exceptions: APPROVED,
+      by REVIEWER_LOGINS, on a pull request that adds the entry, at a commit that carries the entry as it is now.
+    tests:
+      - kind: unit
+        plan: the script run offline on a fixture of GitHub's answers, one case per broken rule, for exceptions and the allow-list.
+    evidence: [test]
+  - id: AC4
+    text: >-
+      The pipeline wires them: the design-changes job has the token and REVIEWER_LOGINS; the parity job checks the
+      allow-list's approvals and passes it to the comparison; the merge check asks for the reviewer's APPROVED review
+      on the head of a pull request that changes the allow-list, as for the exceptions file.
+    tests:
+      - kind: unit
+        plan: the merge check's file rule exercised on the allow-list path; the workflow read in review.
     evidence: [test]
