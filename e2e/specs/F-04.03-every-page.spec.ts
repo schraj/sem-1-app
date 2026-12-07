@@ -37,6 +37,49 @@ test.describe("[S-04.03.03] Page title format", { tag: ["@A25", "@QR-12"] }, () 
   });
 });
 
+test.describe("[S-04.03.04] What every response carries", () => {
+  // Every test also ends with the same check of the pages it opened (e2e/fixtures.ts); this one opens each kind of page.
+  test("no page shows a script error or a refused resource, and no page's script asks the server for anything: the list, the sign-in form, a failed sign-in, a booking form, a closed booking page, the cancel page and an unknown address", { tag: ["@A31"] }, async ({ driver }) => {
+    await driver.openSite();
+    await driver.startSignIn();
+    await driver.submitSignIn("sem-1-g3-nobody@example.org", "sem-1-g3-wrong");
+    await driver.signInAs(sarah);
+    await driver.chooseSeminar(copyright.title);
+    await driver.openSite();
+    await driver.chooseSeminar(dataManagement.title);
+    await driver.openCancelLinkFor("0");
+    await driver.openAddress("/sem-1-g3-no-such-page");
+    await driver.openSite();
+    await driver.signOut();
+    expect(await driver.readPageProblems()).toEqual([]);
+  });
+
+  test("every page carries a content security policy and forbids framing and content sniffing: the list, the sign-in form, a booking form, the cancel page and an unknown address @new-only", { tag: ["@A18", "@QR-20"] }, async ({ driver }) => {
+    const seen: Array<[string, unknown]> = [];
+    const read = async (name: string) => {
+      const h = await driver.readPageSecurityHeaders();
+      seen.push([name, {
+        policy: /default-src 'self'/.test(h.contentSecurityPolicy ?? "") && /frame-ancestors 'none'/.test(h.contentSecurityPolicy ?? ""),
+        frameOptions: h.frameOptions,
+        contentTypeOptions: h.contentTypeOptions,
+      }]);
+    };
+    await driver.openSite();
+    await read("the list");
+    await driver.startSignIn();
+    await read("the sign-in form");
+    await driver.signInAs(sarah);
+    await read("the list, signed in");
+    await driver.chooseSeminar(copyright.title);
+    await read("a booking form");
+    await driver.openCancelLinkFor("0");
+    await read("the cancel page");
+    await driver.openAddress("/sem-1-g3-no-such-page");
+    await read("an unknown address");
+    expect(seen).toEqual(seen.map(([name]) => [name, { policy: true, frameOptions: "DENY", contentTypeOptions: "nosniff" }]));
+  });
+});
+
 test.describe("[S-04.03.06] Meaning is carried by words, not only colour", () => {
   test("says 'Full' in words for a full seminar and '<n> left' otherwise", async ({ driver }) => {
     await driver.openSite();

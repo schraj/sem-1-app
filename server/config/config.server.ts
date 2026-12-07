@@ -26,7 +26,6 @@ export interface Config {
   /** false, a hop count, or a list of proxy addresses (never `true`: that would trust any forwarded address). */
   trustProxy: false | number | string[];
   debug: boolean;
-  testRoutes: boolean;
   port: number;
   allowSampleData: boolean;
   /** Values the reference-data script gives settings rows it creates; a row that exists is never changed (A28). */
@@ -121,7 +120,6 @@ export function readConfig(env: Env): Config {
     signinAddressBlockMinutes: int(env, "SIGNIN_ADDRESS_BLOCK_MINUTES", 15, 1, 100000),
     trustProxy: trustProxy(env.TRUST_PROXY),
     debug: bool(env, "DEBUG", false),
-    testRoutes: env.TEST_ROUTES === "on",
     port: int(env, "PORT", 3000, 1, 65535),
     allowSampleData: env.ALLOW_SAMPLE_DATA === "yes",
     referenceSettings: referenceSettings(env),

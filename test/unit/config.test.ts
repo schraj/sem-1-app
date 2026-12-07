@@ -26,18 +26,16 @@ describe("configuration", () => {
     expect(readConfig({ ...valid, TRUST_PROXY: "1" }).trustProxy).toBe(1);
   });
 
-  it("[A15] [A16] [QR-16] [QR-18] defaults to the safe values", () => {
+  it("[A15] [QR-18] defaults to the safe values", () => {
     const c = readConfig(valid);
     expect(c.smtp.requireTls).toBe(true);
-    expect(c.testRoutes).toBe(false);
     expect(c.allowSampleData).toBe(false);
     expect(c.trustProxy).toBe(false);
     expect(c.debug).toBe(false);
   });
 
-  it("[A16] [QR-16] switches the test-only routes on only for exactly `on`", () => {
-    for (const v of ["ON", "true", "1", "yes", " on"]) expect(readConfig({ ...valid, TEST_ROUTES: v }).testRoutes, v).toBe(false);
-    expect(readConfig({ ...valid, TEST_ROUTES: "on" }).testRoutes).toBe(true);
+  it("[A16] [QR-16] has no setting that switches test-only routes on: there are none (DR-14)", () => {
+    expect(readConfig({ ...valid, TEST_ROUTES: "on" })).not.toHaveProperty("testRoutes");
   });
 
   it("[A15] [QR-18] the example configuration a live install copies weakens nothing", () => {

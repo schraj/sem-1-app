@@ -1,5 +1,5 @@
-import type { Page, Request } from "@playwright/test";
-import type { Account, Driver, Fetched, Mail, MailMark, PageView, SeminarList } from "./driver";
+import type { ConsoleMessage, Page, Request, Response } from "@playwright/test";
+import type { Account, Driver, Fetched, Mail, MailMark, PageSecurityHeaders, PageView, SeminarList } from "./driver";
 import { markMailbox, readMailsTo, readPage, readSeminarList, type Regions } from "./read";
 import { settle } from "./settle";
 
@@ -23,7 +23,27 @@ export type Site = {
  * one shared wait (settle.ts). The two drivers differ only in their Site.
  */
 export class WebDriver implements Driver {
-  constructor(private page: Page, private mailURL: string, private site: Site) {}
+  constructor(private page: Page, private mailURL: string, private site: Site) {
+    // Watched for the page's whole life, whatever action is running (readPageProblems, readPageSecurityHeaders).
+    page.on("console", (m) => { if (m.type() === "error" && !this.isDocumentStatus(m)) this.problems.push(`console error: ${m.text()}`); });
+    page.on("pageerror", (e) => this.problems.push(`uncaught: ${e.message}`));
+    page.on("request", (r) => {
+      if (SCRIPT_REQUESTS.has(r.resourceType())) this.problems.push(`script request: ${r.method()} ${r.url()}`);
+      if (r.isNavigationRequest() && r.frame() === page.mainFrame()) this.documents.add(r.url());
+    });
+    page.on("websocket", (w) => this.problems.push(`script request: web socket ${w.url()}`));
+    page.on("response", (r) => { if (r.request().isNavigationRequest() && r.frame() === page.mainFrame()) this.shown = r; });
+  }
+
+  private problems: string[] = [];
+  /** The addresses the browser opened as pages: their own error status is logged by the browser, not by a script. */
+  private documents = new Set<string>();
+  /** The last answer the browser took as the page (after any redirect). */
+  private shown: Response | null = null;
+
+  private isDocumentStatus(m: ConsoleMessage) {
+    return m.text().startsWith("Failed to load resource: the server responded with a status of") && this.documents.has(m.location().url);
+  }
 
   /** The stylesheet and image requests of the last action that did not load: each settles to its address, or null. */
   private broken: Array<Promise<string | null>> = [];
@@ -164,4 +184,17 @@ export class WebDriver implements Driver {
   async readBrokenStylesheetsAndImages() {
     return (await Promise.all(this.broken)).filter((url): url is string => url !== null);
   }
+
+  async readPageProblems() { return [...this.problems]; }
+  async readPageSecurityHeaders(): Promise<PageSecurityHeaders> {
+    const h = this.shown ? await this.shown.allHeaders() : {};
+    return {
+      contentSecurityPolicy: h["content-security-policy"] ?? null,
+      frameOptions: h["x-frame-options"] ?? null,
+      contentTypeOptions: h["x-content-type-options"] ?? null,
+    };
+  }
 }
+
+/** Requests a page's script makes, as Playwright names their kinds; the browser's own loads have other kinds. */
+const SCRIPT_REQUESTS = new Set(["fetch", "xhr", "eventsource", "websocket"]);

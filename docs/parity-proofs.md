@@ -62,3 +62,16 @@ Each fix happened before the three-run proof of its group.
 
 **One story was wrong:** S-01.01.11 AC4. An empty destination redirects to the empty address. In a browser that
 shows as an empty page. The criterion was corrected (knowledge base record R-302) and republished on its issue.
+
+## Part review (stage 9): the A31 browser check and the header check (fix group G3)
+
+The A31 check ends every test (`e2e/fixtures.ts`), so the whole legacy suite was proven, not only the changed file.
+The new header check is `@new-only` and does not run on legacy. Lines copied from the run log (the `+dirty` mark is
+this branch's uncommitted work, the change these runs prove):
+
+```
+2026-12-07T11:12:21Z  5041880+dirty  e2e/specs/F-04.03-every-page.spec.ts  exit=0  17 passed (10.9s)
+2026-12-07T11:14:59Z  5041880+dirty  (whole suite)                         exit=0  148 passed (2.6m)
+2026-12-07T11:17:31Z  5041880+dirty  (whole suite)                         exit=0  148 passed (2.5m)
+2026-12-07T11:20:08Z  5041880+dirty  (whole suite)                         exit=0  148 passed (2.6m)
+```
