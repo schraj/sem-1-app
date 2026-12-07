@@ -1,6 +1,6 @@
 # AGENTS.md
 
-True at commit `c2ebb1e`. Read this first; `README.md` has the full run instructions.
+True at commit `9715217`. Read this first; `README.md` has the full run instructions.
 
 ## What this is
 
@@ -24,9 +24,9 @@ npm run build                             # production build
 npm run trace                             # regenerates docs/trace.md from the test titles
 ```
 
-End-to-end (new application; README "Test it" for legacy): `npm run build`, then `rm -f reports/seminars.pids`,
-`APP_PORT=3100 APP_PIDFILE=reports/seminars.pids ci/start-app.sh`, `NEW_BASE_URL=http://localhost:3100 npm run e2e:new`,
-and stop the app with `kill $(cat reports/seminars.pids)`. Reach the app only at its `SITE_URL`.
+End-to-end (README "Test it"): `npm run build`, `rm -f reports/seminars.pids`, `DB_NAME=<own name> APP_PORT=3100
+APP_PIDFILE=reports/seminars.pids ci/start-app.sh` (it recreates that database; the default `seminars_e2e` is shared),
+`NEW_BASE_URL=http://localhost:3100 npm run e2e:new`, `kill $(cat reports/seminars.pids)`. Reach it only at `SITE_URL`.
 
 ## The conventions that matter most
 
@@ -54,13 +54,13 @@ All of them, each with a file to copy and its check: `docs/conventions.md`.
 - CI (`.github/workflows/ci.yml`) must be green on the head commit: `backend`, `frontend`, `lint`, `e2e` (the
   new-application suite), `parity-legacy` (the whole suite on a fresh legacy, after the cheap jobs), `parity` (the
   comparison), `design-changes`. Do not push while `parity-legacy` is running unless it has already failed.
-- Then run `node ci/merge-check.mjs <pull request number>` **by itself** (never piped) and act on its exit status:
-  0 may merge, 1 may not (it says why).
+- Then run `node ci/merge-check.mjs <pull request number>` **by itself** (never piped); exit 0 may merge, 1 may not.
 - Parity: a new or changed spec must pass on legacy (`npm run e2e:legacy`, or CI). A test only one side can run ends
   in `@legacy-only` / `@new-only` and has an entry in `e2e/parity-exceptions.yaml` by its full title, with its kind and
   `docs/differences.md` entry, approved by the reviewer's own GitHub review (not its author's); CI checks the approval.
-- A commit that changes `docs/system-design.md` or `docs/decisions/` needs an entry in `docs/design-changes.md`
-  naming that commit and the section or statement, with the reviewer's class (`same`/`stronger`/`weaker`).
+- A commit changing `docs/system-design.md` or `docs/decisions/` needs a `docs/design-changes.md` entry naming it
+  and the section or statement, written in a following commit of the same PR (a commit cannot name its own id);
+  the reviewer classes it.
 - A pull request that changes a gate (`.github/workflows/`, `ci/`, `.agentic/`, `e2e/lint/`) changes nothing else
   and needs the reviewer's approving review.
 
@@ -72,18 +72,20 @@ It pays only when pull requests wait for E2E longer than for review.
 
 ## Do not change without asking
 
-- An applied migration (add a new one instead).
-- The pipeline's gates: `.github/workflows/`, `ci/`, `.agentic/`, `e2e/lint/`.
+- An applied migration (add a new one instead). The pipeline's gates: `.github/workflows/`, `ci/`, `.agentic/`, `e2e/lint/`.
 - A test's assertions to make it pass: a failing parity test means the application differs from legacy.
 - `e2e/parity-exceptions.yaml` and `e2e/pending-allowed.yaml` (each entry needs the reviewer's approval).
 - The decision and summary of an approved decision record in `docs/decisions/` (write a new record that replaces it).
 - Behaviour a user sees that legacy has, even when it looks wrong.
+- A new or changed `[commitment]` (design §16, §17): propose it on the PR; the operator approves it. A new rule
+  is the next `A…` in §16, a builder's choice unless the owner makes it a commitment.
 
 ## Where to read, by task
 
 | Task | Read first |
 |---|---|
 | Something that looks like a bug | `docs/differences.md` and the legacy bugs kept on purpose (`docs/system-design.md` §14, `docs/owner-decisions.md`) before fixing it |
+| A feature legacy does not have | Only with the owner's approval: `docs/differences.md` (`approved-change`), a new story in `requirements/`, new `A…` statements (above), tests at integration level as parity cannot set it up (`e2e/COVERAGE.md`); `docs/conventions.md` "Differences" |
 | Add a page or route | `docs/conventions.md` "Pages"; `app/routes.ts`, `app/routes/cancel.tsx`; design §6.1 |
 | Change the mail | `server/mail/`; DR-07; A23, A24, A29; `e2e/specs/F-03.02-confirmation-mail.spec.ts` |
 | Change sign-in or sessions | `server/auth/`, `server/session/`; DR-05, DR-10, DR-16; A2-A8 |
@@ -92,6 +94,6 @@ It pays only when pull requests wait for E2E longer than for review.
 | The design and its records | `docs/system-design.md` (§16 the numbered statements, §17 the commitments), `docs/decisions/`, `docs/design-changes.md` |
 | The requirements | `requirements/` (`requirements.md`), `docs/requirements.html`, `docs/quality-requirements.md` |
 | What the application is, on legacy | `docs/domain-briefing.md` |
-| Which test holds a rule | `docs/trace.md` (`npm run trace`) |
+| Which test holds a rule | `docs/trace.md` (`npm run trace`); bite checks: `docs/bite-checks.yaml`, `docs/conventions.md` "Tests" |
 | CI | `.github/workflows/ci.yml`, `ci/`, `docs/ci-cost.md` |
 | Configuration | `.env.example`, design §6.3, `server/config/config.server.ts` |
