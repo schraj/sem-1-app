@@ -459,12 +459,15 @@ Fixed, each a difference listed in `docs/differences.md` with its kind (the defe
 | B-21 internal files served (section 6.1) | exposes the schema and the database path | `legacy-bug` |
 | Control characters in the sender setting (A29) | the setting could add mail headers | `unobservable-fix` |
 
+Directed by the operator in the design review (PR #141) and approved by the owner on #197 (item 4), listed in
+`docs/differences.md` as an `approved-change` (D-16):
+- the new addresses: legacy's `.php` addresses answer "not found", except that the list, sign-in and booking page
+  addresses redirect permanently to the new ones (DR-15); the seminar number is read only from the path
+  (booking page) or the form (submission), so legacy's cookie `id` and its form-over-address precedence no longer
+  apply (S-03.01.02 AC4, AC5) (DR-11).
+
 Directed by the operator in the design review (PR #141), each listed in `docs/differences.md` as a regression with
 the operator's direction quoted and taken to the owner decisions, because no allowed kind covers them:
-- the new addresses: legacy's `.php` addresses answer "not found", except that the list, sign-in and booking page
-  addresses redirect permanently to the new ones (DR-15; with that, the owner approved the difference on #197); the seminar number is read only from the path
-  (booking page) or the form (submission), so legacy's cookie `id` and its form-over-address precedence no longer
-  apply (S-03.01.02 AC4, AC5) (DR-11);
 - once a page has hydrated, reloading a booking, cancel or sign-in result sends a GET instead of the form again:
   every booking result (confirmation, closed, full, duplicate) reloads as the list (legacy repeats the attempt, so
   a confirmation reloads as "You already have a place"); a cancel result reloads as "could not be found" (as legacy's
