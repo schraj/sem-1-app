@@ -325,6 +325,22 @@ test.describe("[S-01.01.10] The sign-in form", () => {
     expect(page.heading).toBe(LIST);
     expect(page.userBox).toBe(signedInAs(anna.name));
   });
+
+  test("an old bookmark of the sign-in page /login.php shows the sign-in form, and signing in there goes to the list", { tag: ["@A38", "@A25"] }, async ({ driver }) => {
+    await driver.openOldBookmark("/login.php");
+    const page = await driver.readPage();
+    expect(page.heading).toBe("Sign in");
+    expect(page.fields).toEqual([
+      { label: "Email address", kind: "text", value: "" },
+      { label: "Password", kind: "password", value: "" },
+    ]);
+    expect(page.buttons).toEqual(["Sign in"]);
+    expect(page.blocks).toEqual([HELP]);
+    await driver.submitSignIn(anna.email, anna.password);
+    const after = await driver.readPage();
+    expect(after.heading).toBe(LIST);
+    expect(after.userBox).toBe(signedInAs(anna.name));
+  });
 });
 
 test.describe("[S-01.01.11] The destination after sign-in is not checked", () => {
