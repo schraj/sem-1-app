@@ -337,4 +337,5 @@ Attacker read: `brief.md`, `alts/DR-07-a.md`, `-b.md`, `-c.md`; in `build-1` (`m
 
 - Created in the design pull request.
 - After approval: status line updated to record the operator's approval.
+- After approval: the owner approved the envelope-sender difference as an `approved-change` on #197 (https://github.com/schraj/sem-1-app/issues/197#issuecomment-7489817736; D-19 in `docs/differences.md`). The decision and summary are unchanged; where the summary calls it "a regression with a recommendation", read `approved-change`. Entry 13 of `docs/design-changes.md`.
 - After approval (answers round): the owner chose on #197 (https://github.com/schraj/sem-1-app/issues/197#issuecomment-7489817736) to have a failed send reported on the booking page ("The confirmation could not be sent to <email>."; `docs/system-design.md` A23, D-21, design-change entry 14). This record's decision and summary still hold as written: the send stays in the request after the commit, once, logged, never retried, with the same time limits; the summary's "revisit if … reported (B-11)" is answered by A23 and D-21, not by a new decision. No other way to cancel is added.
