@@ -225,7 +225,8 @@ Sent to the account's email address once per accepted booking, after the booking
 raw message with exactly legacy's header set (To, Subject, From, Content-Type `text/plain; charset=utf-8`), legacy's
 body text with CR LF line endings, and the cancel link `<site address>/cancel?token=<token>`. The site address is
 used as configured; legacy's shipped value ends in `/`, which yields legacy's double slash (B-15 kept). It is handed
-to nodemailer as a raw message with an explicit envelope (DR-07; spike S3).
+to nodemailer as a raw message with an explicit envelope (DR-07; spike S3). The booking's result page waits for the send and says
+whether the relay took the mail (A23, D-21).
 
 ### 6.3 Configuration (environment)
 
@@ -341,10 +342,13 @@ What parity cannot cover, and what holds it instead:
   Integration tests; the user-visible ones are listed as differences.
 - **Reloading a form's result** (S-03.01.08 AC4, S-03.01.11 AC4, S-03.03.03 AC3, S-01.01.02): once hydrated, React
   Router turns the reload into a GET (spike S4). Specs reload only after the page has finished loading, on both
-  applications, so the new application's outcome is the hydrated one every time; it is an operator-directed
-  difference (section 14), and those specs' new-side results are listed as exceptions.
+  applications, so the new application's outcome is the hydrated one every time; it is an `approved-change`
+  difference, approved by the owner on #197 (section 14). Only the booking reload shows a different outcome: its
+  legacy pin and a test of the new outcome are listed as exceptions. The cancel and sign-in reload specs assert what
+  both applications show, pass on both, and need no exception.
 - **Raw mail headers and envelope** (S-03.02.05): the parity mail spec compares what a reader sees and the header set;
-  the envelope sender difference is a regression listed with the recommendation to keep it (#139).
+  the envelope sender difference is an `approved-change`, approved by the owner on #197 (#139), and its specs on
+  both sides are listed as exceptions.
 
 ## 11. Fit with the organization's standards
 
@@ -451,8 +455,9 @@ Fixed, each a difference listed in `docs/differences.md` with its kind (the defe
 | B-21 internal files served (section 6.1) | exposes the schema and the database path | `legacy-bug` |
 | Control characters in the sender setting (A29) | the setting could add mail headers | `unobservable-fix` |
 
-Directed by the operator in the design review (PR #141), each listed in `docs/differences.md` as a regression with
-the operator's direction quoted and taken to the owner decisions, because no allowed kind covers them:
+Directed by the operator in the design review (PR #141), each listed in `docs/differences.md` with the operator's
+direction quoted and taken to the owner decisions; the reload difference is an `approved-change`, approved by the
+owner on #197 (https://github.com/schraj/sem-1-app/issues/197#issuecomment-7489817736), and the new addresses stay a regression:
 - the new addresses: legacy's `.php` addresses answer "not found"; the seminar number is read only from the path
   (booking page) or the form (submission), so legacy's cookie `id` and its form-over-address precedence no longer
   apply (S-03.01.02 AC4, AC5) (DR-11);
@@ -464,10 +469,12 @@ the operator's direction quoted and taken to the owner decisions, because no all
 
 Not fixes, listed as regressions with a recommendation: the administrator's SQL (the seminar date column, timestamps
 instead of epoch numbers, `password_hash` set by the password script, empty text instead of `NULL` for optional
-columns; #138), the mail envelope sender (#139).
+columns; #138). Not a fix, an `approved-change` approved by the owner on #197: the mail envelope sender (#139).
 
-Kept although it looks wrong (the defects rule; #140): B-06 for sign-out, B-07, B-09, B-11, B-12 (as a failure),
-B-13, B-15, B-17, B-18, B-22, inactive accounts signing in (Q-01), the account lock's re-lock behaviour (D-01, Q-02).
+Kept although it looks wrong (the defects rule; #140): B-06 for sign-out, B-07, B-09, B-11 (except its wording: a
+failed send is said on the page, D-21; a member whose mail was lost still has no other way to cancel), B-12 (as a
+failure), B-13, B-15, B-17, B-18, B-22, inactive accounts signing in (Q-01), the account lock's re-lock behaviour
+(D-01, Q-02).
 
 ## 15. Assumptions, each linked to its question item
 
@@ -635,8 +642,11 @@ kind of test that will hold it; the trace names the tests. **[commitment]** mark
   with status 500 and a complete page in the site's layout saying the request could not be completed. No partial
   booking or cancellation is kept (B-19 fixed). Check: integration.
 - **A23 [commitment] A mail failure does not undo a booking.** The confirmation is sent once, after the booking is
-  committed. If sending fails or times out (timeouts: DR-07), the booking stands, the failure is logged, the member
-  sees the same confirmation page, and nothing is retried. Check: integration.
+  committed, and the result page is sent only once the relay has taken the mail or sending has failed. If sending
+  fails, is refused or times out (timeouts: DR-07), the booking stands, the failure is logged, nothing is retried, and
+  the member sees the booked page with legacy's first sentence followed by "The confirmation could not be sent to
+  <email>." instead of legacy's claim that it was sent (the owner on #197, D-21). When the relay takes the mail, the
+  page is legacy's. Check: integration.
 - **A24 [commitment] Mail travels encrypted and authenticated where possible.** By default the transport requires TLS
   (STARTTLS or implicit) and refuses to send in clear; only a configuration that names a local mail catcher turns that
   off, and even then STARTTLS is used whenever offered. When credentials are configured, they are sent only over TLS
@@ -731,3 +741,4 @@ The operator approves these statements and decisions. Everything else is the bui
 - After approval: B-10's kind set to `unobservable-fix` as the operator answered on #137 (sections 10, 14, 15); entry 1 of `docs/design-changes.md`.
 - After approval (part review, stage 9): no test-only routes (DR-14 replaces DR-12's routes; sections 3, 4, 6.1, 6.3, 6.4, 8, 9; A15, A16, A18), route components held by integration tests of the rendered HTML (sections 9, 10), the A31 browser check on both applications (section 10); entries 9, 10 and 11 of `docs/design-changes.md`.
 - After approval (part review, stage 9): section 6.1 names the two plain-text answers given before the pages (a missing asset, a client error); entry 12 of `docs/design-changes.md`.
+- After approval (answers round): the reload difference and the mail envelope sender are `approved-change` differences, approved by the owner on #197 (sections 10, 14); entry 13 of `docs/design-changes.md`.
