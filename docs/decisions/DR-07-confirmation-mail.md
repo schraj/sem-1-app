@@ -1,6 +1,6 @@
 # DR-07: How the confirmation mail is sent
 
-Status: proposed, in the design pull request; not yet reviewed by the operator.
+Status: approved by the operator on PR #141 (review of 2026-12-07T06:44:03Z).
 
 Chosen alternative: a.
 
@@ -336,3 +336,4 @@ Attacker read: `brief.md`, `alts/DR-07-a.md`, `-b.md`, `-c.md`; in `build-1` (`m
 ## Change log
 
 - Created in the design pull request.
+- After approval: status line updated to record the operator's approval.

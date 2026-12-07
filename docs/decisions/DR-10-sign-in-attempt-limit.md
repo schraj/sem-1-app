@@ -1,6 +1,6 @@
 # DR-10: Limiting repeated sign-in attempts beyond the per-account lock
 
-Status: proposed, in the design pull request; not yet reviewed by the operator.
+Status: approved by the operator on PR #141 (review of 2026-12-07T06:44:03Z).
 
 Chosen alternative: b.
 
@@ -398,3 +398,4 @@ Q-02..Q-04), `docs/quality-requirements.md` (QR-05, QR-08, QR-14, QR-16, QR-18, 
 ## Change log
 
 - Created in the design pull request.
+- After approval: status line updated to record the operator's approval.

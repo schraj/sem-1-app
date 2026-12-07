@@ -1,6 +1,6 @@
 # DR-02: Shape of the application: how pages are produced and how forms reach the server
 
-Status: proposed, in the design pull request; not yet reviewed by the operator.
+Status: approved by the operator on PR #141 (review of 2026-12-07T06:44:03Z).
 
 Chosen alternative: c, React Router framework mode (directed by the operator in the design review), with document-level forms and links.
 
@@ -381,3 +381,4 @@ Read: brief, DR-02-a/b/c, `requirements/requirements.md`, `docs/quality-requirem
 
 - Created in the design pull request.
 - Design review round 1 (operator, PR #141, before approval): the operator directed React Router ("Let's use react router. Still, domain logic should be separated from page logic so domain logic can be reused across pages."); chosen alternative changed from a to c, with document-level forms and links and server-only domain modules; spike S4 added; Appendix C note added.
+- After approval: status line updated to record the operator's approval.

@@ -1,6 +1,6 @@
 # DR-13: The one default styling approach
 
-Status: proposed, in the design pull request; not yet reviewed by the operator.
+Status: approved by the operator on PR #141 (review of 2026-12-07T06:44:03Z).
 
 Chosen alternative: a.
 
@@ -326,3 +326,4 @@ stray `style=` never shows as a CSP violation; only a lint rule catches it.
 
 - Created in the design pull request.
 - Design review round 1 (before approval): the spike citation now names S4 as well as S1, since the pages are rendered by React Router.
+- After approval: status line updated to record the operator's approval.

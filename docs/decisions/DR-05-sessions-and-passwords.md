@@ -1,6 +1,6 @@
 # DR-05: Sessions and password storage
 
-Status: proposed, in the design pull request; not yet reviewed by the operator.
+Status: approved by the operator on PR #141 (review of 2026-12-07T06:44:03Z).
 
 Chosen alternative: b.
 
@@ -405,3 +405,4 @@ Severity: fatal = cannot meet a requirement or constraint; serious = meets it on
 ## Change log
 
 - Created in the design pull request.
+- After approval: status line updated to record the operator's approval.

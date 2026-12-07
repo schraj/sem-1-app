@@ -1,6 +1,6 @@
 # DR-11: Addresses (URLs) of the pages and of the cancel link
 
-Status: proposed, in the design pull request; not yet reviewed by the operator.
+Status: approved by the operator on PR #141 (review of 2026-12-07T06:44:03Z).
 
 Chosen alternative: b (directed by the operator in the design review).
 
@@ -353,3 +353,4 @@ constraints, the defects rule and the parity-driver rules. Severity: fatal / ser
 
 - Created in the design pull request.
 - Design review round 1 (operator, PR #141, before approval): the operator directed new addresses ("don't keep the legacy .php in the urls"); chosen alternative changed from a to b; Appendix C note added.
+- After approval: status line updated to record the operator's approval.

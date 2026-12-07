@@ -1,6 +1,6 @@
 # DR-09: Dates, times and the site time zone
 
-Status: proposed, in the design pull request; not yet reviewed by the operator.
+Status: approved by the operator on PR #141 (review of 2026-12-07T06:44:03Z).
 
 Chosen alternative: b (amended: one application clock).
 
@@ -408,3 +408,4 @@ QR-14, QR-16). No process was started; library claims checked against general do
 ## Change log
 
 - Created in the design pull request.
+- After approval: status line updated to record the operator's approval.

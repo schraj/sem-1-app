@@ -1,7 +1,6 @@
 # System design: Staff Development Seminars (rewrite)
 
-Status: proposed in the design pull request; operator's review round 1 (changes requested) answered, waiting for his
-next review.
+Status: approved by the operator on PR #141 (review of 2026-12-07T06:44:03Z, round 2; `docs/design-review-log.md`).
 True at: requirements as published (`requirements/requirements.json`, commit `b685ec2` of this repository); legacy
 commit `cd6344d` of `schraj/seminars-legacy`.
 
@@ -717,3 +716,4 @@ The operator approves these statements and decisions. Everything else is the bui
   1, 2, 3, 4, 6.1, 6.4, 8, 9, 10, 12, 13, 14, 15, 17; A1, A8, A17, A18, A19, A25, A31 and A37 (both now
   commitments), A36; DR-02, DR-04, DR-13's spike citation); new addresses without `.php` (sections 6.1, 6.2, 14; A11;
   DR-11, DR-01); DR-03's reason about Kysely corrected; spike S4 added; spike S1 marked superseded for DR-02.
+- After approval: status line updated to record the operator's approval (no statement changed).
