@@ -1,11 +1,13 @@
-contract: sem1-e3w
+contract: sem1-dun
 criteria:
 - id: AC1
   evidence:
-  - test: "test/integration/booking-mail-failure.test.ts::[A23] [QR-06] [A19] with the relay's port closed, the booking stands, the page says the confirmation could not be sent, one log line, no note in it"
-  - test: "test/integration/booking-mail-failure.test.ts::[A23] [QR-06] with a relay that accepts the connection and never answers, the wait ends after the greeting timeout and counts as not sent; one attempt, no retry"
-  - test: "test/integration/booking-mail-failure.test.ts::[A23] [QR-06] with a relay that refuses the recipient, the booking stands and the page says the confirmation could not be sent; one attempt, no retry"
-  - test: "test/integration/booking.test.ts::[A23] [QR-06] keeps the booking and says the confirmation could not be sent when the relay refuses the mail; one log line, nothing retried"
+  - test: "e2e/specs/F-03.01-booking.spec.ts::reloading the confirmation shows the seminar list, and nothing more is booked @new-only"
 - id: AC2
   evidence:
-  - test: "test/integration/booking-mail-failure.test.ts::[A23] [QR-06] [S-03.01.11] with a relay that takes the mail, the page keeps legacy's wording and nothing is logged"
+  - test: "e2e/specs/F-03.02-confirmation-mail.spec.ts::the envelope sender is the address in the configured sender @new-only"
+  - test: "test/unit/confirmation-mail.test.ts::[A29] the envelope sender is the address inside the sender setting, or none when it has no address"
+- id: AC3
+  evidence:
+  - test: "e2e/specs/F-03.01-booking.spec.ts::reloading the confirmation shows the seminar list, and nothing more is booked @new-only"
+  - test: "e2e/specs/F-03.02-confirmation-mail.spec.ts::the envelope sender is the address in the configured sender @new-only"

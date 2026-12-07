@@ -194,4 +194,26 @@ test.describe("[S-03.02.05] Form and headers of the confirmation mail", { tag: [
       await cancelBookingsMailedAfter(driver, [priya], since);
     }
   });
+
+  // The envelope sender, which the catcher shows as Return-Path: legacy's is the web server's own account; the new
+  // application's is the address in the sender setting (D-19, approved by the owner on #197).
+  test("the envelope sender is the web server's own account, not the configured sender (D-19 pinned) @legacy-only", async ({ driver }) => {
+    const since = await driver.markMailbox();
+    try {
+      const mail = one(await bookCopyright(driver, since));
+      expect(header(mail, "return-path")).toMatch(/^<?www-data@[^>\s]+>?$/);
+    } finally {
+      await cancelBookingsMailedAfter(driver, [priya], since);
+    }
+  });
+
+  test("the envelope sender is the address in the configured sender @new-only", async ({ driver }) => {
+    const since = await driver.markMailbox();
+    try {
+      const mail = one(await bookCopyright(driver, since));
+      expect(header(mail, "return-path")).toBe("<staffdev@example.org>");
+    } finally {
+      await cancelBookingsMailedAfter(driver, [priya], since);
+    }
+  });
 });
