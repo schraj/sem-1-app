@@ -5,6 +5,10 @@
 # ///
 """Every entry of e2e/parity-exceptions.yaml must be approved by the reviewer, not by its author: its `approval` URL
 must name a pull-request review that exists, is APPROVED, and is by a login in REVIEWER_LOGINS (never AGENT_LOGINS).
+The approval must be of this entry, not of something else:
+  - the reviewed pull request adds the entry: its diff of the exceptions file has an added line naming the entry's test;
+  - the reviewed commit carries the entry as it is now: at the review's commit the file has an entry with the same
+    test, kind, difference and reason (only `approval` may be added after the review).
 
   GH_TOKEN=… REVIEWER_LOGINS=login[,login] uv run ci/check-exception-approvals.py [e2e/parity-exceptions.yaml]
 """
@@ -15,13 +19,42 @@ import subprocess
 import sys
 from pathlib import Path
 
+import base64
+
 import yaml
+
+FIELDS = ("test", "kind", "difference", "reason")
+
+
+def gh(path: str):
+    r = subprocess.run(["gh", "api", path], capture_output=True, text=True)
+    return (json.loads(r.stdout), "") if r.returncode == 0 else (None, r.stderr.strip())
+
+
+def tied(ex: dict, owner: str, repo: str, pr: str, review: dict, path: str) -> str:
+    """Why the review is not an approval of this entry ("" when it is)."""
+    files, err = gh(f"repos/{owner}/{repo}/pulls/{pr}/files?per_page=100")
+    if files is None:
+        return f"the files of pull request #{pr} could not be read ({err})"
+    patch = next((f.get("patch") or "" for f in files if f.get("filename") == path), None)
+    if patch is None:
+        return f"pull request #{pr} does not change {path}"
+    if not any(line.startswith("+") and ex["test"] in line for line in patch.splitlines()):
+        return f"pull request #{pr} does not add an entry for this test"
+    blob, err = gh(f"repos/{owner}/{repo}/contents/{path}?ref={review.get('commit_id')}")
+    if blob is None:
+        return f"{path} could not be read at the reviewed commit ({err})"
+    then = (yaml.safe_load(base64.b64decode(blob["content"]).decode("utf-8")) or {}).get("exceptions") or []
+    if not any(all(e.get(k) == ex.get(k) for k in FIELDS) for e in then):
+        return "the reviewed commit has no entry with this test, kind, difference and reason"
+    return ""
 
 URL = re.compile(r"^https://github\.com/([\w.-]+)/([\w.-]+)/pull/(\d+)#pullrequestreview-(\d+)$")
 
 
 def main() -> int:
-    path = Path(sys.argv[1] if len(sys.argv) > 1 else "e2e/parity-exceptions.yaml")
+    rel = sys.argv[1] if len(sys.argv) > 1 else "e2e/parity-exceptions.yaml"
+    path = Path(rel)
     reviewers = {s.strip() for s in os.environ.get("REVIEWER_LOGINS", "").split(",") if s.strip()}
     entries = (yaml.safe_load(path.read_text(encoding="utf-8")) or {}).get("exceptions") or []
     if entries and not reviewers:
@@ -36,15 +69,19 @@ def main() -> int:
             bad += 1
             continue
         owner, repo, pr, rid = m.groups()
-        r = subprocess.run(["gh", "api", f"repos/{owner}/{repo}/pulls/{pr}/reviews/{rid}"], capture_output=True, text=True)
-        if r.returncode:
-            print(f"error: {test}: review {url} not found ({r.stderr.strip()})")
+        review, err = gh(f"repos/{owner}/{repo}/pulls/{pr}/reviews/{rid}")
+        if review is None:
+            print(f"error: {test}: review {url} not found ({err})")
             bad += 1
             continue
-        review = json.loads(r.stdout)
         who, state = review.get("user", {}).get("login"), review.get("state")
         if who not in reviewers or state != "APPROVED":
             print(f"error: {test}: review {url} is {state} by {who}; it must be APPROVED by one of {sorted(reviewers)}")
+            bad += 1
+            continue
+        why = tied(ex, owner, repo, pr, review, rel)
+        if why:
+            print(f"error: {test}: review {url} is not an approval of this entry: {why}")
             bad += 1
     print(f"exception approvals: {len(entries) - bad} of {len(entries)} approved by the reviewer")
     return 1 if bad else 0

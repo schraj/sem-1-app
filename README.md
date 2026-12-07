@@ -52,6 +52,6 @@ kill $(cat /tmp/seminars.pids)                                 # stop the app by
 ## Continuous integration
 
 `.github/workflows/ci.yml`: backend, frontend and lint on every event; the new-target suite on every pull request (its
-tier when the repository variable `E2E_TIERS` is `on`) and on every push to `main`; the suite on legacy hourly and on
-pull requests that change `e2e/`; and the comparison of the two. Before merging, run `node ci/merge-check.mjs <pull
+tier when the repository variable `E2E_TIERS` is `on`) and on every push to `main`; the whole suite on legacy on
+every pull request, every push to `main` and hourly when `main` has moved; and the comparison of the two. Before merging, run `node ci/merge-check.mjs <pull
 request number>` by itself and act on its exit status.

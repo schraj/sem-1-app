@@ -6,6 +6,7 @@ import { createRequestHandler } from "@react-router/express";
 import { RouterContextProvider } from "react-router";
 import { nonceContext, sessionContext } from "../app/context";
 import { config } from "./config/config.server";
+import { assetNotFound, errorHandler } from "./http/errors.server";
 import { securityHeaders } from "./http/headers.server";
 import { slashRedirect } from "./http/slashes.server";
 import { requestLog } from "./http/requestLog.server";
@@ -20,6 +21,8 @@ export function createApp(opts: { staticDir?: string; devServerConnect?: string 
   app.use(slashRedirect());
   if (opts.staticDir) {
     app.use("/assets", express.static(path.join(opts.staticDir, "assets"), { immutable: true, maxAge: "1y" }));
+    // A missing asset is a 404 here, not a page request: it never reaches the session or React Router.
+    app.use("/assets", assetNotFound());
     app.use(express.static(opts.staticDir, { maxAge: "1h", index: false }));
   }
   app.use(sessionMiddleware());
@@ -37,5 +40,6 @@ export function createApp(opts: { staticDir?: string; devServerConnect?: string 
         ),
     }),
   );
+  app.use(errorHandler());
   return app;
 }

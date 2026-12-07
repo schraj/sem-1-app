@@ -12,3 +12,15 @@ criteria:
   - id: AC3
     evidence:
       - test: test/unit/config.test.ts::[A16] switches the test-only routes on only for exactly `on`
+  - id: AC4
+    evidence:
+      - test: test/integration/headers.test.ts::[A18] carries them on the slash redirect
+      - test: test/integration/headers.test.ts::[A18] carries them on a static file and on a missing asset, which never reaches the pages
+      - test: test/integration/headers.test.ts::[A18] draws a new script nonce for every response
+      - test: test/integration/headers.test.ts::[A18] carries them on an error raised before the pages
+  - id: AC5
+    evidence:
+      - test: test/unit/eslint-rules.test.ts::[A31] refuses client-side navigation and a <Form> without reloadDocument in page code
+      - test: test/unit/eslint-rules.test.ts::[A32] refuses pg outside the data-access layer
+      - test: test/unit/eslint-rules.test.ts::[A35] refuses reading the environment outside the configuration module, however it is reached
+      - test: test/unit/eslint-rules.test.ts::[A37] refuses page code importing the data-access layer or a server module that is not *.server

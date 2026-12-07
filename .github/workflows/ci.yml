@@ -4,12 +4,10 @@
 #   - e2e-full (the whole new-target suite, in shards) on every push to main, on the hourly schedule, by hand, on a
 #     pull request labelled e2e-full / parity / parity-full, and on every pull request when E2E_TIERS is not `on`;
 #     with E2E_TIERS=on a pull request runs e2e-smoke instead (the smoke set, its contract's tests, its changed specs).
-#   - parity-legacy (legacy started by schraj/seminars-legacy-env, the suite run against it) after backend, frontend and
-#     lint pass: the whole suite hourly when main has moved, by hand and with the label parity-full; on a pull request
-#     that changes e2e/, the spec files it changes and those importing what it changes.
-#   - parity: compares the legacy reports with this run's new-target reports, on every pull request and every run with a
-#     whole legacy suite. Without a legacy run of its own it uses the legacy report of the last passing whole-suite run
-#     on main, and names that run.
+#   - parity-legacy (legacy started by schraj/seminars-legacy-env, the whole suite run against it) after backend,
+#     frontend and lint pass, on every pull request, every push to main, hourly when main has moved, and by hand
+#     (the brief's "Scope": legacy starts in seconds, so a pull request never waits for a schedule).
+#   - parity: compares this run's legacy reports with this run's new-target reports.
 # Require in both modes: backend, frontend, lint, e2e, parity, evidence-gate, design-changes.
 name: ci
 
@@ -105,23 +103,13 @@ jobs:
       check-main: ${{ steps.plan.outputs.check-main }}
       shards: ${{ steps.plan.outputs.shards }}
       legacy: ${{ steps.plan.outputs.legacy }}
-      legacy-specs: ${{ steps.plan.outputs.legacy-specs }}
       legacy-shards: ${{ steps.plan.outputs.legacy-shards }}
       idle: ${{ steps.plan.outputs.idle }}
-      baseline: ${{ steps.plan.outputs.baseline }}
     steps:
       - uses: actions/checkout@v4
-        with: { sparse-checkout: "ci\ne2e\nplaywright.config.ts" }
+        with: { sparse-checkout: ci }
       - id: plan
         run: |
-          if [ "$EVENT" = pull_request ]; then
-            CHANGED=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR/files" --jq '.[] | .filename')
-            export CHANGED
-          fi
-          # The legacy report of the newest whole-suite legacy run on main (uploaded by the parity job).
-          BASELINE_RUN=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=legacy-suite-report&per_page=50" \
-            --jq '[.artifacts[] | select(.expired | not) | select(.workflow_run.head_branch == "main")] | sort_by(.created_at) | last | .workflow_run.id // empty')
-          export BASELINE_RUN
           if [ "$EVENT" = schedule ]; then
             LAST_SCHEDULED_SHA=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?event=schedule&branch=main&status=success&per_page=1" \
               --jq '.workflow_runs[0].head_sha // empty')
@@ -134,7 +122,6 @@ jobs:
           EVENT: ${{ github.event_name }}
           REF: ${{ github.ref }}
           SHA: ${{ github.sha }}
-          PR: ${{ github.event.pull_request.number }}
           LABELS: ${{ toJSON(github.event.pull_request.labels.*.name) }}
 
   # Two tiers on, pull requests: the smoke set, the tests the contract cites and the spec files the pull request changes.
@@ -174,7 +161,7 @@ jobs:
         name: start the app        # not infra: it migrates too, so its failure is the code's
         timeout-minutes: 5
         run: ci/start-app.sh
-      - run: npx playwright test --project new --reporter list,junit --grep "$GREP"   # zero tests fails
+      - run: npx playwright test --project=new --reporter list,junit --grep "$GREP"   # zero tests fails
         env:
           GREP: ${{ steps.select.outputs.grep }}
           PLAYWRIGHT_JUNIT_OUTPUT_FILE: "${{ github.workspace }}/reports/e2e-smoke/new.xml"
@@ -223,7 +210,7 @@ jobs:
         timeout-minutes: 5
         run: ci/start-app.sh
       # No --pass-with-no-tests: a shard with zero tests fails (keep E2E_SHARDS at most the number of spec files).
-      - run: npx playwright test --project new --reporter list,junit --shard ${{ matrix.shard }}/${{ strategy.job-total }}
+      - run: npx playwright test --project=new --reporter list,junit --shard ${{ matrix.shard }}/${{ strategy.job-total }}
         env: { PLAYWRIGHT_JUNIT_OUTPUT_FILE: "${{ github.workspace }}/reports/e2e-full/new-${{ matrix.shard }}.xml" }
       - if: ${{ !cancelled() }}
         run: node ci/time-budget.mjs reports/e2e-full/new-${{ matrix.shard }}.xml
@@ -309,12 +296,9 @@ jobs:
         name: "infra: browsers"
         timeout-minutes: 10
         run: npx playwright install --with-deps chromium
-      - run: |
-          read -ra specs <<< "$LEGACY_SPECS"     # empty: the whole suite; else the selected spec files
-          npx playwright test --project legacy --reporter list,junit --shard ${{ matrix.shard }}/${{ strategy.job-total }} "${specs[@]}"
+      - run: npx playwright test --project=legacy --reporter list,junit --shard ${{ matrix.shard }}/${{ strategy.job-total }}
         env:
           E2E_PENDING: "1"
-          LEGACY_SPECS: ${{ needs.e2e-plan.outputs.legacy-specs }}
           LEGACY_BASE_URL: ${{ steps.legacy.outputs.base-url }}
           LEGACY_MAIL_URL: ${{ steps.legacy.outputs.mail-url }}
           PLAYWRIGHT_JUNIT_OUTPUT_FILE: ${{ github.workspace }}/reports/parity/legacy-${{ matrix.shard }}.xml
@@ -330,11 +314,10 @@ jobs:
         with: { name: "traces-parity-legacy-${{ matrix.shard }}", path: test-results, retention-days: 7 }
 
   # The comparison. New side: this run's e2e-full or e2e-smoke reports (the new suite runs once per event). Legacy side:
-  # this run's legacy reports when the whole suite ran; otherwise the last whole-suite legacy report from main
-  # (the plan's baseline run), with this run's results for the spec files it re-ran on legacy.
+  # this run's whole-suite legacy reports.
   parity:
     needs: [e2e-plan, parity-legacy, e2e-full, e2e-smoke]
-    if: ${{ !cancelled() && needs.e2e-plan.outputs.idle != 'true' && (github.event_name == 'pull_request' || needs.e2e-plan.outputs.legacy == 'all') }}
+    if: ${{ !cancelled() && needs.e2e-plan.outputs.idle != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -344,8 +327,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
-      - name: every legacy shard that was planned succeeded
-        if: ${{ needs.e2e-plan.outputs.legacy != 'none' }}
+      - name: every legacy shard succeeded
         run: |
           [ "$LEGACY_RESULT" = success ] || { echo "parity-legacy: $LEGACY_RESULT; the comparison needs every legacy shard to succeed"; exit 1; }
         env: { LEGACY_RESULT: "${{ needs.parity-legacy.result }}" }
@@ -356,19 +338,8 @@ jobs:
       - uses: actions/download-artifact@v4
         with: { pattern: "junit-e2e-*", path: reports, merge-multiple: true }
       - uses: actions/download-artifact@v4
-        if: ${{ needs.e2e-plan.outputs.legacy != 'none' }}
         with: { pattern: parity-legacy-*, path: reports/parity, merge-multiple: true }
-      - uses: actions/download-artifact@v4
-        if: ${{ needs.e2e-plan.outputs.legacy != 'all' }}
-        with:
-          name: legacy-suite-report
-          path: reports/baseline
-          run-id: ${{ needs.e2e-plan.outputs.baseline }}
-          github-token: ${{ github.token }}
       - name: Merge the reports
-        env:
-          LEGACY: ${{ needs.e2e-plan.outputs.legacy }}
-          BASELINE: ${{ needs.e2e-plan.outputs.baseline }}
         run: python3 ci/merge-reports.py
       - name: The exceptions are approved by the reviewer
         run: uv run --quiet ci/check-exception-approvals.py e2e/parity-exceptions.yaml
@@ -384,10 +355,6 @@ jobs:
             --exceptions e2e/parity-exceptions.yaml --requirements requirements/requirements.json --summary parity-summary.md
       - if: ${{ !cancelled() }}
         run: cat parity-summary.md >> "$GITHUB_STEP_SUMMARY" || true
-      # The whole legacy suite on main, all shards passed: the report later pull requests compare with.
-      - uses: actions/upload-artifact@v4
-        if: ${{ success() && github.ref == 'refs/heads/main' && needs.e2e-plan.outputs.legacy == 'all' }}
-        with: { name: legacy-suite-report, path: reports/parity/legacy.xml, if-no-files-found: error, retention-days: 30 }
 
   # A failed scheduled run stops merging until a whole-suite run passes: open (or update) one bug item naming the pull
   # requests merged since the last passing scheduled run; a later passing scheduled run closes it.

@@ -66,3 +66,19 @@ The brief says a pull request that changes a gate changes nothing else. The firs
 without an application to build and a spec to run. A code pull request also cannot merge without the pipeline. So
 the pipeline and the scaffold land together, once, and a reviewer that wrote neither reviews them under its own
 identity. Every later gate change is a pull request of its own.
+
+## 6. The legacy suite runs whole on every event, not by changed spec
+
+The skill's plan runs the legacy suite on a pull request only for the spec files it changes, and otherwise compares
+with the last whole-suite report from `main`. This project's brief overrides that ("Scope": legacy starts in seconds,
+so run the whole legacy suite on every pull request and every push to `main`, as well as on the schedule). So
+`ci/e2e-plan.mjs` plans the whole legacy suite on every event except an idle scheduled run, every comparison reads
+the legacy report of its own run, and the baseline artifact and the changed-spec selection are removed. The merge
+check requires a passing legacy job on every pull request. Found by the reviewer on PR #144.
+
+## 7. The merge check enforces "a gate change changes nothing else"
+
+`ci/merge-check.mjs` refuses a pull request that changes a gate together with anything but the gate's own tests, its
+wiring in `package.json`, the work item's contract, and (beside the exceptions file) the spec files the entries
+name. The first pipeline is exempt (item 5). A scheduled run that failed only on infrastructure no longer blocks
+merging; the run before it decides.

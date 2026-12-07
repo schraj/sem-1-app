@@ -5,13 +5,14 @@ import { drivers } from "./drivers";
 type Meta = { driver: string; accounts: Record<string, Account>; mailURL: string };
 
 export const test = base.extend<{ driver: Driver; onlyOwnHosts: void }>({
-  // Fails the test if a page asks any host other than the application's and its mail catcher's (auto, every test).
+  // Fails the test if any page of the test's browser context (popups and new tabs included) asks any host other than
+  // the application's and its mail catcher's (auto, every test). The launch's resolver rule already blocks them.
   onlyOwnHosts: [
-    async ({ page, baseURL }, use, testInfo) => {
+    async ({ context, baseURL }, use, testInfo) => {
       const meta = testInfo.project.metadata as Meta;
       const allowed = new Set([new URL(baseURL!).host, new URL(meta.mailURL).host]);
       const foreign: string[] = [];
-      page.on("request", (r) => {
+      context.on("request", (r) => {
         const u = new URL(r.url());
         if ((u.protocol === "http:" || u.protocol === "https:") && !allowed.has(u.host)) foreign.push(u.host);
       });

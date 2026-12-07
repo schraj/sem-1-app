@@ -45,7 +45,7 @@ if [ "${1:-}" = "--step" ]; then
   if kill -0 "$starter" 2>/dev/null; then kill "$starter" 2>/dev/null; started=timeout; else wait "$starter"; started=$?; fi
   status=125
   if [ "$started" = 0 ]; then
-    ( cd "$E2E_DIR" && NEW_BASE_URL="http://localhost:$APP_PORT_C" npx playwright test --project new --reporter list "$@" ) >>"$log" 2>&1
+    ( cd "$E2E_DIR" && NEW_BASE_URL="http://localhost:$APP_PORT_C" npx playwright test --project=new --reporter list "$@" ) >>"$log" 2>&1
     case $? in 0) status=0 ;; 1) status=1 ;; *) status=125 ;; esac   # 1: tests failed; anything else: could not run
     # A test that does not exist yet at this commit cannot say good or bad.
     [ $status = 1 ] && grep -q 'No tests found' "$log" && status=125

@@ -4,11 +4,16 @@
 //   node ci/merge-check.mjs <pull request number>
 // Checks, on the pull request's head commit:
 //   1. every check run has completed, none failed or was cancelled, and the required ones passed;
-//   2. a pull request that changes e2e/ has a passing legacy job;
-//   3. the last scheduled run on main is green (none yet counts as green); when it is red, only a pull request labelled
-//      parity-full with a passing legacy job on its own head may merge;
+//   2. the legacy job passed, every shard (it runs the whole legacy suite on every pull request; the brief's "Scope");
+//   3. the last scheduled run on main is green (none yet counts as green; a run that failed only on infrastructure,
+//      a failed step named "infra: …", does not count and the one before it decides); when it is red, only a pull
+//      request labelled parity-full with a passing legacy job on its own head may merge;
 //   4. no open "BROKEN: main is red" item, unless labelled fixes-main;
-//   5. a pull request that changes a gate has an APPROVED review by a login in REVIEWER_LOGINS on its head commit.
+//   5. a pull request that changes a gate has an APPROVED review by a login in REVIEWER_LOGINS on its head commit;
+//   6. a pull request that changes a gate changes nothing else. Allowed beside a gate: the gate's own tests (test/),
+//      its wiring (package.json, package-lock.json), the work item's contract (.agent/), and, beside the exceptions
+//      file, the spec files its entries name (an exception travels with its spec). The first pipeline is exempt:
+//      it lands with the scaffold it tests (a pull request whose base has no .github/workflows/ci.yml).
 import { execFileSync } from 'node:child_process';
 
 const pr = process.argv[2];
@@ -42,10 +47,14 @@ for (const name of required) {
 // 2
 const legacyRuns = [...latest.values()].filter((r) => r.name.startsWith('parity-legacy'));
 const legacyGreen = legacyRuns.length > 0 && legacyRuns.every((r) => r.conclusion === 'success');
-if (files.some((f) => f.startsWith('e2e/') || f === 'playwright.config.ts') && !legacyGreen) why.push('the pull request changes the suite and has no passing legacy job');
+if (!legacyGreen) why.push(`the legacy job has not passed on ${head.slice(0, 7)}${legacyRuns.length ? `: ${legacyRuns.map((r) => `${r.name} ${r.conclusion ?? r.status}`).join(', ')}` : ' (no run)'}`);
 // 3
+const infraOnly = (run) => {
+  const jobs = one(`repos/${repo}/actions/runs/${run.id}/jobs?per_page=100`).jobs;
+  return jobs.some((j) => (j.steps ?? []).some((s) => s.conclusion === 'failure' && /^infra:/.test(s.name)));
+};
 const sched = api(`repos/${repo}/actions/workflows/ci.yml/runs?event=schedule&branch=main&status=completed&per_page=20`)
-  .find((r) => r.conclusion !== 'skipped');
+  .find((r) => r.conclusion !== 'skipped' && (r.conclusion === 'success' || !infraOnly(r)));
 if (sched && sched.conclusion !== 'success') {
   if (!(labels.includes('parity-full') && legacyGreen)) why.push(`the last scheduled run on main is ${sched.conclusion} (${sched.html_url}): only the fix may merge, labelled parity-full with a passing legacy job on its head`);
 }
@@ -54,10 +63,21 @@ const broken = one(`search/issues?q=${encodeURIComponent(`repo:${repo} is:issue 
 if (broken.length && !labels.includes('fixes-main')) why.push(`main is red (#${broken.map((i) => i.number).join(', #')}); only a pull request labelled fixes-main may merge`);
 // 5
 const GATES = [/^\.github\/workflows\//, /^ci\//, /^\.agentic\//, /^e2e\/lint\//, /^e2e\/parity-exceptions\.yaml$/];
-if (files.some((f) => GATES.some((g) => g.test(f)))) {
+const isGate = (f) => GATES.some((g) => g.test(f));
+if (files.some(isGate)) {
   const reviews = api(`repos/${repo}/pulls/${pr}/reviews?per_page=100`);
   const ok = reviews.some((r) => reviewers.includes(r.user.login) && r.state === 'APPROVED' && r.commit_id === head);
   if (!ok) why.push(`the pull request changes a gate and has no APPROVED review on ${head.slice(0, 7)} by ${reviewers.join(' or ') || '(REVIEWER_LOGINS empty)'}`);
+}
+// 6
+const COMPANIONS = [/^test\//, /^\.agent\//, /^package(-lock)?\.json$/];
+const withExceptions = files.includes('e2e/parity-exceptions.yaml') ? [/^e2e\/(specs|pending)\//] : [];
+const firstPipeline = (() => {
+  try { execFileSync('gh', ['api', `repos/${repo}/contents/.github/workflows/ci.yml?ref=${p.base.sha}`], { stdio: 'pipe' }); return false; } catch { return true; }
+})();
+if (files.some(isGate) && !firstPipeline) {
+  const others = files.filter((f) => !isGate(f) && ![...COMPANIONS, ...withExceptions].some((c) => c.test(f)));
+  if (others.length) why.push(`the pull request changes a gate and also changes ${others.join(', ')}; a gate change changes nothing else`);
 }
 
 if (why.length) {

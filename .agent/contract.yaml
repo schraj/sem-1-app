@@ -6,7 +6,7 @@ tier_reason: >-
   New repository foundation (no feature logic): configuration, database pool and migrations, sessions, security
   headers, React Router hosted in Express, the E2E suite's skeleton and the CI pipeline. No data of a member is read or
   written yet; the only page is the sign-in form's GET.
-design: [A15, A16, A18, A31, A35, A37]
+design: [A15, A16, A18, A31, A32, A35, A37]
 design_approval: "#141"
 criteria:
   - id: AC1
@@ -26,6 +26,18 @@ criteria:
     tests:
       - kind: unit
         plan: readConfig with variants of the switch.
+    evidence: [test]
+  - id: AC4
+    text: Every response the Express layer gives in front of the pages (the slash redirect, static files, a missing asset, an error raised before the pages) carries the security headers, with a new script nonce each time.
+    tests:
+      - kind: integration
+        plan: supertest against createApp with a static folder, and the header and error handlers around a failing middleware.
+    evidence: [test]
+  - id: AC5
+    text: The project's lint rules refuse client-side navigation and forms without reloadDocument in pages (A31), pg outside the data-access layer (A32), reading the environment outside the configuration module however it is reached (A35), and pages importing the data-access layer or a non-server module from server/ (A37).
+    tests:
+      - kind: unit
+        plan: ESLint's API on snippets placed at page and server paths.
     evidence: [test]
 out_of_scope:
   - Every feature of the build scope: each comes in its own work item.

@@ -6,6 +6,14 @@ import globals from "globals";
 
 const restrict = (paths, patterns = []) => ["error", { paths, patterns }];
 
+// A35: the environment is read in one place, however it is reached (`process.env.X`, `process["env"]`,
+// `const { env } = process`).
+const ENV = "A35: read configuration through server/config.";
+const envSyntax = [
+  { selector: "MemberExpression[object.name='process'][computed=true][property.value='env']", message: ENV },
+  { selector: "VariableDeclarator[init.type='Identifier'][init.name='process'] > ObjectPattern", message: ENV },
+];
+
 export default tseslint.config(
   { ignores: ["build/", ".react-router/", "node_modules/", "reports/", "test-results/", "e2e/lint/fixtures/", ".agentic/", ".claude/"] },
   js.configs.recommended,
@@ -16,10 +24,14 @@ export default tseslint.config(
     rules: {
       "@typescript-eslint/no-unused-vars": ["error", { argsIgnorePattern: "^_" }],
       // A35: the environment is read in one place.
-      "no-restricted-properties": ["error", { object: "process", property: "env", message: "A35: read configuration through server/config." }],
+      "no-restricted-properties": ["error", { object: "process", property: "env", message: ENV }],
+      "no-restricted-syntax": ["error", ...envSyntax],
     },
   },
-  { files: ["server/config/**", "playwright.config.ts", "e2e/**", "ci/**", "scripts/**/*.test.ts", "test/**"], rules: { "no-restricted-properties": "off" } },
+  {
+    files: ["server/config/**", "playwright.config.ts", "e2e/**", "ci/**", "scripts/**/*.test.ts", "test/**"],
+    rules: { "no-restricted-properties": "off", "no-restricted-syntax": "off" },
+  },
   {
     // A32: only the data-access layer talks to PostgreSQL.
     files: ["**/*.{ts,tsx}"],
@@ -41,6 +53,7 @@ export default tseslint.config(
       ),
       "no-restricted-syntax": [
         "error",
+        ...envSyntax,
         { selector: "JSXOpeningElement[name.name='Form']:not(:has(JSXAttribute[name.name='reloadDocument']))", message: "A31: every <Form> is a whole-page request (reloadDocument)." },
         { selector: "ImportDeclaration[importKind!='type'][source.value=/server\\/(?!.*\\.server$)/]", message: "A37: pages import only *.server modules (or types) from server/." },
       ],
