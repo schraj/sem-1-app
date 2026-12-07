@@ -77,5 +77,7 @@ Status-line updates that change no statement (PR #142) are not design changes an
 - **Why, and who found it:** the reviewer, on PR #157 (review 6218663765): the approved wording ("leading digits")
   described legacy's reading too narrowly; built to it, `/seminars/1e1` opened seminar 1 where legacy's `1e1` names
   seminar 10. DR-11's decision ("as legacy reads it") is unchanged.
-- **Reviewer's class:** pending.
+- **Reviewer's class:** `stronger` (schraj-agentic-reviewer, PR #159 review 6218807952: the approved wording described
+  legacy's reading too narrowly; A36 still asks for one way, a typed `/seminars/1e1` now opens what legacy opens, and a
+  parity spec holds it; nothing a commitment protected is lost).
 - **Second reviewer's class:** second reviewer unavailable: Codex usage limit (`docs/second-reviewer-log.md`).
