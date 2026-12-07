@@ -1,0 +1,43 @@
+item: sem1-dmc
+stories: [S-01.01.10]
+title: Pipeline and scaffold - the foundation every work item builds on, with one page that runs on both applications
+tier: standard
+tier_reason: >-
+  New repository foundation (no feature logic): configuration, database pool and migrations, sessions, security
+  headers, React Router hosted in Express, the E2E suite's skeleton and the CI pipeline. No data of a member is read or
+  written yet; the only page is the sign-in form's GET.
+design: [A15, A16, A18, A31, A32, A35, A37]
+design_approval: "#141"
+criteria:
+  - id: AC1
+    text: The sign-in form is headed "Sign in" and asks for an "Email address" and a hidden "Password", on legacy and on the new application.
+    tests:
+      - kind: e2e
+        plan: The scaffold's smoke spec, run on both targets.
+    evidence: [test]
+  - id: AC2
+    text: The application refuses to start without the session secret, the database or the site address, refuses a short secret and a proxy setting that trusts every address, and defaults to the safe values.
+    tests:
+      - kind: unit
+        plan: readConfig with each value missing or unsafe.
+    evidence: [test]
+  - id: AC3
+    text: Test-only routes are off unless the setting is exactly `on`.
+    tests:
+      - kind: unit
+        plan: readConfig with variants of the switch.
+    evidence: [test]
+  - id: AC4
+    text: Every response the Express layer gives in front of the pages (the slash redirect, static files, a missing asset, an error raised before the pages) carries the security headers, with a new script nonce each time.
+    tests:
+      - kind: integration
+        plan: supertest against createApp with a static folder, and the header and error handlers around a failing middleware.
+    evidence: [test]
+  - id: AC5
+    text: The project's lint rules refuse client-side navigation and forms without reloadDocument in pages (A31), pg outside the data-access layer (A32), reading the environment outside the configuration module however it is reached (A35), and pages importing the data-access layer or a non-server module from server/ (A37).
+    tests:
+      - kind: unit
+        plan: ESLint's API on snippets placed at page and server paths.
+    evidence: [test]
+out_of_scope:
+  - Every feature of the build scope: each comes in its own work item.

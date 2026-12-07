@@ -1,0 +1,45 @@
+// The server build's entry (vite.config.ts): the Express middleware that is the same for every request, then React
+// Router's handler. Bundled with the pages, so there is one database pool and one set of context keys.
+import path from "node:path";
+import express from "express";
+import { createRequestHandler } from "@react-router/express";
+import { RouterContextProvider } from "react-router";
+import { nonceContext, sessionContext } from "../app/context";
+import { config } from "./config/config.server";
+import { assetNotFound, errorHandler } from "./http/errors.server";
+import { securityHeaders } from "./http/headers.server";
+import { slashRedirect } from "./http/slashes.server";
+import { requestLog } from "./http/requestLog.server";
+import { sessionApi, sessionMiddleware } from "./session/session.server";
+
+export function createApp(opts: { staticDir?: string; devServerConnect?: string } = {}) {
+  const app = express();
+  app.disable("x-powered-by");
+  app.set("trust proxy", config().trustProxy);
+  app.use(securityHeaders({ devServerConnect: opts.devServerConnect }));
+  app.use(requestLog());
+  app.use(slashRedirect());
+  if (opts.staticDir) {
+    app.use("/assets", express.static(path.join(opts.staticDir, "assets"), { immutable: true, maxAge: "1y" }));
+    // A missing asset is a 404 here, not a page request: it never reaches the session or React Router.
+    app.use("/assets", assetNotFound());
+    app.use(express.static(opts.staticDir, { maxAge: "1h", index: false }));
+  }
+  app.use(sessionMiddleware());
+  // React Router last. Express parses no body: React Router reads the request stream itself.
+  app.all(
+    "/{*path}",
+    createRequestHandler({
+      build: () => import("virtual:react-router/server-build"),
+      getLoadContext: (req, res) =>
+        new RouterContextProvider(
+          new Map<unknown, unknown>([
+            [sessionContext, sessionApi(req, res)],
+            [nonceContext, res.locals.cspNonce as string],
+          ]) as never,
+        ),
+    }),
+  );
+  app.use(errorHandler());
+  return app;
+}

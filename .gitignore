@@ -10,3 +10,6 @@ playwright-report/
 !.env.example
 *.log
 .DS_Store
+build/
+.react-router/
+!.env.development
