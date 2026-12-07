@@ -67,8 +67,7 @@ jobs:
       - uses: astral-sh/setup-uv@v6   # the gate tests run the Python gates (ci/check-exception-approvals.py, parity.py)
       - run: npm ci
       - run: npm run typecheck
-      - run: npm run test:ci       # zero tests fails (vitest exits 1 when no test file is found)
-        env: { JUNIT_OUTPUT: "${{ github.workspace }}/reports/backend/junit.xml" }
+      - run: npm test              # zero tests fails (vitest exits 1 when no test file is found)
 
   frontend:
     runs-on: ubuntu-latest

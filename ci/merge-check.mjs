@@ -29,6 +29,24 @@ export const isGate = (f) => GATES.some((g) => g.test(f));
 export const needsReviewerApproval = (files) => files.some((f) => isGate(f) || REVIEWED_LISTS.includes(f));
 /** Rule 6: what a gate change changes beside its gates and their companions. */
 export const besideGates = (files) => files.filter((f) => !isGate(f) && !COMPANIONS.some((c) => c.test(f)));
+/** Rule 1: the checks that must have passed on the head commit. */
+export const REQUIRED_CHECKS = ['backend', 'frontend', 'lint', 'e2e', 'parity', 'design-changes'];
+/** Rule 1, over the head's check runs: the latest run of each name; why it may not merge (empty when it may). */
+export function checkRunProblems(runs, head) {
+  const latest = new Map();
+  for (const r of runs) if (!latest.has(r.name) || latest.get(r.name).id < r.id) latest.set(r.name, r);
+  const why = [];
+  for (const r of latest.values()) {
+    if (r.status !== 'completed') why.push(`${r.name}: still ${r.status}`);
+    else if (!['success', 'skipped', 'neutral'].includes(r.conclusion)) why.push(`${r.name}: ${r.conclusion}`);
+  }
+  for (const name of REQUIRED_CHECKS) {
+    const r = latest.get(name);
+    if (!r) why.push(`${name}: no run on the head commit ${head.slice(0, 7)} (required)`);
+    else if (r.status === 'completed' && r.conclusion !== 'success') why.push(`${name}: ${r.conclusion} (required)`);
+  }
+  return { latest, why };
+}
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
   const pr = process.argv[2];
@@ -47,18 +65,9 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
 
   // 1
   const runs = api(`repos/${repo}/commits/${head}/check-runs?per_page=100`);
-  const latest = new Map();
-  for (const r of runs) if (!latest.has(r.name) || latest.get(r.name).id < r.id) latest.set(r.name, r);
-  for (const r of latest.values()) {
-    if (r.status !== 'completed') why.push(`${r.name}: still ${r.status}`);
-    else if (!['success', 'skipped', 'neutral'].includes(r.conclusion)) why.push(`${r.name}: ${r.conclusion}`);
-  }
-  const required = ['backend', 'frontend', 'lint', 'e2e', 'parity', 'design-changes'];
-  for (const name of required) {
-    const r = latest.get(name);
-    if (!r) why.push(`${name}: no run on the head commit ${head.slice(0, 7)} (required)`);
-    else if (r.status === 'completed' && r.conclusion !== 'success') why.push(`${name}: ${r.conclusion} (required)`);
-  }
+  const rule1 = checkRunProblems(runs, head);
+  const latest = rule1.latest;
+  why.push(...rule1.why);
   // 2
   const legacyRuns = [...latest.values()].filter((r) => r.name.startsWith('parity-legacy'));
   const legacyGreen = legacyRuns.length > 0 && legacyRuns.every((r) => r.conclusion === 'success');
