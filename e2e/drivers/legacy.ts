@@ -5,12 +5,10 @@ import { WebDriver } from "./web";
 export class LegacyDriver extends WebDriver {
   constructor(page: Page, mailURL: string) {
     super(page, mailURL, {
-      regions: { header: "#top", userBox: "#top .userbox", siteName: "#top a.sitename", main: "#main", footer: "#footer" },
+      regions: { userBox: "#top .userbox", siteName: "#top a.sitename", main: "#main", footer: "#footer" },
       bookingAddress: (number) => `/signup.php?id=${encodeURIComponent(number)}`,
       signInAddress: (destination) => `/login.php?next=${encodeURIComponent(destination)}`,
-      // --- added for e02e04 ---
       cancelAddress: (reference) => `/cancel.php?id=${encodeURIComponent(reference)}`,
-      // --- added for e01 ---
       signInAddressWithDestinationList: (destination) => `/login.php?next[]=${encodeURIComponent(destination)}`,
     });
   }

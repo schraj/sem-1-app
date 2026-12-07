@@ -92,7 +92,8 @@ Router 8 in framework mode (DR-02; spike S4 checked 7.18 and 8.5), hosted in Exp
 server/              everything that runs only on the server; every module the pages import ends in .server.ts,
                      so the build fails if a page pulls one into the browser
   main.ts            starts Express: the middleware below, then React Router's request handler
-  config/            reads and validates the environment once at start (the only reader of process.env)
+  config/            reads and validates the environment once at start (the only reader of process.env), and the
+                     messages written at start: the origin forms must come from (A8), the cookie warning (A6)
   db/                pg pool, type parsers, withTransaction, one repository module per table the application owns
                      (accounts, seminars, signups, settings; the session and limiter tables belong to their libraries)
   time/              Luxon wrapper and the application clock (the only importer of Luxon)
@@ -104,7 +105,8 @@ server/              everything that runs only on the server; every module the p
   cancel/            token generation, lookup and cancelling
   http/              Express middleware: security headers and the per-request nonce, slash redirect, request log,
                      cross-site check of every form submission (before React Router's own origin check), session
-                     (express-session) and the session API handed to React Router, static files, health
+                     (express-session) and the session API handed to React Router, the redirect whose Location is
+                     sent exactly as given (A7), static files, health
   testSupport/       test-only routes (mounted only when switched on)
 app/                 the React Router application: pages only
   root.tsx           the whole document: head, header (signed-in box), main, footer; the error boundary; the root
@@ -137,7 +139,7 @@ Boundaries:
 - **Pages hold no rules and no data access.** Components render what their loader or action returned; the same data
   is rendered on the server and hydrated in the browser.
 - **Express does what is the same for every request** (DR-04): headers, nonce, slash redirect, request log, cross-site
-  check, session, static files, health and test routes. Loaders and actions reach the session only through the session API in React
+  check, session, the redirect Location sent as given, static files, health and test routes. Loaders and actions reach the session only through the session API in React
   Router's load context (current account, sign in with a new session id, sign out).
 - **Time lives in `time/`; SQL in `db/`; mail in `mail/`; the environment in `config/`.**
 - **The e2e suite** sees each application only through a browser and the mail catcher (and, on the new application,

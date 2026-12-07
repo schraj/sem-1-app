@@ -119,7 +119,26 @@ Status-line updates that change no statement (PR #142) are not design changes an
   the approved A21 lacked, weakens nothing, and relates the query limit to DR-06's figure instead of repeating it).
 - **Second reviewer's class:** second reviewer unavailable: Codex usage limit (`docs/second-reviewer-log.md`).
 
-## 7. Sign-out without a domain function; proxy ranges; the limiter's clean-up (commit `4c533a7`)
+## 7. Section 4: the redirect Location and the start-up messages (commit `e6ba8c5`)
+
+- **Sections changed:** §4 (the `config/` and `http/` lines of the layout, and the boundary "Express does what is the
+  same for every request").
+- **What was approved, quoted:** §4: "`config/` reads and validates the environment once at start (the only reader of
+  process.env)"; "`http/` Express middleware: security headers and the per-request nonce, slash redirect, request
+  log, cross-site check of every form submission (before React Router's own origin check), session (express-session)
+  and the session API handed to React Router, static files, health"; "Express does what is the same for every
+  request (DR-04): headers, nonce, slash redirect, request log, cross-site check, session, static files, health and
+  test routes."
+- **What is now:** §4 also names the middleware that sends a redirect's Location exactly as given
+  (`server/http/redirectLocation.server.ts:1-4`, mounted in `server/app.ts`), built for A7 and S-01.01.11 in W3, and
+  the start-up messages in `config/` (`server/config/startup.server.ts`, printed by both branches of
+  `server/main.ts`): the origin A8 says is logged, and the warning A6 asks for. No statement changes; A6, A7 and A8
+  are as approved.
+- **Why, and who found it:** the reviewer's economy and fidelity review, finding 6.7 (the middleware is built but §4
+  does not list it); the start-up messages are the fix for the audit's departures D4 (A6) and D5 (A8).
+- **Reviewer's class:** `same` (schraj-agentic-reviewer, PR #167 review 6220342784: the entry adds to §4 two mechanisms already built for A6, A7 and A8; no statement, commitment or decision record changes, and nothing protected or tested is lost).
+
+## 8. Sign-out without a domain function; proxy ranges; the limiter's clean-up (commit `4c533a7`)
 
 - **Sections changed:** §4 (Boundaries: the list of domain functions), §6.3 (`TRUST_PROXY` row), DR-10 (change log
   only).
@@ -145,5 +164,5 @@ Status-line updates that change no statement (PR #142) are not design changes an
     `test/integration/sign-in-limit.test.ts` ("[A19] what the limit keeps").
 - **Why, and who found it:** the reviewer's audit at `fc32d23` (`docs/design-audit-claude.md`, D3, D7, D11) and the
   economy review (`docs/economy-fidelity-claude.md`, 4.1; ledger sem1-7gf).
-- **Reviewer's class:** pending.
+- **Reviewer's class:** `stronger` (schraj-agentic-reviewer, PR #168 review 6220388202: §4 only changes the list of domain functions with A5 and A37 holding; §6.3 refuses strictly more TRUST_PROXY settings; DR-10's library clean-up is replaced by a deletion that removes everything the library's did and more).
 - **Second reviewer's class:** second reviewer unavailable: Codex usage limit (`docs/second-reviewer-log.md`).

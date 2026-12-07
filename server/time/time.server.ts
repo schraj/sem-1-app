@@ -59,6 +59,8 @@ export function plusSeconds(moment: Date, seconds: number): Date {
   return new Date(moment.getTime() + seconds * 1000);
 }
 
+// The names are written out rather than taken from Luxon's toFormat: its names come from the runtime's locale data,
+// which differs between Node builds (some shorten September to "Sept"), and the pages must match PHP's English names.
 const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
