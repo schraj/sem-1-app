@@ -1,6 +1,5 @@
 // Where a successful sign-in goes (A7, DR-11): read as legacy reads `next` (login.php:6 at cd6344d, PHP's $_REQUEST
 // with the cookie first), and followed only when it stays inside the application (B-01 and B-02 fixed).
-import { parseCookie } from "cookie";
 
 /** What the form carries when no destination is given: the list. */
 export const DEFAULT_DESTINATION = "/";
@@ -9,11 +8,6 @@ export const DEFAULT_DESTINATION = "/";
 const LIST = Symbol("list");
 type Read = string | typeof LIST | undefined;
 
-function fromCookie(request: Request): Read {
-  const header = request.headers.get("cookie");
-  return header ? parseCookie(header).next : undefined;
-}
-
 function fromParams(params: URLSearchParams | FormData): Read {
   const value = params.get("next");
   if (typeof value === "string") return value;
@@ -21,15 +15,22 @@ function fromParams(params: URLSearchParams | FormData): Read {
   return undefined;
 }
 
+/** Where a destination can be read from: the `next` cookie's value, the address's parameters and the submitted form. */
+export interface DestinationSources {
+  nextCookie: string | undefined;
+  query: URLSearchParams;
+  form?: FormData;
+}
+
 /** The destination the sign-in form carries: from the cookie, else the address; a list carries nothing (S-01.01.11). */
-export function destinationForForm(request: Request): string {
-  const read = fromCookie(request) ?? fromParams(new URL(request.url).searchParams) ?? DEFAULT_DESTINATION;
+export function destinationForForm({ nextCookie, query }: DestinationSources): string {
+  const read = nextCookie ?? fromParams(query) ?? DEFAULT_DESTINATION;
   return read === LIST ? "" : read;
 }
 
 /** The destination of a submitted sign-in: from the cookie, else the form, else the address. */
-export function destinationOfAttempt(request: Request, form: FormData): string {
-  const read = fromCookie(request) ?? fromParams(form) ?? fromParams(new URL(request.url).searchParams) ?? DEFAULT_DESTINATION;
+export function destinationOfAttempt({ nextCookie, query, form }: DestinationSources): string {
+  const read = nextCookie ?? (form && fromParams(form)) ?? fromParams(query) ?? DEFAULT_DESTINATION;
   return read === LIST ? "Array" : read;
 }
 
@@ -51,9 +52,8 @@ export function safeDestination(destination: string): string {
 
 /**
  * The sign-in address that brings a person back to the address they asked for (A1; legacy's require_login(),
- * includes/common.php:36-41 at cd6344d): the path and query of the request, form-encoded as the destination.
+ * includes/common.php:36-41 at cd6344d): that path and query, form-encoded as the destination.
  */
-export function signInAddressFor(requestUrl: string): string {
-  const { pathname, search } = new URL(requestUrl);
-  return `/sign-in?${new URLSearchParams({ next: pathname + search }).toString()}`;
+export function signInAddressFor(address: string): string {
+  return `/sign-in?${new URLSearchParams({ next: address }).toString()}`;
 }

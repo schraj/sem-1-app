@@ -26,6 +26,23 @@ describe("configuration", () => {
     expect(readConfig({ ...valid, TRUST_PROXY: "1" }).trustProxy).toBe(1);
   });
 
+  it("[A15] [A4] refuses proxy ranges that would trust any forwarded address, alone or together", () => {
+    for (const v of [
+      "0.0.0.0/0", "::/0", "0.0.0.0/1,128.0.0.0/1", "::/1,8000::/1", "10.0.0.0/7", "2001::/31", "::ffff:0:0/96",
+      "::ffff:0.0.0.0/100", "10.0.0.0/255.0.0.0", "all", "10.0.0.1,true", "10.0.0.256", "0x7f000001",
+    ]) {
+      expect(() => readConfig({ ...valid, TRUST_PROXY: v }), v).toThrow(ConfigError);
+    }
+    const all = Array.from({ length: 256 }, (_, i) => `${i}.0.0.0/8`).join(",");
+    expect(() => readConfig({ ...valid, TRUST_PROXY: all }), "every /8").toThrow(ConfigError);
+  });
+
+  it("[A15] [A4] accepts a hop count, the proxies' addresses, narrow ranges and the named sets", () => {
+    for (const v of ["10.0.0.1", "10.0.0.0/8", "2001:db8::/32", "::1", "loopback", "loopback, uniquelocal,linklocal", "10.0.0.1, 192.168.0.0/16", "::ffff:10.0.0.0/104"]) {
+      expect(readConfig({ ...valid, TRUST_PROXY: v }).trustProxy, v).toEqual(v.split(",").map((s) => s.trim()));
+    }
+  });
+
   it("[A15] [A16] [QR-16] [QR-18] defaults to the safe values", () => {
     const c = readConfig(valid);
     expect(c.smtp.requireTls).toBe(true);

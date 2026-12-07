@@ -3,6 +3,9 @@ import { describe, expect, it } from "vitest";
 import { addressKey } from "../../server/auth/addressLimit.server";
 import { destinationForForm, destinationOfAttempt, safeDestination } from "../../server/auth/destination.server";
 import { normaliseEmail } from "../../server/auth/signIn.server";
+import { bookingRedirect } from "../../server/auth/access.server";
+import { phpTrim } from "../../server/text.server";
+import { nextCookie, pageAddress } from "../../app/requestValues";
 
 describe("[A2] the typed address", () => {
   it("[A2] [S-01.01.01] is trimmed of the characters legacy trims and its ASCII letters lower-cased, nothing else", () => {
@@ -31,7 +34,11 @@ describe("[A7] the destination after sign-in", () => {
     expect(safeDestination("")).toBe("");
   });
 
-  const req = (url: string, cookie?: string) => new Request(`http://localhost:3000${url}`, { headers: cookie ? { cookie } : {} });
+  // What the sign-in page reads from a request (app/requestValues.ts): the `next` cookie and the address's parameters.
+  const req = (url: string, cookie?: string) => {
+    const request = new Request(`http://localhost:3000${url}`, { headers: cookie ? { cookie } : {} });
+    return { nextCookie: nextCookie(request), query: new URL(request.url).searchParams };
+  };
   const form = (pairs: Array<[string, string]>) => {
     const f = new FormData();
     for (const [k, v] of pairs) f.append(k, v);
@@ -39,11 +46,11 @@ describe("[A7] the destination after sign-in", () => {
   };
 
   it("[A7] reads the destination from the cookie named next, else the form, else the address, else the list", () => {
-    expect(destinationOfAttempt(req("/sign-in?next=%2Fa", "next=%2Fc"), form([["next", "/b"]]))).toBe("/c");
-    expect(destinationOfAttempt(req("/sign-in?next=%2Fa"), form([["next", "/b"]]))).toBe("/b");
-    expect(destinationOfAttempt(req("/sign-in?next=%2Fa"), form([["next", ""]]))).toBe("");
-    expect(destinationOfAttempt(req("/sign-in?next=%2Fa"), form([]))).toBe("/a");
-    expect(destinationOfAttempt(req("/sign-in"), form([]))).toBe("/");
+    expect(destinationOfAttempt({ ...req("/sign-in?next=%2Fa", "next=%2Fc"), form: form([["next", "/b"]]) })).toBe("/c");
+    expect(destinationOfAttempt({ ...req("/sign-in?next=%2Fa"), form: form([["next", "/b"]]) })).toBe("/b");
+    expect(destinationOfAttempt({ ...req("/sign-in?next=%2Fa"), form: form([["next", ""]]) })).toBe("");
+    expect(destinationOfAttempt({ ...req("/sign-in?next=%2Fa"), form: form([]) })).toBe("/a");
+    expect(destinationOfAttempt({ ...req("/sign-in"), form: form([]) })).toBe("/");
     expect(destinationForForm(req("/sign-in?next=%2Fa", "other=1; next=%2Fc"))).toBe("/c");
     expect(destinationForForm(req("/sign-in?next=%2Fa"))).toBe("/a");
     expect(destinationForForm(req("/sign-in?next="))).toBe("");
@@ -51,9 +58,9 @@ describe("[A7] the destination after sign-in", () => {
   });
 
   it("[A7] [S-01.01.11] reads a destination sent as a list as Array when signing in, and as nothing on the form", () => {
-    expect(destinationOfAttempt(req("/sign-in"), form([["next[]", "/b"]]))).toBe("Array");
-    expect(destinationOfAttempt(req("/sign-in?next[]=%2Fa"), form([]))).toBe("Array");
-    expect(destinationOfAttempt(req("/sign-in?next%5Bx%5D=%2Fa"), form([]))).toBe("Array");
+    expect(destinationOfAttempt({ ...req("/sign-in"), form: form([["next[]", "/b"]]) })).toBe("Array");
+    expect(destinationOfAttempt({ ...req("/sign-in?next[]=%2Fa"), form: form([]) })).toBe("Array");
+    expect(destinationOfAttempt({ ...req("/sign-in?next%5Bx%5D=%2Fa"), form: form([]) })).toBe("Array");
     expect(destinationForForm(req("/sign-in?next[]=%2Fa"))).toBe("");
   });
 });
@@ -72,5 +79,38 @@ describe("[A4] the key a client address is counted under", () => {
     expect(addressKey("2001:db8:1:3::9")).not.toBe(addressKey("2001:db8:1:2::9"));
     expect(addressKey("::1")).toBe("0000:0000:0000:0000::/64");
     expect(addressKey("fe80::1%en0")).toBe("fe80:0000:0000:0000::/64");
+  });
+});
+
+describe("[A1] [A37] who may ask for booking", () => {
+  it("[A1] sends a visitor without a session to sign in, back to the address asked for, before anything else", () => {
+    for (const [address, submissionsOnly, method] of [["/seminars/3", false, "GET"], ["/seminars/3?x=1", false, "GET"], ["/bookings", true, "POST"], ["/bookings", true, "GET"]] as const) {
+      expect(bookingRedirect({ signedIn: false, address, method, submissionsOnly }), address).toBe(`/sign-in?next=${encodeURIComponent(address)}`);
+    }
+  });
+
+  it("[A1] [S-01.03.03] answers a signed-in member, except that asking for the submission address leads to the list", () => {
+    expect(bookingRedirect({ signedIn: true, address: "/seminars/3", method: "GET", submissionsOnly: false })).toBeNull();
+    expect(bookingRedirect({ signedIn: true, address: "/bookings", method: "POST", submissionsOnly: true })).toBeNull();
+    expect(bookingRedirect({ signedIn: true, address: "/bookings", method: "GET", submissionsOnly: true })).toBe("/");
+    expect(bookingRedirect({ signedIn: true, address: "/bookings", method: "HEAD", submissionsOnly: true })).toBe("/");
+  });
+
+  it("[A1] reads a page's data request as the page's own address", () => {
+    const at = (url: string) => pageAddress(new Request(`http://localhost:3000${url}`));
+    expect(at("/seminars/1.data")).toBe("/seminars/1");
+    expect(at("/seminars/1.data?_routes=routes%2Fseminar")).toBe("/seminars/1");
+    expect(at("/seminars/1.data?a=1&_routes=routes%2Fseminar&b=%2F")).toBe("/seminars/1?a=1&b=%2F");
+    expect(at("/_root.data")).toBe("/");
+    expect(at("/bookings.data")).toBe("/bookings");
+    expect(at("/seminars/1?_routes=x&a=b+c")).toBe("/seminars/1?_routes=x&a=b+c"); // a page request is read as sent
+  });
+});
+
+describe("[A2] [A13] [A36] PHP's trim, defined once", () => {
+  it("[A36] removes the characters PHP's trim() removes at either end, and nothing else", () => {
+    expect(phpTrim(" \t\n\r\0\u000bx y\u000b\0\r\n\t ")).toBe("x y");
+    expect(phpTrim("\u00a0x\u00a0")).toBe("\u00a0x\u00a0");
+    expect(phpTrim("\fx")).toBe("\fx");
   });
 });

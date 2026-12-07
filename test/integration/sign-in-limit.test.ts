@@ -4,6 +4,8 @@ import type { AddressInfo } from "node:net";
 import request from "supertest";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { startApp, type TestApp } from "../support/app";
+import { SIGN_IN_LIMIT_PRUNE_SECONDS } from "../../server/auth/addressLimit.server";
+import { SESSION_PRUNE_SECONDS } from "../../server/session/session.server";
 import { addAccount, attempt, FAILED } from "../support/signIn";
 
 let t: TestApp;
@@ -59,6 +61,18 @@ describe("[A4] [QR-14] the limit per client address", () => {
     expect(lines.join("\n")).not.toContain("sem-1-w3-limit");
   });
 
+  it("[A4] logs the block once, not on each refusal while it lasts", async () => {
+    const lines: string[] = [];
+    const spy = vi.spyOn(console, "log").mockImplementation((...a: unknown[]) => void lines.push(a.join(" ")));
+    try {
+      for (let i = 0; i < 3; i++) await wrong();
+      for (let i = 0; i < 4; i++) expect((await (i % 2 ? wrong() : right())).text).toContain(FAILED);
+    } finally {
+      spy.mockRestore();
+    }
+    expect(lines.filter((l) => l.startsWith("sign-in refused: address blocked"))).toHaveLength(1);
+  });
+
   it("[A4] counts simultaneous failures without exceeding the limit", async () => {
     const results = await Promise.all(Array.from({ length: 10 }, () => wrong()));
     expect(results.every((r) => r.status === 200 && r.text.includes(FAILED))).toBe(true);
@@ -84,6 +98,7 @@ describe("[A4] [QR-14] the limit per client address", () => {
       for (let i = 0; i < 3; i++) await post("127.0.0.1", "wrong");
       expect(await post("127.0.0.1", "limit-pass")).toBe(200);
       expect(await post("::1", "limit-pass")).toBe(302);
+      expect(await post("::1", "wrong")).toBe(200);
       const keys = (await t.db.sql.query("SELECT key FROM sign_in_limits ORDER BY key")).rows.map((r) => r.key as string);
       expect(keys.some((k) => k.endsWith("127.0.0.1"))).toBe(true);
       expect(keys.some((k) => k.endsWith("0000:0000:0000:0000::/64"))).toBe(true);
@@ -102,5 +117,30 @@ describe("[A4] [QR-14] the limit per client address", () => {
     } finally {
       await t.db.sql.query("ALTER TABLE sign_in_limits_away RENAME TO sign_in_limits");
     }
+  });
+});
+
+describe("[A19] what the limit keeps", () => {
+  const rows = async () => (await t.db.sql.query("SELECT key, points FROM sign_in_limits ORDER BY key")).rows as Array<{ key: string; points: number }>;
+
+  it("[A19] keeps nothing for an address whose sign-ins succeed", async () => {
+    expect((await right()).status).toBe(302);
+    expect(await rows()).toEqual([]);
+    await wrong();
+    expect((await right()).status).toBe(302);
+    expect((await rows()).map((r) => r.points)).toEqual([1]); // a failure in the window is kept, and only that
+  });
+
+  it("[A19] removes a count once its window or block has ended, and keeps the counts still running", async () => {
+    await wrong();
+    await t.db.sql.query("INSERT INTO sign_in_limits (key, points, expire) VALUES ('sem-1-g1-ended', 2, $1)", [Date.now() - 1000]);
+    const { pruneSignInLimits } = await t.load<typeof import("../../server/auth/addressLimit.server")>("./server/auth/addressLimit.server.ts");
+    await pruneSignInLimits();
+    expect((await rows()).map((r) => r.key)).toEqual([expect.stringMatching(/127\.0\.0\.1$/)]);
+  });
+
+  it("[A19] prunes ended counts and ended sessions every minute", () => {
+    expect(SIGN_IN_LIMIT_PRUNE_SECONDS).toBeLessThanOrEqual(60);
+    expect(SESSION_PRUNE_SECONDS).toBeLessThanOrEqual(60);
   });
 });

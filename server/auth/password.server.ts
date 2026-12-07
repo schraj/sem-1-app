@@ -9,13 +9,27 @@ export function hashPassword(password: string): Promise<string> {
 }
 
 /**
+ * Verified when an attempt has no hash of its own to check against (unknown address, locked account, a stored value
+ * that is not a readable hash), so that every failure takes the time of one verification (A2). No password matches it.
+ */
+const STAND_IN_HASH = "$argon2id$v=19$m=19456,t=2,p=1$2Biyd5A+dQ2/eM5fKbATjg$rd8yOvwdzfNkki5O8AkFINjrruneu3EuC1EuZ2pbycg";
+
+/** Takes the time of one verification and matches nothing (A2). */
+export async function verifyAgainstStandIn(password: string): Promise<false> {
+  await argon2.verify(STAND_IN_HASH, password);
+  return false;
+}
+
+/**
  * Whether the password, exactly as typed, matches the stored hash. A stored value that is not a readable hash (an
- * account inserted by SQL before its password was set) matches nothing.
+ * account inserted by SQL before its password was set) matches nothing, after the same work as any other failure.
  */
 export async function verifyPassword(storedHash: string, password: string): Promise<boolean> {
+  let readable: Promise<boolean>;
   try {
-    return await argon2.verify(storedHash, password);
+    readable = argon2.verify(storedHash, password);
   } catch {
-    return false;
+    return verifyAgainstStandIn(password);
   }
+  return readable.catch(() => verifyAgainstStandIn(password));
 }

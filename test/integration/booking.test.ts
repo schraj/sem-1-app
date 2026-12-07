@@ -106,10 +106,17 @@ describe("[A1] [S-03.01.01] booking needs a signed-in member of staff", () => {
 
   it("[A1] refuses the data requests alike, with the page's own address as the destination", async () => {
     await seminar();
-    for (const [method, path, next] of [["get", "/seminars/1.data", "/seminars/1"], ["post", "/bookings.data", "/bookings"]] as const) {
+    for (const [method, path, next] of [
+      ["get", "/seminars/1.data", "/seminars/1"],
+      ["get", "/seminars/1.data?_routes=routes%2Fseminar", "/seminars/1"],
+      ["post", "/bookings.data", "/bookings"],
+      ["post", "/bookings.data?_routes=routes%2Fbookings", "/bookings"],
+    ] as const) {
       const res = await request(t.app)[method](path).type("form").send({ seminar: "1" });
       expect(res.status, path).not.toBe(200);
-      expect(JSON.stringify([res.headers, res.text]), path).toContain(`/sign-in?next=${encodeURIComponent(next)}`);
+      // The redirect's whole target, wherever React Router's data answer carries it.
+      const targets = [res.headers.location, res.headers["x-remix-redirect"], ...(res.text.match(/"\/sign-in\?[^"]*"/g) ?? []).map((s) => JSON.parse(s) as string)].filter(Boolean);
+      expect(targets, path).toEqual([`/sign-in?next=${encodeURIComponent(next)}`]);
     }
     expect(await rows()).toEqual([]);
     expect(relay.received).toEqual([]);
