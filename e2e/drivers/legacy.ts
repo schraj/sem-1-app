@@ -10,6 +10,8 @@ export class LegacyDriver extends WebDriver {
       signInAddress: (destination) => `/login.php?next=${encodeURIComponent(destination)}`,
       // --- added for e02e04 ---
       cancelAddress: (reference) => `/cancel.php?id=${encodeURIComponent(reference)}`,
+      // --- added for e01 ---
+      signInAddressWithDestinationList: (destination) => `/login.php?next[]=${encodeURIComponent(destination)}`,
     });
   }
 }

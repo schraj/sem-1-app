@@ -13,6 +13,8 @@ export class NewDriver extends WebDriver {
       signInAddress: (destination) => `/sign-in?next=${encodeURIComponent(destination)}`,
       // --- added for e02e04 ---
       cancelAddress: (reference) => `/cancel?token=${encodeURIComponent(reference)}`,
+      // --- added for e01 ---
+      signInAddressWithDestinationList: (destination) => `/sign-in?next[]=${encodeURIComponent(destination)}`,
     });
   }
 }

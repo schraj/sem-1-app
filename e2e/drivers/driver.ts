@@ -110,6 +110,28 @@ export interface Driver {
    * text it sends. Used where the point is what the server hands out, which a page reader cannot see (a download).
    */
   fetchAddress(address: string): Promise<Fetched>;
+  // --- added for e01 ---
+  /**
+   * An address on another site that this browser can open: a plain page of the mail catcher, the only other host the
+   * test browser reaches. For destinations that lead off the site and for pages "another site" shows.
+   */
+  addressOnAnotherSite(): string;
+  /** The address the browser's address bar shows now. */
+  readAddress(): Promise<string>;
+  /** Opens the sign-in form at its address carrying a destination sent as a list of one item, as a crafted link would. */
+  openSignInWithDestinationList(destination: string): Promise<void>;
+  /**
+   * Another site's page holds a copy of this site's sign-in form (as reached from "Sign in" at the top of the page) and
+   * submits it with this email address and password; the browser goes wherever the site answers.
+   */
+  signInFromAnotherSite(email: string, password: string): Promise<void>;
+  /** Another site's page holds a link to this site's "Sign out" (as shown at the top of the page now); the person follows it. */
+  signOutFromAnotherSite(): Promise<void>;
+  /**
+   * A page on another site of the same host leaves a cookie named next, holding this destination, for the whole host
+   * (cookies do not keep ports apart); the browser stays on that page.
+   */
+  anotherSiteLeavesDestinationCookie(destination: string): Promise<void>;
 }
 
 /** What the server answered for one address asked for directly: its status and the text of the answer. */
