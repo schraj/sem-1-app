@@ -59,12 +59,15 @@ INSERT INTO seminars (title, seminar_date, start_time, room, capacity, descripti
   VALUES ('Effective Meetings', '2027-02-03', '10:00', 'Library Seminar Room', 20, '');
 UPDATE settings SET value = 'Staff Training' WHERE name = 'site_name';    -- shows on the next page
 UPDATE accounts SET failed_logins = 0 WHERE email = 'jo.bloggs@example.org';  -- clears a lock
-DELETE FROM sign_in_limits WHERE key = 'rlflx:192.0.2.10';  -- clears a blocked address
+DELETE FROM sign_in_limits WHERE key = 'rlflx:192.0.2.10 ' || encode(sha256(convert_to('jo.bloggs@example.org', 'UTF8')), 'hex');  -- clears one account's block from an address
+DELETE FROM sign_in_limits WHERE key LIKE 'rlflx:192.0.2.10 %';  -- clears every block from an address
 ```
 
-A blocked address is named in the log line `sign-in refused: address blocked (192.0.2.10)`; the row's key is that
-address after `rlflx:` (an IPv6 address is blocked by its /64, as the log line gives it). Staff behind one shared
-address are blocked together, so clear it when one person's failures have locked the others out.
+Failed sign-ins are counted per client address and account address together, so one person's failures block only
+that account's sign-in from that address, never a colleague's. A block is named in the log line
+`sign-in refused: address blocked for one account (192.0.2.10)`, which gives the client address and not the email
+(an IPv6 address is counted by its /64, as the log line gives it). The row's key is `rlflx:`, that address, a space,
+and the SHA-256 in hex of the account address as typed, trimmed and lower-cased, as the first line computes it.
 
 Then set the account's password; it is asked for, never typed on the command line:
 

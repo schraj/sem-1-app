@@ -1,24 +1,40 @@
-contract: sem1-2ld
+contract: sem1-6x6
 criteria:
 - id: AC1
   evidence:
-  - test: "test/unit/booking-rules.test.ts::[A10] is not full at capacity - 1 active bookings, and full at the capacity and past it"
-  - test: "test/integration/booking.test.ts::[A10] accepts a booking while the active bookings are below the capacity, up to capacity - 1 before it"
-  - test: "test/integration/booking.test.ts::[A10] refuses once the active bookings have reached the capacity, with the full message, the form again and no mail"
-  - test: "test/integration/booking.test.ts::[A10] does not count cancelled bookings"
-  - test: "e2e/specs/F-03.01-booking.spec.ts::a seminar the list shows as Full refuses a booking with the full message, shows the form again and sends no mail @new-only"
-  - note: >-
-      Five of the rewritten integration tests failed on the unchanged code (5 failed, 38 passed in
-      test/integration/booking.test.ts with the base 8ba5ef0 code) and pass after the change. Legacy's capacity + 1 stays pinned by
-      the @legacy-only specs, proved on legacy three times (sem-1-runlog/legacy-runs.log 2026-12-07T17:51:13Z,
-      17:52:31Z, 17:53:42Z at 2abf035, 64 passed each).
+  - test: "test/integration/sign-in-limit.test.ts::[A4] [QR-14] one account's used-up allowance does not refuse another account's sign-in from the same client address"
+  - test: "test/integration/sign-in-limit.test.ts::[A4] [QR-14] counts the account address as sign-in matches it: another letter case or spaces around it use the same allowance"
+  - test: "test/integration/sign-in-limit.test.ts::[A4] [QR-14] limits an address that belongs to no account like any other: refused once its allowance is used"
+  - test: "test/integration/sign-in-limit.test.ts::[A4] counts simultaneous failures without exceeding the limit"
+  - test: "test/integration/sign-in-limit.test.ts::[A4] logs one line naming the blocked client address, without the email"
+  - test: "test/unit/sign-in-rules.test.ts::[A4] is the client address's key and the account address together, the same for the address as sign-in matches it"
+  - test: "test/unit/sign-in-rules.test.ts::[A4] differs per account and per client address, and holds no email text, whatever its length"
 - id: AC2
   evidence:
-  - test: "test/integration/booking.test.ts::[A10] [QR-10] [S-03.01.12] twelve members booking a seminar of capacity 4 at the same moment take exactly 4 places and get 4 mails"
+  - test: "test/integration/sign-in-connections.test.ts::[A3] [A2] holds no database connection while verifying, for the right password, a wrong one, an unknown address and a locked account"
+  - test: "test/unit/sign-in-verifications.test.ts::[A3] verifies with no transaction open, for every kind of attempt"
+  - test: "test/unit/sign-in-verifications.test.ts::[A3] a lock that began while the password was verified refuses the right password, and counts nothing"
+  - test: "test/unit/sign-in-verifications.test.ts::[A3] a password changed while the old one was verified refuses the attempt and counts nothing"
+  - test: "test/unit/sign-in-verifications.test.ts::[A3] a wrong password counts from the count as re-read under the lock, not as first read"
+  - test: "test/integration/sign-in.test.ts::[A3] a burst of simultaneous wrong passwords on one account counts no more than the maximum and stays locked"
+  - test: "test/integration/sign-in.test.ts::[A3] a burst of simultaneous wrong passwords one short of the lock counts exactly one, and the right password is then refused"
+  - test: "test/integration/sign-in.test.ts::[A3] a burst of the right password and seven wrong ones on an account one short of the lock signs in at most once and ends locked"
+  - test: "test/integration/sign-in-row-lock.test.ts::[A3] a wrong password waiting at the row counts from the count the holder left, not from the count it first read"
+  - test: "test/integration/sign-in-row-lock.test.ts::[A3] the right password waiting at the row is refused when the holder locked the account, and nothing is counted"
+  - test: "test/unit/sign-in-verifications.test.ts::[A2] [A3] makes the same locking read for every attempt that reaches the transaction, unknown and locked accounts included"
+  - note: "The connections test failed first on 94be9af (one connection checked out during the verification) and passes after the change."
 - id: AC3
   evidence:
-  - test: "test/integration/booking.test.ts::[A10] [A22] [S-03.01.10] with the waiting list switched on, a booking on a seminar at capacity stores nothing, sends no mail and shows the error page with status 500"
+  - test: "test/integration/sign-in.test.ts::[A3] [S-01.01.05] the count starts again from zero when the lock ends: four wrong and the right one sign in (D-22)"
+  - test: "test/integration/sign-in.test.ts::[A3] [S-01.01.05] after a lock has ended, the fifth wrong password locks again, and the right one then gets the one message (D-22)"
+  - test: "test/integration/sign-in.test.ts::[A3] a count at the maximum with no time of a wrong password recorded is a lock that has ended (D-22)"
+  - test: "test/unit/sign-in-verifications.test.ts::[A3] after the lock's 15 minutes, a wrong password brings the count to one, not past the maximum"
+  - test: "test/unit/sign-in-verifications.test.ts::[A3] an account whose lock has run out (15 minutes after the last wrong password) is checked again"
+  - test: "test/integration/sign-in.test.ts::[A3] [S-01.01.04] four wrong passwords and the right one sign in; the fifth locks for 15 minutes from that attempt"
+  - test: "test/integration/sign-in-row-lock.test.ts::[A3] twelve simultaneous wrong passwords just after a lock has ended count from zero to exactly the maximum, and the right password is then refused"
+  - test: "test/integration/sign-in-row-lock.test.ts::[A3] the right password among eleven simultaneous wrong ones just after a lock has ended signs in at most once, and the count ends at the maximum"
 - id: AC4
   evidence:
-  - test: "test/integration/booking.test.ts::[A10] checks for a duplicate before the capacity: a member with a place on a full seminar gets the duplicate message"
-  - test: "e2e/specs/F-03.01-booking.spec.ts::on a full seminar, a member who has a place gets the duplicate message, not the full one"
+  - test: "e2e/specs/F-01.01-sign-in.spec.ts::the fifth wrong password since the last sign-in, counted across a sign-out, locks the account; the right password then gets the one message"
+  - test: "e2e/specs/F-01.01-sign-in.spec.ts::a successful sign-in clears the count: four wrong, the right one, four more wrong, and the right one still signs in"
+  - test: "e2e/specs/F-01.01-sign-in.spec.ts::a dozen failed attempts from one browser with addresses of no account each get the one message, and the browser can still sign in"
