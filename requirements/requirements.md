@@ -169,10 +169,10 @@ Acceptance criteria:
 - The destination is followed as given, without any check: an address on another site (https://example.com/x, //evil.example/x) or a javascript: address is used as is (B-01).
 - A destination may also come from a cookie named next, which takes precedence over the one in the address or the form (B-01).
 - A destination containing a line break leaves the person signed in but on an empty page (B-02).
-- An empty destination answers the successful sign-in with a redirect to an empty address, and a destination sent as a list redirects to 'Array' (observed); the person is signed in either way.
+- An empty destination answers the successful sign-in with a redirect to an empty address, which a browser shows as an empty page at the sign-in address; a destination sent as a list in the submitted form redirects to 'Array' (observed with a crafted submission; a list given in the sign-in page's address is not carried into its form, which then holds an empty destination). The person is signed in either way.
 
 Basis: code, system · Confidence: high · Related: B-01, B-02
-Evidence: `login.php:6@cd6344d`; `login.php:35@cd6344d`; `login.php:49@cd6344d`; `records/R-001-legacy-probe-2026-12-07.md item 14`; `records/R-002-sign-in-probe.md items 7, 8`
+Evidence: `login.php:6@cd6344d`; `login.php:35@cd6344d`; `login.php:49@cd6344d`; `records/R-001-legacy-probe-2026-12-07.md item 14`; `records/R-002-sign-in-probe.md items 7, 8`; `records/R-302-empty-and-list-destination.md`
 
 ### F-01.02 Sign out
 
