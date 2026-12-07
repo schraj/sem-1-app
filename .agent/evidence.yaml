@@ -1,26 +1,12 @@
-contract: sem1-dmc
+contract: sem1-gi7
 criteria:
   - id: AC1
     evidence:
-      - test: e2e/specs/F-01.01-sign-in.spec.ts::is headed Sign in and asks for an email address and a hidden password @smoke
+      - test: test/unit/design-change-check.test.ts::passes an entry that names the commit and a section, statement or record
+      - test: test/unit/design-change-check.test.ts::fails a design commit with no entry, even when its message claims an exemption
+      - test: test/unit/design-change-check.test.ts::fails an entry whose sections line names no part (a bare number is not a section)
   - id: AC2
     evidence:
-      - test: test/unit/config.test.ts::[A15] refuses to start without the session secret, the database or the site address
-      - test: test/unit/config.test.ts::[A15] refuses a session secret shorter than DR-05 requires
-      - test: test/unit/config.test.ts::[A15] [A4] refuses a proxy setting that would trust any forwarded address
-      - test: test/unit/config.test.ts::[A15] [A16] defaults to the safe values
-  - id: AC3
-    evidence:
-      - test: test/unit/config.test.ts::[A16] switches the test-only routes on only for exactly `on`
-  - id: AC4
-    evidence:
-      - test: test/integration/headers.test.ts::[A18] carries them on the slash redirect
-      - test: test/integration/headers.test.ts::[A18] carries them on a static file and on a missing asset, which never reaches the pages
-      - test: test/integration/headers.test.ts::[A18] draws a new script nonce for every response
-      - test: test/integration/headers.test.ts::[A18] carries them on an error raised before the pages
-  - id: AC5
-    evidence:
-      - test: test/unit/eslint-rules.test.ts::[A31] refuses client-side navigation and a <Form> without reloadDocument in page code
-      - test: test/unit/eslint-rules.test.ts::[A32] refuses pg outside the data-access layer
-      - test: test/unit/eslint-rules.test.ts::[A35] refuses reading the environment outside the configuration module, however it is reached
-      - test: test/unit/eslint-rules.test.ts::[A37] refuses page code importing the data-access layer or a server module that is not *.server
+      - note: >-
+          `node ci/merge-check.mjs 145` (base has ci.yml) reports no exemption; the catch now returns true only when gh's
+          error says HTTP 404 and otherwise throws, so a rate limit stops the check instead of exempting.
