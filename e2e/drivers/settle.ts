@@ -28,13 +28,3 @@ export async function settle(page: Page, inFlight: () => number) {
   }
   await page.waitForLoadState('load');
 }
-
-/** As settle, counting only the requests `page` starts from now on (for drivers that do not watch the page all along). */
-export async function settleFromNow(page: Page) {
-  let pending = 0;
-  const up = () => { pending++; }, down = () => { pending--; };
-  page.on('request', up); page.on('requestfinished', down); page.on('requestfailed', down);
-  try {
-    await settle(page, () => pending);
-  } finally { page.off('request', up); page.off('requestfinished', down); page.off('requestfailed', down); }
-}
