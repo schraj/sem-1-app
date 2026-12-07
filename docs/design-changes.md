@@ -168,7 +168,7 @@ Status-line updates that change no statement (PR #142) are not design changes an
 - **Reviewer's class:** `stronger` (schraj-agentic-reviewer, PR #168 review 6220388202: §4 only changes the list of domain functions with A5 and A37 holding; §6.3 refuses strictly more TRUST_PROXY settings; DR-10's library clean-up is replaced by a deletion that removes everything the library's did and more).
 - **Second reviewer's class:** second reviewer unavailable: Codex usage limit (`docs/second-reviewer-log.md`).
 
-## 9. No test-only routes: DR-14 replaces DR-12's routes (commits `df6bb06`, `91cfdf3`)
+## 9. No test-only routes: DR-14 replaces DR-12's routes (commits `df6bb06`, `91cfdf3`, `d2ad21f`)
 
 - **Sections changed:** §3 (decisions table: DR-12's row, DR-14 added), §4 (the `testSupport/` line, Express's list,
   the e2e suite's boundary), §6.1 (the `/__test/…` row), §6.3 (the `TEST_ROUTES` row removed), §6.4, §8 (the
@@ -197,6 +197,8 @@ Status-line updates that change no statement (PR #142) are not design changes an
   removal is a gate change, in its own pull request.
   Commit `91cfdf3` merges `main` into this branch: in §4 it keeps both main's redirect-Location line (entry 7) and
   this entry's removal of the test-only routes; it changes nothing else.
+  Commit `d2ad21f` merges `main` again: it renumbers this group's entries after main's entry 8 and changes nothing
+  else.
 - **Why, and who found it:** the reviewer, in the economy and fidelity review of the part (6.1, high; 1.1): the routes
   were never built, the setting switched nothing on, and `e2e/COVERAGE.md` named a route for two criteria that
   integration tests hold. DR-14's Appendix A gives the evidence that no criterion needed a route.
