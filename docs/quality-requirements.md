@@ -46,9 +46,11 @@ says to fix (listed in `docs/differences.md`); **floor** = the operator's floor 
   `Database not available. Please try again later.` and nothing else of the page. Observed:
   `includes/common.php:10-13@cd6344d`. Test: integration test with the database stopped.
 - **QR-06 Mail failure does not undo a booking (legacy).** If the confirmation mail cannot be handed to the relay, the
-  booking stands and the member sees the same confirmation as when the mail is sent; nothing is retried. Observed from
-  the code: `signup.php:61,75@cd6344d` (the result of `mail()` is ignored). The new application also records the
-  failure in its log (QR-08). Test: integration test with the mail relay unreachable.
+  booking stands; nothing is retried. Observed from the code: `signup.php:61,75@cd6344d` (the result of `mail()` is
+  ignored, and the page always says "A confirmation has been sent to <email>."). The new application also records the
+  failure in its log (QR-08), and its page says "The confirmation could not be sent to <email>." in place of that
+  claim (the owner on #197, D-21). Test: integration tests with the mail relay unreachable, silent and refusing the
+  mail, and with it taking the mail (legacy's wording).
 - **QR-07 Other failures (fix).** Legacy shows no message for any other error (B-19). After the page has begun, it
   answers HTTP 200 with the page cut off where the error happened (R-200). Before any output (the waiting-list insert
   at `signup.php:36-37@cd6344d` runs before the header is included at `:68`), it answers HTTP 500 with an empty body,
