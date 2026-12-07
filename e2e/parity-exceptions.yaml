@@ -115,3 +115,9 @@ exceptions:
     approval: https://github.com/schraj/sem-1-app/pull/161#pullrequestreview-6219011271
     reason: >-
       New behaviour for B-08 (the leading-digit reading): the token is matched whole, so a link with letters added finds no booking and the booking itself is untouched (A11).
+  - test: "specs/F-04.03-every-page.spec.ts :: [S-04.03.04] What every response carries › every page carries a content security policy and forbids framing and content sniffing: the list, the sign-in form, a booking form, the cancel page and an unknown address @new-only"
+    kind: approved-change
+    difference: D-02
+    approval: https://github.com/schraj/sem-1-app/pull/169#pullrequestreview-6220675589
+    reason: >-
+      Floor item (QR-20, A18, B-20): every page of the new application carries a content security policy and forbids framing and content sniffing; legacy sends none of these headers (S-04.03.04 AC3), so the test cannot pass there.

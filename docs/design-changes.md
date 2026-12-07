@@ -139,7 +139,7 @@ Status-line updates that change no statement (PR #142) are not design changes an
 - **Reviewer's class:** `same` (schraj-agentic-reviewer, PR #167 review 6220342784: the entry adds to §4 two mechanisms already built for A6, A7 and A8; no statement, commitment or decision record changes, and nothing protected or tested is lost).
 - **Second reviewer's class:** second reviewer unavailable: Codex usage limit (`docs/second-reviewer-log.md`).
 
-## 8. No test-only routes: DR-14 replaces DR-12's routes (commit `df6bb06`)
+## 8. No test-only routes: DR-14 replaces DR-12's routes (commits `df6bb06`, `91cfdf3`)
 
 - **Sections changed:** §3 (decisions table: DR-12's row, DR-14 added), §4 (the `testSupport/` line, Express's list,
   the e2e suite's boundary), §6.1 (the `/__test/…` row), §6.3 (the `TEST_ROUTES` row removed), §6.4, §8 (the
@@ -166,6 +166,8 @@ Status-line updates that change no statement (PR #142) are not design changes an
   it; it fails when a route is mounted behind the switch), `test/unit/config.test.ts` ("[A16] [QR-16] has no setting
   that switches test-only routes on"). `ci/start-app.sh` still exports `TEST_ROUTES=on`, which nothing reads; its
   removal is a gate change, in its own pull request.
+  Commit `91cfdf3` merges `main` into this branch: in §4 it keeps both main's redirect-Location line (entry 7) and
+  this entry's removal of the test-only routes; it changes nothing else.
 - **Why, and who found it:** the reviewer, in the economy and fidelity review of the part (6.1, high; 1.1): the routes
   were never built, the setting switched nothing on, and `e2e/COVERAGE.md` named a route for two criteria that
   integration tests hold. DR-14's Appendix A gives the evidence that no criterion needed a route.
@@ -203,4 +205,23 @@ Status-line updates that change no statement (PR #142) are not design changes an
 - **Why, and who found it:** the reviewer, in the economy and fidelity review of the part (6.5): neither check had been
   built. Running the A31 check on both applications needs no exception entry and compares like with like.
 - **Reviewer's class:** `stronger` (schraj-agentic-reviewer, PR #169 review 6220675589: the approved single new-only check becomes the same check at the end of every test on both applications, plus a walk of every kind of page; the new-only header check is kept as approved).
+- **Second reviewer's class:** second reviewer unavailable: Codex usage limit (`docs/second-reviewer-log.md`).
+
+## 11. Section 6.1: the plain-text answers given before the pages (commit `eef460b`)
+
+- **Sections changed:** §6.1 (two rows added to the table of addresses).
+- **What was approved, quoted:** §6.1: "| `/assets/…`, `/favicon.ico` | no | React Router's scripts, the stylesheet and the
+  site icon, cacheable | none | QR-23, A30 |" and "| anything else, legacy's `.php` addresses included | no | `404`
+  with a not-found page in the site's layout | | S-04.03.10 |".
+- **What is now:** §6.1 also lists, as built in W7: a `/assets/…` address naming no file answers `404` with the plain
+  text "Not found", before the session and the pages (`server/http/errors.server.ts` `assetNotFound`, mounted in
+  `server/app.ts`); an address rejected before the pages with a client-error status (a malformed percent-encoding)
+  answers that status with the plain text "Not found" or "Bad request", not A22's failure page, with the security
+  headers (`server/http/errors.server.ts` `errorHandler`). Tests: `test/integration/failures.test.ts` ("[A22] a malformed
+  address keeps its client-error status (400), not 500") and
+  `test/integration/headers.test.ts` ("[A18] carries them on a static file and on a missing asset, which never reaches
+  the pages"). No statement changes.
+- **Why, and who found it:** the reviewer's economy and fidelity review, findings 1.2 and 1.3 (low): both answers are
+  built and justified but §6.1 did not mention them; asked for again on PR #169 (review 6220675589).
+- **Reviewer's class:**
 - **Second reviewer's class:** second reviewer unavailable: Codex usage limit (`docs/second-reviewer-log.md`).

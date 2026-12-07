@@ -1,5 +1,5 @@
 // A16, QR-16: the application has no test-only routes (DR-14). Every address under /__test/, read or sent, answers as
-// any unknown address does, whether or not the environment carries the old switch `TEST_ROUTES=on`.
+// any unknown address does and writes nothing, whether or not the environment carries the old switch `TEST_ROUTES=on`.
 import request from "supertest";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { startApp, type TestApp } from "../support/app";
@@ -35,6 +35,10 @@ for (const setting of ["on", undefined] as const) {
         const got = shape(await request(t.app).get(address));
         expect({ ...got, body: got.body.replaceAll(address, "<address>") }, `GET ${address}`).toEqual(unknownGet);
       }
+      const records = async () => (await t.db.sql.query(
+        "SELECT (SELECT count(*) FROM accounts) AS accounts, (SELECT count(*) FROM seminars) AS seminars, (SELECT count(*) FROM signups) AS signups, (SELECT count(*) FROM settings) AS settings",
+      )).rows[0];
+      const before = await records();
       const origin = new URL(process.env.SITE_URL!).origin;
       const unknownPost = await request(t.app).post("/sem-1-g3-no-such-page").set("Origin", origin).type("json")
         .send({ name: "sem-1-g3-account" });
@@ -43,6 +47,8 @@ for (const setting of ["on", undefined] as const) {
         expect(res.status, `POST ${address}`).toBe(unknownPost.status);
         expect(res.status, `POST ${address}`).toBeGreaterThanOrEqual(400);
       }
+      // Sent, they write nothing: no account, seminar, booking or setting appears.
+      expect(await records()).toEqual(before);
     });
   });
 }
