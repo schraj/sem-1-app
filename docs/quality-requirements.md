@@ -49,8 +49,11 @@ says to fix (listed in `docs/differences.md`); **floor** = the operator's floor 
   booking stands and the member sees the same confirmation as when the mail is sent; nothing is retried. Observed from
   the code: `signup.php:61,75@cd6344d` (the result of `mail()` is ignored). The new application also records the
   failure in its log (QR-08). Test: integration test with the mail relay unreachable.
-- **QR-07 Other failures (fix).** Legacy answers any other error with HTTP 200 and a page cut off where the error
-  happened, with no message (R-200, B-19). The new application answers with an error status and a complete page that
+- **QR-07 Other failures (fix).** Legacy shows no message for any other error (B-19). After the page has begun, it
+  answers HTTP 200 with the page cut off where the error happened (R-200). Before any output (the waiting-list insert
+  at `signup.php:36-37@cd6344d` runs before the header is included at `:68`), it answers HTTP 500 with an empty body,
+  because the legacy environment runs PHP with `display_errors = Off` (`php.ini:2` of `schraj/seminars-legacy-env` at
+  `15e3636`; R-301). The new application answers with an error status and a complete page that
   says the request could not be completed. Exact text of a framework error page is not expected to match. Test:
   integration test that forces an unexpected error.
 
