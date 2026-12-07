@@ -1,7 +1,24 @@
-contract: sem1-qyb
+contract: sem1-2ld
 criteria:
 - id: AC1
   evidence:
-  - test: "test/integration/body-limit.test.ts::refuses a body declared larger than the limit on /sign-in, with 413 and no session"
-  - test: "test/integration/body-limit.test.ts::refuses a body sent without a declared length on /cancel, with 411"
-  - test: "test/integration/body-limit.test.ts::still reads an ordinary form"
+  - test: "test/unit/booking-rules.test.ts::[A10] is not full at capacity - 1 active bookings, and full at the capacity and past it"
+  - test: "test/integration/booking.test.ts::[A10] accepts a booking while the active bookings are below the capacity, up to capacity - 1 before it"
+  - test: "test/integration/booking.test.ts::[A10] refuses once the active bookings have reached the capacity, with the full message, the form again and no mail"
+  - test: "test/integration/booking.test.ts::[A10] does not count cancelled bookings"
+  - test: "e2e/specs/F-03.01-booking.spec.ts::a seminar the list shows as Full refuses a booking with the full message, shows the form again and sends no mail @new-only"
+  - note: >-
+      The four rewritten integration tests failed on the unchanged code (5 failed, 38 passed in
+      test/integration/booking.test.ts with the base 8ba5ef0 code) and pass after the change. Legacy's capacity + 1 stays pinned by
+      the @legacy-only specs, proved on legacy three times (sem-1-runlog/legacy-runs.log 2026-12-07T17:51:13Z,
+      17:52:31Z, 17:53:42Z at 2abf035, 64 passed each).
+- id: AC2
+  evidence:
+  - test: "test/integration/booking.test.ts::[A10] [QR-10] [S-03.01.12] twelve members booking a seminar of capacity 4 at the same moment take exactly 4 places and get 4 mails"
+- id: AC3
+  evidence:
+  - test: "test/integration/booking.test.ts::[A10] [A22] [S-03.01.10] with the waiting list switched on, a booking on a seminar at capacity stores nothing, sends no mail and shows the error page with status 500"
+- id: AC4
+  evidence:
+  - test: "test/integration/booking.test.ts::[A10] checks for a duplicate before the capacity: a member with a place on a full seminar gets the duplicate message"
+  - test: "e2e/specs/F-03.01-booking.spec.ts::on a full seminar, a member who has a place gets the duplicate message, not the full one"
