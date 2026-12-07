@@ -99,7 +99,12 @@ export const seededRows = <T extends { title: string }>(rows: T[]): T[] => rows.
 // --- Mails and bookings -------------------------------------------------------------------------------------------
 
 /** The sentence of a confirmation mail that introduces its cancel link. */
-const LINK_INTRO = "If you can no longer come, please cancel so that someone else can have the place:";
+export const LINK_INTRO = "If you can no longer come, please cancel so that someone else can have the place:";
+
+/** The value of a header of the mail as received ("" when it has none). */
+export function header(mail: Mail, name: string): string {
+  return mail.headers.find(([n]) => n === name)?.[1] ?? "";
+}
 
 /** The cancel link of a confirmation mail: the line after the sentence that introduces it. */
 export function cancelLinkIn(mail: Pick<Mail, "body">): string {

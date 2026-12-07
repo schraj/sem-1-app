@@ -45,6 +45,8 @@ export type Mail = {
   body: string;
   /** The header names the message carries, as received (lower-cased), in order. */
   headerNames: string[];
+  /** The headers as received, in order: each name lower-cased, with its value (folded lines joined). */
+  headers: Array<readonly [name: string, value: string]>;
   /** The full message as received. */
   raw: string;
 };
@@ -78,6 +80,13 @@ export interface Driver {
   followLink(text: string): Promise<void>;
   /** Reloads the page once it has finished loading, and accepts re-sending a form if the browser asks. */
   reloadPage(): Promise<void>;
+  /**
+   * Opens an address in a new tab of the same browser, as a person who opens a link a second time, and goes on in that
+   * tab: every later action and reading is in it until returnToFirstTab().
+   */
+  openAddressInAnotherTab(address: string): Promise<void>;
+  /** Goes back to the first tab, showing the page as it was left there (not reloaded). */
+  returnToFirstTab(): Promise<void>;
 
   // --- Signing in and out --------------------------------------------------------------------------------------------
   /** On the sign-in form now shown, types this email address and password and submits. */

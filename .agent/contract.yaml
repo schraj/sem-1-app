@@ -1,46 +1,46 @@
-item: sem1-5bn
-stories: [S-02.01.01, S-01.01.01, S-03.01.04, S-03.03.02]
-title: Part review fix group G5 - the low economy findings no group took (3.4, 4.7, 4.8, 4.11, 4.12, 5.3)
+item: sem1-xpq
+stories: [S-03.03.03]
+title: Part review 9.3, E2E bite checks - a second confirmation from a cancel page opened before cancelling; the bite record
 tier: standard
 tier_reason: >-
-  Stage 9.6 economy and fidelity findings of low severity. Refactors page code in app/ (one way to read form values,
-  one way to write a page title and the document head, the list page no longer derives the site zone), the failure
-  answer's escaper (a maintained library instead of a hand-written one), a test helper, and removes an unused
-  re-export. No page, route, migration, record or statement changes; nothing a user sees through the application's own
-  pages changes.
-design: [A26, A36, A37]
+  Stage 9.3 bite checks of the parity suite (does-not-happen specs, exceptions, driver readers). One spec did not bite
+  on the new application: "confirming a second time, by reloading after cancelling" reaches no second confirmation
+  there, because a reload is a GET (D-17). This adds a test in the same story that sends the second confirmation on
+  both applications, from a copy of the cancel page opened in another tab before cancelling, and the two driver
+  actions it needs (open an address in another tab, return to the first tab). No application code changes; the
+  bite record is docs/bite-checks-e2e.md.
+design: [A12]
 criteria:
   - id: AC1
     text: >-
-      [A36] [A37] Form values are read one way in page code (formText): a field sent as a file reads as empty, as for
-      cancel today, so sign-in, booking and cancel read text fields alike.
+      [A12] [S-03.03.03] On both applications, a cancellation confirmed from a copy of the cancel page opened before
+      the booking was cancelled says the booking could not be found, shows no button, and changes nothing: the places
+      left are as before the booking.
     tests:
-      - kind: unit
-        plan: formText gives the text of a text field, "" for a missing field and "" for a file field.
-      - kind: integration
-        plan: a multipart sign-in whose email is a file shows the form again with an empty email field.
+      - kind: e2e
+        plan: A test in the S-03.03.03 describe of F-03.03 opens the link in two tabs, confirms in the second, then confirms in the first; it fails on the new application when a confirmation cancels a booking already cancelled.
     evidence: [test]
   - id: AC2
     text: >-
-      [A26] [A37] The list's "today" is computed in the domain from the settings: listSeminars takes the settings, and
-      no page derives the site zone.
+      The driver can work in a second tab of the same browser and return to the first as it was left; reading the
+      page, the problems in the browser and the security headers follow the tab in use.
     tests:
-      - kind: integration
-        plan: listSeminars with a zone setting where today differs from UTC lists the seminar of the zone's today; the existing list tests stay green.
+      - kind: e2e
+        plan: The AC1 test uses both actions on both applications; the A31 fixture check runs over both tabs.
     evidence: [test]
   - id: AC3
     text: >-
-      [A36] A page title is written one way (`<page> - <site name>`) for pages, the not-found page and the failure
-      page, and the document head (charset, viewport, the one stylesheet, the icon) is listed once for the layout and
-      the failure page drawn without the router.
+      docs/bite-checks-e2e.md records, for every does-not-happen spec, every exception and every driver reader, what
+      was broken, on which application, and the check that failed, or that it did not bite and what was done.
     tests:
-      - kind: integration
-        plan: the existing failure-page and not-found tests (titles, stylesheet and icon) stay green.
-    evidence: [test]
+      - kind: manual
+        plan: Read the record against the break catalogue and its run logs.
+    evidence: [artifact]
   - id: AC4
     text: >-
-      [A21] With debug on, the error text before the database sentence is still escaped, now by a maintained escaper.
+      Regression: every existing E2E test still passes on the new application, and the changed spec file and the
+      driver change pass on legacy three times.
     tests:
-      - kind: integration
-        plan: the existing A21 debug-escaping test stays green.
+      - kind: e2e
+        plan: The whole new suite locally; F-03.03 on legacy three times and the whole legacy suite once, through the lock.
     evidence: [test]

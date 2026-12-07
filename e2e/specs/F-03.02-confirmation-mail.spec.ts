@@ -1,4 +1,4 @@
-import { test, expect, uniq, accountsFor, SEMINARS, longDate, cancelLinkIn, cancelBookingsMailedAfter } from "../fixtures";
+import { test, expect, uniq, accountsFor, SEMINARS, longDate, cancelLinkIn, cancelBookingsMailedAfter, header, LINK_INTRO } from "../fixtures";
 import type { Driver, Mail, MailMark } from "../fixtures";
 
 // F-03.02 Confirmation mail. Account: Priya (seeded places on Ethics in Fieldwork and Open Access Publishing). Every
@@ -8,15 +8,7 @@ const { priya } = accountsFor["F-03.02"];
 const { copyright } = SEMINARS;
 const COPYRIGHT = copyright.title;
 const SENDER = "Staff Development <staffdev@example.org>";
-const LINK_INTRO = "If you can no longer come, please cancel so that someone else can have the place:";
 const NOT_FOUND = "This booking could not be found, or it has already been cancelled.";
-
-/** The value of a header of the mail as received ("" when it has none). */
-function header(mail: { raw: string }, name: string): string {
-  const head = mail.raw.slice(0, mail.raw.search(/\r?\n\r?\n/)).replace(/\r?\n[ \t]+/g, " ");
-  const line = head.split(/\r?\n/).find((l) => l.slice(0, l.indexOf(":")).trim().toLowerCase() === name);
-  return line ? line.slice(line.indexOf(":") + 1).trim() : "";
-}
 
 /** The one mail of a booking (a setup failure when there is not exactly one). */
 function one(mails: Mail[]): Mail {

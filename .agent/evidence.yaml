@@ -1,21 +1,20 @@
-contract: sem1-5bn
+contract: sem1-xpq
 criteria:
 - id: AC1
   evidence:
-  - test: "test/unit/request-values.test.ts::[A36] [A37] gives a text field's value, empty text for a missing field and for a field sent as a file"
-  - test: "test/integration/sign-in.test.ts::[A36] [A37] an address sent as a file in a multipart form reads as empty: the form again with an empty address field"
-  - note: Both failed first on main (formText missing; the form showed "[object file]"); the page tests of booking and cancel stay green.
+  - test: "e2e/specs/F-03.03-cancel.spec.ts::confirming from a copy of the page opened before cancelling gives the message and changes nothing"
+  - note: >-
+      Fails on the new application when a confirmation may cancel a booking already cancelled (B23d,
+      F-03.03-cancel.spec.ts:284); passes on legacy three times (docs/parity-proofs.md).
 - id: AC2
   evidence:
-  - test: "test/integration/list.test.ts::[A26] [A37] listSeminars takes the settings and finds today in their zone"
-  - test: "test/integration/list.test.ts::[A26] [QR-01] lists from today in the site zone: just after midnight in London (still yesterday in UTC), yesterday's seminar is gone"
-  - test: "test/unit/eslint-rules.test.ts::[A26] [A37] refuses page code importing the time module: the site zone and today are the domain's"
-  - note: The first failed first on main (a zone was expected, the settings were given). The lint test failed before the rule; a page importing server/time now fails lint (shown on app/routes/list.tsx, then removed).
+  - test: "e2e/specs/F-03.03-cancel.spec.ts::confirming from a copy of the page opened before cancelling gives the message and changes nothing"
+  - test: "e2e/specs/F-04.03-every-page.spec.ts::no page shows a script error or a refused resource, and no page's script asks the server for anything: the list, the sign-in form, a failed sign-in, a booking form, a closed booking page, the cancel page and an unknown address"
 - id: AC3
   evidence:
-  - test: "test/integration/failures.test.ts::[A22] [A36] the failure page before the pages and the one inside them show the same title and main part"
-  - test: "test/integration/failures.test.ts::[A25] [S-04.03.10] an address that is no page answers 404 with a whole page in the layout"
-  - test: "test/integration/failures.test.ts::[A30] every page names the one site icon, at the browser's default icon address"
+  - artifact: docs/bite-checks-e2e.md
 - id: AC4
   evidence:
-  - test: "test/integration/failures.test.ts::[A21] [S-04.01.09] the error text is shown as text: markup in it is escaped, never run"
+  - test: "e2e/specs/F-03.02-confirmation-mail.spec.ts::the mail is plain text in UTF-8 and carries no Date, MIME-Version or Content-Transfer-Encoding header"
+  - test: "e2e/specs/F-03.03-cancel.spec.ts::confirming a second time, by reloading after cancelling, gives the message and changes nothing"
+  - artifact: docs/parity-proofs.md
