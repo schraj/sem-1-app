@@ -1,0 +1,5 @@
+stage	build_min	ci_wait_min	review_min	parity_min	other_min
+workspace	2	0	0	0	0
+doc-ingest + kb-bootstrap	~50	0	0	0	0
+requirements (reconcile, story review, quality requirements)	~19	0	0	0	0
+briefing (to the gate)	~9	0	~2	0	~22 (waiting at the briefing gate)
