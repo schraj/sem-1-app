@@ -7,7 +7,7 @@ import type { SeminarDetails } from "../server/booking/booking.server";
 export type BookingView =
   | { kind: "closed"; seminar: SeminarDetails }
   | { kind: "open"; seminar: SeminarDetails; name: string; closeHour: number; message?: string }
-  | { kind: "booked"; seminar: SeminarDetails; email: string };
+  | { kind: "booked"; seminar: SeminarDetails; email: string; mailSent: boolean };
 
 /** The description with its line breaks kept, as PHP's nl2br() shows it. */
 function Description({ text }: { text: string }) {
@@ -42,7 +42,13 @@ export function BookingPage({ view }: { view: BookingView }) {
       {seminar.description !== "" && seminar.description !== "0" && <Description text={seminar.description} />}
       {view.kind === "booked" && (
         <>
-          <p>Thank you, your place is booked. A confirmation has been sent to {view.email}.</p>
+          {/* Legacy says the confirmation was sent whatever happened (B-11); the owner asked that a failed send be said
+              (#197, D-21). */}
+          {view.mailSent ? (
+            <p>Thank you, your place is booked. A confirmation has been sent to {view.email}.</p>
+          ) : (
+            <p>Thank you, your place is booked. The confirmation could not be sent to {view.email}.</p>
+          )}
           <BackToList />
         </>
       )}

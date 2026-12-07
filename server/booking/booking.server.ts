@@ -89,7 +89,8 @@ export type BookingResult =
   | { kind: "unknown" }
   | { kind: "closed"; seminar: SeminarDetails }
   | { kind: "refused"; seminar: SeminarDetails; name: string; closeHour: number; message: string }
-  | { kind: "booked"; seminar: SeminarDetails; email: string };
+  /** `mailSent` is false when the relay did not take the confirmation (A23; the owner on #197, D-21). */
+  | { kind: "booked"; seminar: SeminarDetails; email: string; mailSent: boolean };
 
 type Decision =
   | { kind: "unknown" }
@@ -101,7 +102,9 @@ type Decision =
  * A booking submission by a signed-in account (S-03.01.05 to S-03.01.12). Under the seminar's lock, with "now" read
  * after it is granted: the seminar must exist, booking must not have closed, the account must have no active booking
  * on it, and the seminar must not be full (its active bookings below its capacity). Full with the waiting list switched
- * on, nothing is stored and the request fails (legacy's waiting-list branch writes to a table that does not exist). The confirmation is sent after the booking is committed.
+ * on, nothing is stored and the request fails (legacy's waiting-list branch writes to a table that does not exist). The
+ * confirmation is sent after the booking is committed, and the result tells whether the relay took it; a booking
+ * stands either way (A23).
  */
 export async function book(input: { number: string; accountId: number; dietary: string; settings: Settings }): Promise<BookingResult> {
   const closeHour = config().signupCloseHour;
@@ -143,7 +146,7 @@ export async function book(input: { number: string; accountId: number; dietary: 
       return { kind: "refused", seminar: details(decision.seminar), name: decision.name, closeHour, message: decision.message };
     case "booked": {
       const { seminar, account: booker, token } = decision;
-      await sendConfirmation({
+      const mailSent = await sendConfirmation({
         to: booker.email,
         name: booker.name,
         seminar: { title: seminar.title, date: seminar.seminar_date, time: seminar.start_time, room: seminar.room },
@@ -151,7 +154,7 @@ export async function book(input: { number: string; accountId: number; dietary: 
         token,
         mailFrom: input.settings.mailFrom,
       });
-      return { kind: "booked", seminar: details(seminar), email: booker.email };
+      return { kind: "booked", seminar: details(seminar), email: booker.email, mailSent };
     }
   }
 }

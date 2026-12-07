@@ -63,6 +63,8 @@ const rows = async () => (await t.db.sql.query("SELECT * FROM signups ORDER BY i
 const mainText = (html: string) =>
   (/<main>([\s\S]*)<\/main>/.exec(html)?.[1] ?? "").replace(/<!-- -->/g, "").replace(/<br\/?>|<\/(p|h1|label)>/g, "\n").replace(/<[^>]+>/g, " ").replace(/&#x27;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&").replace(/[ \t]+/g, " ").replace(/ *\n */g, "\n").trim();
 const booked = (email: string) => `Thank you, your place is booked. A confirmation has been sent to ${email}.`;
+/** The page when the relay did not take the confirmation (the owner on #197, D-21). */
+const notSent = (email: string) => `Thank you, your place is booked. The confirmation could not be sent to ${email}.`;
 const DUPLICATE = "You already have a place on this seminar.";
 const FULL = "Sorry, this seminar is full.";
 const CLOSED = "Sign-up for this seminar has closed.";
@@ -565,7 +567,7 @@ describe("[A29] [A17] [S-03.02.01] [S-03.02.02] [S-03.02.03] [S-03.02.05] the co
 });
 
 describe("[A23] [A19] [S-03.02.04] when the mail cannot be sent", () => {
-  it("[A23] [QR-06] keeps the booking and shows the same page when the relay refuses the mail; one log line, nothing retried", async () => {
+  it("[A23] [QR-06] keeps the booking and says the confirmation could not be sent when the relay refuses the mail; one log line, nothing retried", async () => {
     await seminar();
     const agent = await signedIn(members[0]!);
     relay.refuseRecipients(true);
@@ -574,7 +576,8 @@ describe("[A23] [A19] [S-03.02.04] when the mail cannot be sent", () => {
     try {
       const res = await submit(agent, 1, "sem-1-w5-private-note");
       expect(res.status).toBe(200);
-      expect(mainText(res.text)).toContain(booked(members[0]!.email));
+      expect(mainText(res.text)).toContain(notSent(members[0]!.email));
+      expect(mainText(res.text)).not.toContain(booked(members[0]!.email));
       const lines = errors.mock.calls.map((c) => c.join(" "));
       expect(lines.length).toBe(1);
       expect(lines[0]).toMatch(/^confirmation mail not sent: /);
