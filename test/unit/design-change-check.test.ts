@@ -123,4 +123,75 @@ describe("design-change check", () => {
     expect(dropped.status).toBe(1);
     expect(dropped.stderr).toContain("Merge main, keeping ours");
   });
+
+  // With classes required: the class must be the reviewer's, shown on GitHub (finding #186). GitHub's answers come
+  // from a fixture file; each case breaks one rule.
+  const REVIEWER = "reviewer-bot[bot]";
+  const AGENT = "runner-bot[bot]";
+  const review = (login: string, body: string) => ({ user: { login }, state: "APPROVED", body });
+  const FIXTURE = {
+    "repos/o/app/pulls/5/reviews/50": review(REVIEWER, "Design-change entry 1 class: `same`."),
+    "repos/o/app/pulls/6/reviews/60": review(AGENT, "Design-change entry 1 class: `same`."),
+    "repos/o/app/pulls/7/reviews/70": review(REVIEWER, "Design-change entry 1 class: `stronger`."),
+    "repos/other/app/pulls/5/reviews/50": review(REVIEWER, "Design-change entry 1 class: `same`."),
+  };
+  function classed(classLine: string, env: Record<string, string> = {}) {
+    const dir = mkdtempSync(path.join(tmpdir(), "design-class-"));
+    const git = (...a: string[]) => execFileSync("git", a, { cwd: dir, encoding: "utf8" }).trim();
+    git("init", "-q");
+    git("config", "user.email", "test@example.invalid");
+    git("config", "user.name", "test");
+    mkdirSync(path.join(dir, "docs"));
+    writeFileSync(path.join(dir, "docs/design-changes.md"),
+      `# Design changes\n\n## 1. A change (commit \`abc1234\`)\n\n- **Sections changed:** A1\n${classLine}\n- **Second reviewer's class:** unavailable.\n`);
+    writeFileSync(path.join(dir, "fixture.json"), JSON.stringify(FIXTURE));
+    git("add", "-A");
+    git("commit", "-qm", "log");
+    const r = spawnSync("node", [script, "--base", "HEAD", "--head", "HEAD"], {
+      cwd: dir, encoding: "utf8",
+      env: { ...process.env, REQUIRE_CLASSES: "on", GITHUB_REPOSITORY: "o/app", REVIEWER_LOGINS: REVIEWER,
+        AGENT_LOGINS: AGENT, GH_API_FIXTURE: path.join(dir, "fixture.json"), ...env },
+    });
+    return { status: r.status, err: r.stderr };
+  }
+
+  it("passes a class that cites a review by the reviewer whose body gives that class, also across a wrapped line", () => {
+    expect(classed("- **Reviewer's class:** `same` (reviewer, PR #5 review 50: nothing protected changes).").status).toBe(0);
+    expect(classed("- **Reviewer's class:** `same` (reviewer,\n  PR #5 review 50: nothing protected changes).").status).toBe(0);
+  });
+
+  it("fails a pending class, or a class line that is missing", () => {
+    expect(classed("- **Reviewer's class:** pending (the reviewer classes it on this PR)").status).toBe(1);
+    expect(classed("- **Note:** none").status).toBe(1);
+  });
+
+  it("fails a class that cites no review", () => {
+    expect(classed("- **Reviewer's class:** `same` (written by the author)").status).toBe(1);
+  });
+
+  it("fails a class whose review is by a login outside REVIEWER_LOGINS, even one in AGENT_LOGINS", () => {
+    const r = classed("- **Reviewer's class:** `same` (PR #6 review 60)");
+    expect(r.status).toBe(1);
+    expect(r.err).toContain(`is by ${AGENT}`);
+  });
+
+  it("fails a class the cited review does not give", () => {
+    const r = classed("- **Reviewer's class:** `same` (PR #7 review 70)");
+    expect(r.status).toBe(1);
+    expect(r.err).toContain("does not give the class `same`");
+  });
+
+  it("fails a class whose review cannot be read in this repository", () => {
+    expect(classed("- **Reviewer's class:** `same` (PR #5 review 51)").status).toBe(1);
+    expect(classed("- **Reviewer's class:** `same` (PR #5 review 50)", { GITHUB_REPOSITORY: "o/elsewhere" }).status).toBe(1);
+  });
+
+  it("fails every class when REVIEWER_LOGINS is empty or GITHUB_REPOSITORY is not set", () => {
+    expect(classed("- **Reviewer's class:** `same` (PR #5 review 50)", { REVIEWER_LOGINS: "" }).status).toBe(1);
+    expect(classed("- **Reviewer's class:** `same` (PR #5 review 50)", { GITHUB_REPOSITORY: "" }).status).toBe(1);
+  });
+
+  it("does not look classes up when classes are not required", () => {
+    expect(classed("- **Reviewer's class:** pending", { REQUIRE_CLASSES: "" }).status).toBe(0);
+  });
 });

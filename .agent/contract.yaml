@@ -44,7 +44,8 @@ criteria:
     text: >-
       The pipeline wires them: the design-changes job has the token and REVIEWER_LOGINS; the parity job checks the
       allow-list's approvals and passes it to the comparison; the merge check asks for the reviewer's APPROVED review
-      on the head of a pull request that changes the allow-list, as for the exceptions file.
+      on the head of a pull request that changes the allow-list, as for the exceptions file, and lets the allow-list
+      change beside a gate (it is the comparison's own list) while a gate change still carries nothing else.
     tests:
       - kind: unit
         plan: the merge check's file rule exercised on the allow-list path; the workflow read in review.

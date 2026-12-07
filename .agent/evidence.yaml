@@ -1,7 +1,40 @@
-contract: sem1-qyb
+contract: sem1-96w
 criteria:
 - id: AC1
   evidence:
-  - test: "test/integration/body-limit.test.ts::refuses a body declared larger than the limit on /sign-in, with 413 and no session"
-  - test: "test/integration/body-limit.test.ts::refuses a body sent without a declared length on /cancel, with 411"
-  - test: "test/integration/body-limit.test.ts::still reads an ordinary form"
+  - test: "test/unit/design-change-check.test.ts::passes a class that cites a review by the reviewer whose body gives that class, also across a wrapped line"
+  - test: "test/unit/design-change-check.test.ts::fails a pending class, or a class line that is missing"
+  - test: "test/unit/design-change-check.test.ts::fails a class that cites no review"
+  - test: "test/unit/design-change-check.test.ts::fails a class whose review is by a login outside REVIEWER_LOGINS, even one in AGENT_LOGINS"
+  - test: "test/unit/design-change-check.test.ts::fails a class the cited review does not give"
+  - test: "test/unit/design-change-check.test.ts::fails a class whose review cannot be read in this repository"
+  - test: "test/unit/design-change-check.test.ts::fails every class when REVIEWER_LOGINS is empty or GITHUB_REPOSITORY is not set"
+  - note: >-
+      Run locally against GitHub with REQUIRE_CLASSES=on, GITHUB_REPOSITORY=schraj/sem-1-app and
+      REVIEWER_LOGINS=schraj-agentic-reviewer[bot]: the twelve entries on main pass (exit 0); with REVIEWER_LOGINS set to
+      the runner's login every entry fails.
+- id: AC2
+  evidence:
+  - test: "test/unit/parity-pending.test.ts::fails a pending test when there is no allow-list"
+  - test: "test/unit/parity-pending.test.ts::fails a pending test the allow-list does not name"
+  - test: "test/unit/parity-pending.test.ts::passes a pending test the allow-list names by its full title, and does not count it as preserved"
+  - test: "test/unit/parity-pending.test.ts::still fails a pending test that fails on legacy, even when allowed"
+  - test: "test/unit/parity-pending.test.ts::fails an allow-list entry without a reason, without a review URL, or naming a test outside pending/"
+- id: AC3
+  evidence:
+  - test: "test/unit/check-exception-approvals.test.ts::accepts an exception approved by the reviewer on a pull request of this repository that adds it"
+  - test: "test/unit/check-exception-approvals.test.ts::refuses an approval URL naming another repository, even where that repository holds a matching approval"
+  - test: "test/unit/check-exception-approvals.test.ts::refuses to run without GITHUB_REPOSITORY"
+  - test: "test/unit/check-exception-approvals.test.ts::refuses an exception whose review is by a login outside REVIEWER_LOGINS, or not APPROVED"
+  - test: "test/unit/check-exception-approvals.test.ts::refuses an exception changed after the reviewed commit"
+  - test: "test/unit/check-exception-approvals.test.ts::accepts a pending allowance approved by the reviewer on a pull request of this repository that adds it"
+  - test: "test/unit/check-exception-approvals.test.ts::refuses a pending allowance that is not the reviewer's approval of it"
+  - test: "test/unit/check-exception-approvals.test.ts::refuses a file that holds both lists"
+  - note: The 19 exceptions on main pass against GitHub with GITHUB_REPOSITORY=schraj/sem-1-app (exit 0).
+- id: AC4
+  evidence:
+  - test: "test/unit/merge-check-files.test.ts::asks for the reviewer's approval on a pull request that changes the pending allow-list, as for the exceptions file"
+  - test: "test/unit/merge-check-files.test.ts::lets a gate change carry its tests, wiring, contract and the pending allow-list, and nothing else"
+  - note: >-
+      .github/workflows/ci.yml - backend installs uv for the gate tests; design-changes passes GH_TOKEN and
+      REVIEWER_LOGINS; parity checks e2e/pending-allowed.yaml's approvals and passes it to the comparison.

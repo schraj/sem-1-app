@@ -64,6 +64,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: "${{ env.NODE_VERSION }}", cache: npm }
+      - uses: astral-sh/setup-uv@v6   # the gate tests run the Python gates (ci/check-exception-approvals.py, parity.py)
       - run: npm ci
       - run: npm run typecheck
       - run: npm run test:ci       # zero tests fails (vitest exits 1 when no test file is found)
@@ -341,8 +342,8 @@ jobs:
         with: { pattern: parity-legacy-*, path: reports/parity, merge-multiple: true }
       - name: Merge the reports
         run: python3 ci/merge-reports.py
-      - name: The exceptions are approved by the reviewer
-        run: uv run --quiet ci/check-exception-approvals.py e2e/parity-exceptions.yaml
+      - name: The exceptions and the pending allowances are approved by the reviewer
+        run: uv run --quiet ci/check-exception-approvals.py e2e/parity-exceptions.yaml e2e/pending-allowed.yaml
         env:
           GH_TOKEN: ${{ github.token }}
           REVIEWER_LOGINS: ${{ vars.REVIEWER_LOGINS }}
@@ -352,7 +353,7 @@ jobs:
           [ "${{ needs.e2e-full.result }}" = success ] || subset=(--subset-of new)
           uv run --quiet .agentic/skills/parity-e2e/scripts/parity.py compare \
             --result legacy=reports/parity/legacy.xml --result new=reports/parity/new.xml --baseline legacy "${subset[@]}" \
-            --exceptions e2e/parity-exceptions.yaml --requirements requirements/requirements.json --summary parity-summary.md
+            --exceptions e2e/parity-exceptions.yaml --pending-allowed e2e/pending-allowed.yaml --requirements requirements/requirements.json --summary parity-summary.md
       - if: ${{ !cancelled() }}
         run: cat parity-summary.md >> "$GITHUB_STEP_SUMMARY" || true
 
@@ -380,7 +381,8 @@ jobs:
           PARITY: ${{ needs.parity.result }}
           FULL: ${{ needs.e2e-full.result }}
 
-  # A commit that changes the design after approval needs an entry in docs/design-changes.md naming it.
+  # A commit that changes the design after approval needs an entry in docs/design-changes.md naming it; with classes
+  # required, each entry's class must cite a review by the reviewer (REVIEWER_LOGINS) that gives it.
   design-changes:
     if: ${{ github.event_name == 'pull_request' }}
     runs-on: ubuntu-latest
@@ -393,6 +395,8 @@ jobs:
           BASE: ${{ github.event.pull_request.base.sha }}
           HEAD: ${{ github.event.pull_request.head.sha }}
           REQUIRE_CLASSES: ${{ vars.DESIGN_CLASSES_REQUIRED }}
+          GH_TOKEN: ${{ github.token }}
+          REVIEWER_LOGINS: ${{ vars.REVIEWER_LOGINS }}
 
   # Each work item's contract and evidence exist and cite real tests. A pull request that changes only documents has no
   # contract; any other pull request must change .agent/contract.yaml.

@@ -3,14 +3,18 @@
 # requires-python = ">=3.10"
 # dependencies = ["pyyaml>=6"]
 # ///
-"""Every entry of e2e/parity-exceptions.yaml must be approved by the reviewer, not by its author: its `approval` URL
-must name a pull-request review that exists, is APPROVED, and is by a login in REVIEWER_LOGINS (never AGENT_LOGINS).
-The approval must be of this entry, not of something else:
-  - the reviewed pull request adds the entry: its diff of the exceptions file has an added line naming the entry's test;
+"""Every entry of e2e/parity-exceptions.yaml (`exceptions:`) and of e2e/pending-allowed.yaml (`pending:`, the tests
+allowed to wait in e2e/pending/) must be approved by the reviewer, not by its author: its `approval` URL must name a
+pull-request review in this repository (GITHUB_REPOSITORY) that exists, is APPROVED, and is by a login in
+REVIEWER_LOGINS (never AGENT_LOGINS). The approval must be of this entry, not of something else:
+  - the reviewed pull request adds the entry: its diff of the file has an added line naming the entry's test;
   - the reviewed commit carries the entry as it is now: at the review's commit the file has an entry with the same
-    test, kind, difference and reason (only `approval` may be added after the review).
+    fields (exceptions: test, kind, difference, reason; pending: test, reason); only `approval` may be added after
+    the review.
 
-  GH_TOKEN=… REVIEWER_LOGINS=login[,login] uv run ci/check-exception-approvals.py [e2e/parity-exceptions.yaml]
+  GH_TOKEN=… GITHUB_REPOSITORY=owner/repo REVIEWER_LOGINS=login[,login] \
+    uv run ci/check-exception-approvals.py [e2e/parity-exceptions.yaml] [e2e/pending-allowed.yaml]
+GH_API_FIXTURE=<file.json> answers the GitHub API from a file ({"<api path>": <response>, …}); the tests use it.
 """
 import json
 import os
@@ -23,15 +27,20 @@ import base64
 
 import yaml
 
-FIELDS = ("test", "kind", "difference", "reason")
+# The list each file holds, and the fields that must be as the reviewer saw them.
+FIELDS = {"exceptions": ("test", "kind", "difference", "reason"), "pending": ("test", "reason")}
 
 
 def gh(path: str):
+    fixture = os.environ.get("GH_API_FIXTURE")
+    if fixture:
+        answers = json.loads(Path(fixture).read_text(encoding="utf-8"))
+        return (answers[path], "") if path in answers else (None, "HTTP 404: Not Found (fixture)")
     r = subprocess.run(["gh", "api", path], capture_output=True, text=True)
     return (json.loads(r.stdout), "") if r.returncode == 0 else (None, r.stderr.strip())
 
 
-def tied(ex: dict, owner: str, repo: str, pr: str, review: dict, path: str) -> str:
+def tied(ex: dict, owner: str, repo: str, pr: str, review: dict, path: str, key: str) -> str:
     """Why the review is not an approval of this entry ("" when it is)."""
     files, err = gh(f"repos/{owner}/{repo}/pulls/{pr}/files?per_page=100")
     if files is None:
@@ -44,22 +53,26 @@ def tied(ex: dict, owner: str, repo: str, pr: str, review: dict, path: str) -> s
     blob, err = gh(f"repos/{owner}/{repo}/contents/{path}?ref={review.get('commit_id')}")
     if blob is None:
         return f"{path} could not be read at the reviewed commit ({err})"
-    then = (yaml.safe_load(base64.b64decode(blob["content"]).decode("utf-8")) or {}).get("exceptions") or []
-    if not any(all(e.get(k) == ex.get(k) for k in FIELDS) for e in then):
-        return "the reviewed commit has no entry with this test, kind, difference and reason"
+    then = (yaml.safe_load(base64.b64decode(blob["content"]).decode("utf-8")) or {}).get(key) or []
+    if not any(all(e.get(k) == ex.get(k) for k in FIELDS[key]) for e in then):
+        return f"the reviewed commit has no entry with this {', '.join(FIELDS[key])}"
     return ""
 
 URL = re.compile(r"^https://github\.com/([\w.-]+)/([\w.-]+)/pull/(\d+)#pullrequestreview-(\d+)$")
 
 
-def main() -> int:
-    rel = sys.argv[1] if len(sys.argv) > 1 else "e2e/parity-exceptions.yaml"
-    path = Path(rel)
-    reviewers = {s.strip() for s in os.environ.get("REVIEWER_LOGINS", "").split(",") if s.strip()}
-    entries = (yaml.safe_load(path.read_text(encoding="utf-8")) or {}).get("exceptions") or []
+def check(rel: str, this_repo: str, reviewers: set[str]) -> tuple[int, int]:
+    """(entries, entries not approved) for one file."""
+    doc = yaml.safe_load(Path(rel).read_text(encoding="utf-8")) or {}
+    keys = [k for k in FIELDS if k in doc]
+    if len(keys) > 1:
+        print(f"error: {rel}: holds both {' and '.join(keys)}; a file holds one list")
+        return 1, 1
+    key = keys[0] if keys else "exceptions"
+    entries = doc.get(key) or []
     if entries and not reviewers:
-        print("error: REVIEWER_LOGINS is empty; no approval can be accepted")
-        return 1
+        print(f"error: {rel}: REVIEWER_LOGINS is empty; no approval can be accepted")
+        return len(entries), len(entries)
     bad = 0
     for ex in entries:
         test, url = ex.get("test"), str(ex.get("approval") or "")
@@ -69,6 +82,10 @@ def main() -> int:
             bad += 1
             continue
         owner, repo, pr, rid = m.groups()
+        if f"{owner}/{repo}".lower() != this_repo.lower():
+            print(f"error: {test}: approval {url} is a review in {owner}/{repo}, not in this repository ({this_repo})")
+            bad += 1
+            continue
         review, err = gh(f"repos/{owner}/{repo}/pulls/{pr}/reviews/{rid}")
         if review is None:
             print(f"error: {test}: review {url} not found ({err})")
@@ -79,11 +96,22 @@ def main() -> int:
             print(f"error: {test}: review {url} is {state} by {who}; it must be APPROVED by one of {sorted(reviewers)}")
             bad += 1
             continue
-        why = tied(ex, owner, repo, pr, review, rel)
+        why = tied(ex, owner, repo, pr, review, rel, key)
         if why:
             print(f"error: {test}: review {url} is not an approval of this entry: {why}")
             bad += 1
-    print(f"exception approvals: {len(entries) - bad} of {len(entries)} approved by the reviewer")
+    print(f"{rel}: {len(entries) - bad} of {len(entries)} {key} entries approved by the reviewer")
+    return len(entries), bad
+
+
+def main() -> int:
+    files = sys.argv[1:] or ["e2e/parity-exceptions.yaml"]
+    reviewers = {s.strip() for s in os.environ.get("REVIEWER_LOGINS", "").split(",") if s.strip()}
+    this_repo = os.environ.get("GITHUB_REPOSITORY", "").strip()
+    if not re.fullmatch(r"[\w.-]+/[\w.-]+", this_repo):
+        print("error: GITHUB_REPOSITORY is not set to owner/repository; no approval can be accepted")
+        return 1
+    bad = sum(check(rel, this_repo, reviewers)[1] for rel in files)
     return 1 if bad else 0
 
 
