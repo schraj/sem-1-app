@@ -10,7 +10,8 @@ let pool: pg.Pool | undefined;
 /** The process's pool, created on first use. */
 export function db(): pg.Pool {
   if (!pool) {
-    pool = new pg.Pool({ connectionString: config().databaseUrl, max: 10 });
+    // A database that does not answer fails a request after 5 s instead of holding it (A21).
+    pool = new pg.Pool({ connectionString: config().databaseUrl, max: 10, connectionTimeoutMillis: 5_000 });
     // Without a listener, an idle client's error (a database restart) would stop the process.
     pool.on("error", (err) => console.error(`database pool error: ${err.message}`));
   }

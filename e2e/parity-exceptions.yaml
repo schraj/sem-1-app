@@ -46,6 +46,27 @@ exceptions:
     approval: https://github.com/schraj/sem-1-app/pull/154#pullrequestreview-6218267105
     reason: >-
       New behaviour for B-02: a destination with a control character leads to the seminar list, signed in (A7).
+  - test: "specs/F-04.03-every-page.spec.ts :: [S-04.03.10] Files in the web root that are not pages › hands the database schema, the README and the page parts to anyone (legacy pin of B-21) @legacy-only"
+    kind: legacy-bug
+    difference: D-08
+    approval: https://github.com/schraj/sem-1-app/pull/158#pullrequestreview-6218874561
+    reason: >-
+      Legacy pin of B-21: legacy serves its schema, README and include files to anyone. The new application serves only
+      its pages, and every other address answers not found.
+  - test: "specs/F-04.03-every-page.spec.ts :: [S-04.03.10] Files in the web root that are not pages › answers Not Found for the schema, the README, the page parts and the reset script @new-only"
+    kind: legacy-bug
+    difference: D-08
+    approval: https://github.com/schraj/sem-1-app/pull/158#pullrequestreview-6218874561
+    reason: >-
+      New behaviour for B-21: the schema, the README, the include files, the reset script and the configuration file
+      answer 404.
+  - test: "specs/F-04.03-every-page.spec.ts :: [S-04.03.06] Meaning is carried by words, not only colour › the site icon answers at the browser's default icon address @new-only"
+    kind: approved-change
+    difference: D-01
+    approval: https://github.com/schraj/sem-1-app/pull/158#pullrequestreview-6218874561
+    reason: >-
+      The new look (Appearance, QR-23, A30): the new application has one site icon of its own, at /favicon.ico; legacy
+      has none, so the browser's default icon address fails there.
   - test: "specs/F-03.01-booking.spec.ts :: [S-03.01.04] Booking form › a booking form sent from another site while the member is signed in books a place @legacy-only"
     kind: legacy-bug
     difference: D-06

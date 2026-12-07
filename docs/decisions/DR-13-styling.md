@@ -320,10 +320,11 @@ stray `style=` never shows as a CSP violation; only a lint rule catches it.
   application's origin. Its path is fixed by the build, and QR-23's test covers it.
 - **Spike S1: confirmed.** Pico classless is served from the application's origin under `style-src 'self'` and applies to
   `body > main` with the whole document hydrated.
-- **Design attack F14 (reviewer): adopted.** One small site icon, made for this application, is served at `/assets/` and `/favicon.ico`. The QR-23 test requests it explicitly.
+- **Design attack F14 (reviewer): adopted.** One small site icon, made for this application, is served at `/favicon.ico` (the browser's default icon address), and every page links it there. The QR-23 test requests it explicitly.
 
 ## Change log
 
 - Created in the design pull request.
 - Design review round 1 (before approval): the spike citation now names S4 as well as S1, since the pages are rendered by React Router.
 - After approval: status line updated to record the operator's approval.
+- After approval (W7, PR #158): Appendix C, F14 - the icon is served at `/favicon.ico` only, not also under `/assets/`; a second copy there protected nothing more (A30 unchanged). Logged in `docs/design-changes.md`.

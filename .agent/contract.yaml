@@ -1,54 +1,66 @@
-item: sem1-03q
-stories: []
-title: W7b Health - /health reports the database and the mail relay; the start-time warning about relay authentication
+item: sem1-qtj
+stories: [S-04.01.02, S-04.01.04, S-04.03.01, S-04.03.02, S-04.03.06, S-04.03.07, S-04.03.08, S-04.03.09, S-04.03.10]
+title: W7 Every page and failure - database unavailable, other failures, not found, early 4xx, the site icon and QR-23
 tier: standard
 tier_reason: >-
-  One read-only route (GET /health) outside React Router and the session, one relay check over the existing mail
-  transport's settings (DR-07), and one start-time log line. It writes nothing, touches no account, booking or
-  migration, and no page a member uses. Legacy has no health page (D-04), so nothing here is parity.
-design: [A20, A24, A18, A32]
+  The failure answers of every page (database unavailable, any other failure, not found, a malformed address) and the
+  site icon. It writes no record and touches no migration; the rules are in one error module used by both layers
+  (Express and React Router). /health (A20, QR-21) is not in this item: its relay check is the mail transport's
+  verify() (DR-07), which W5 builds, so it follows W5 as its own item.
+design: [A18, A21, A22, A25, A30, A36]
 criteria:
   - id: AC1
     text: >-
-      [A20] [QR-21] /health answers 200 when PostgreSQL answers a query and the mail relay can be reached, and 503 when
-      either cannot; the one-line JSON body names each check and its result. The database check, connect and query
-      together, has a limit of its own (5 s): past it the database counts as failing and the stuck connection is
-      destroyed, not returned to the pool.
+      [A21] [QR-05] [S-04.03.01] When PostgreSQL cannot be reached during a page request, the response is only the
+      sentence "Database not available. Please try again later." with status 200, nothing else of the page, and with
+      the debug setting on the error text before it; the security headers are kept (A18).
     tests:
       - kind: integration
-        plan: The app with a reachable test relay (200, both ok); with the database stopped (503, database failing); with the relay closed (503, relay failing); a proxy to PostgreSQL that stops answering on an open pooled connection (503 within the limit, no connection kept); a listener that accepts and never answers (503 within the limit).
+        plan: The app with its database address pointing at a closed port and at a missing database; debug off and on; a request with a session cookie (the session store fails first).
     evidence: [test]
   - id: AC2
     text: >-
-      [A20] [A24] With credentials configured, the relay counts as reachable only if it accepts them; when the relay
-      offers authentication and no credentials are configured, health reports unhealthy and the application warns at
-      start.
+      [A22] [QR-07] [S-04.03.02] Any other failure answers with status 500 and a complete page in the site's layout
+      saying the request could not be completed (B-19 fixed, D-13); the failure is logged.
     tests:
       - kind: integration
-        plan: A relay that offers AUTH with no credentials configured (503, and the start-time warning text); a relay over TLS that refuses the configured credentials (failing) and one that accepts them (ok).
+        plan: A query failure in a reachable database (a missing table) gives 500 and the full layout with the sentence; an error before React Router gives 500 and the same layout (stylesheet, header with the site name, or the shipped one when the settings cannot be read, sentence, footer).
     evidence: [test]
   - id: AC3
     text: >-
-      [A20] [DR-07] The relay's result is reused for at most 30 seconds: probes within that time make no new
-      connection; a probe after it checks again.
+      [A22] An error raised before the pages with a client-error status (a malformed address) keeps that status
+      instead of becoming 500 (sem1-8pv).
     tests:
       - kind: integration
-        plan: Count the relay's connections over probes inside and after the reuse time, with the application's clock moved.
+        plan: GET /%E0%A4%A answers 400 with the security headers.
     evidence: [test]
   - id: AC4
     text: >-
-      [A20] [A18] The answer carries the security headers, is not stored by caches, needs no session and sets no
-      cookie, and names no host, address, user or secret.
+      [A25] [S-04.03.10] An address that is not a page answers 404 "Not found"; files that are not pages (schema,
+      README, include and configuration files, reset script, a folder) are not served (B-21 fixed, D-08).
     tests:
       - kind: integration
-        plan: The headers of a /health answer; no Set-Cookie; the body holds no relay host, port, user, password or database address.
+        plan: The not-found page's status, title and layout; each legacy file address answers 404.
+      - kind: e2e
+        plan: F-04.03 [S-04.03.10] on both applications, the B-21 pin on legacy and its @new-only fix on the new one.
     evidence: [test]
   - id: AC5
     text: >-
-      [A32] The database check goes through server/db, as every query does.
+      [A30] [QR-23] Every page's stylesheet and images load; every page names the one site icon, which answers at /favicon.ico.
     tests:
-      - kind: unit
-        plan: The project lint (A32) over the repository.
+      - kind: integration
+        plan: Every page links the one icon at /favicon.ico; the built application serves it.
+      - kind: e2e
+        plan: F-04.03 [S-04.03.06] the site icon test (@new-only); the integration test of the icon link and file; the every-page stylesheet and image test waits in e2e/pending for the booking and cancel pages.
+    evidence: [test]
+  - id: AC6
+    text: >-
+      [A25] Pages already built keep legacy's wording, labels, titles and sample data: the F-04.01 and F-04.03 tests
+      that need no booking or cancel page move from e2e/pending to e2e/specs and pass on both applications.
+    tests:
+      - kind: e2e
+        plan: F-04.01 [S-04.01.02] (sign-in help), [S-04.01.04]; F-04.03 [S-04.03.06] list, [S-04.03.07] sign-in and list, [S-04.03.08], [S-04.03.09], [S-04.03.10].
     evidence: [test]
 out_of_scope:
-  - A parity spec: legacy has no health page (D-04); the checks are integration tests (COVERAGE.md).
+  - /health (A20, QR-21, D-04), after W5's mail transport is on main.
+  - The F-04.01 and F-04.03 tests that open a booking form, a closed booking page or the cancel page (W5, W6).

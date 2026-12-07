@@ -143,6 +143,14 @@ export interface Driver {
    * The other site is addressOnAnotherSite().
    */
   sendFormFromAnotherSite(texts?: Record<string, string>): Promise<void>;
+  // --- added for w7 ---
+  /**
+   * The stylesheets and images the page now shown asked for that did not load (the request failed, or the server
+   * answered with an error status), by address; empty when all loaded. A person sees these as a page without its
+   * styling or with a broken picture. One already loaded by an earlier page and taken from the browser's cache is not
+   * asked for again.
+   */
+  readBrokenStylesheetsAndImages(): Promise<string[]>;
 }
 
 /** What the server answered for one address asked for directly: its status and the text of the answer. */

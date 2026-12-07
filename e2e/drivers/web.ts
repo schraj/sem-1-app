@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import type { Page, Request } from "@playwright/test";
 import type { Account, Driver, Fetched, Mail, MailMark, PageView, SeminarList } from "./driver";
 import { markMailbox, readMailsTo, readPage, readSeminarList, type Regions } from "./read";
 import { settle } from "./settle";
@@ -25,16 +25,29 @@ export type Site = {
 export class WebDriver implements Driver {
   constructor(private page: Page, private mailURL: string, private site: Site) {}
 
+  /** The stylesheet and image requests of the last action that did not load: each settles to its address, or null. */
+  private broken: Array<Promise<string | null>> = [];
+
   /** Runs one action and waits for the page it leads to, counting the requests it starts. */
   private async act(action: () => Promise<unknown>) {
     let pending = 0;
-    const up = () => { pending++; }, down = () => { pending--; };
-    this.page.on("request", up); this.page.on("requestfinished", down); this.page.on("requestfailed", down);
+    this.broken = [];
+    const look = (r: Request) => r.resourceType() === "stylesheet" || r.resourceType() === "image";
+    const up = () => { pending++; };
+    const finished = (r: Request) => {
+      pending--;
+      if (look(r)) this.broken.push(r.response().then((res) => (res === null || res.status() >= 400 ? r.url() : null)));
+    };
+    const failed = (r: Request) => {
+      pending--;
+      if (look(r)) this.broken.push(Promise.resolve(r.url()));
+    };
+    this.page.on("request", up); this.page.on("requestfinished", finished); this.page.on("requestfailed", failed);
     try {
       await action();
       await settle(this.page, () => pending);
     } finally {
-      this.page.off("request", up); this.page.off("requestfinished", down); this.page.off("requestfailed", down);
+      this.page.off("request", up); this.page.off("requestfinished", finished); this.page.off("requestfailed", failed);
     }
   }
 
@@ -145,5 +158,10 @@ export class WebDriver implements Driver {
       document.body.replaceChildren(f);
     }, form);
     await this.act(() => this.page.getByRole("button", { name: "Send", exact: true }).click());
+  }
+
+  // --- added for w7 ---
+  async readBrokenStylesheetsAndImages() {
+    return (await Promise.all(this.broken)).filter((url): url is string => url !== null);
   }
 }

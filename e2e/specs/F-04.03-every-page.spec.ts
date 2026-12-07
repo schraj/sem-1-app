@@ -1,5 +1,6 @@
 import { test, expect, accountsFor, SEMINARS, SITE_NAME, signedInAs, seededRows } from "../fixtures";
 
+// F-04.03 Every page and failure. Account: sarah.
 const { sarah } = accountsFor["F-04.03"];
 
 const { dataManagement, presenting, copyright, ethics, statistics, openAccess } = SEMINARS;
@@ -44,6 +45,11 @@ test.describe("[S-04.03.06] Meaning is carried by words, not only colour", () =>
     for (const p of places) expect(p).toMatch(/^(Full|\d+ left)$/);
   });
 
+  test("the site icon answers at the browser's default icon address @new-only", async ({ driver }) => {
+    const icon = await driver.fetchAddress("/favicon.ico");
+    expect(icon.status).toBe(200);
+  });
+
   test("says in words that booking has closed, and gives the closing note in words on the booking form", async ({ driver }) => {
     await driver.signInAs(sarah);
     await driver.openSite();
@@ -57,6 +63,24 @@ test.describe("[S-04.03.06] Meaning is carried by words, not only colour", () =>
   test("says in words that a cancel link matches no booking", async ({ driver }) => {
     await driver.openCancelLinkFor("0");
     expect((await driver.readPage()).blocks).toContain("This booking could not be found, or it has already been cancelled.");
+  });
+
+  test("every page loads its stylesheets and images: the list, the sign-in form, the cancel page, a booking form and a closed booking page", async ({ driver }) => {
+    const broken: Array<[string, string[]]> = [];
+    await driver.openSite();
+    broken.push(["the list, signed out", await driver.readBrokenStylesheetsAndImages()]);
+    await driver.startSignIn();
+    broken.push(["the sign-in form", await driver.readBrokenStylesheetsAndImages()]);
+    await driver.openCancelLinkFor("0");
+    broken.push(["the cancel page", await driver.readBrokenStylesheetsAndImages()]);
+    await driver.signInAs(sarah);
+    broken.push(["the list, signed in", await driver.readBrokenStylesheetsAndImages()]);
+    await driver.chooseSeminar(copyright.title);
+    broken.push(["a booking form", await driver.readBrokenStylesheetsAndImages()]);
+    await driver.openSite();
+    await driver.chooseSeminar(dataManagement.title);
+    broken.push(["a closed booking page", await driver.readBrokenStylesheetsAndImages()]);
+    expect(broken).toEqual(broken.map(([name]) => [name, []]));
   });
 });
 
@@ -72,6 +96,11 @@ test.describe("[S-04.03.07] Accessibility as the pages have it", () => {
     expect(page.buttons).toEqual(["Sign in"]);
   });
 
+  test("gives the seminar list a header row: Date, Time, Seminar, Room, Places and an empty one", async ({ driver }) => {
+    await driver.openSite();
+    expect((await driver.readSeminarList()).columns).toEqual(["Date", "Time", "Seminar", "Room", "Places", ""]);
+  });
+
   test("labels the dietary needs field with visible text and the button with its action", async ({ driver }) => {
     await driver.signInAs(sarah);
     await driver.openSite();
@@ -79,11 +108,6 @@ test.describe("[S-04.03.07] Accessibility as the pages have it", () => {
     const page = await driver.readPage();
     expect(page.fields.map(({ label, kind }) => ({ label, kind }))).toEqual([{ label: "Dietary needs (optional)", kind: "textarea" }]);
     expect(page.buttons).toEqual(["Sign up"]);
-  });
-
-  test("gives the seminar list a header row: Date, Time, Seminar, Room, Places and an empty one", async ({ driver }) => {
-    await driver.openSite();
-    expect((await driver.readSeminarList()).columns).toEqual(["Date", "Time", "Seminar", "Room", "Places", ""]);
   });
 });
 
@@ -138,7 +162,7 @@ test.describe("[S-04.03.10] Files in the web root that are not pages", () => {
     for (const secret of ["db_file", "seminars.db", "site_url", "max_login_attempts", "signup_close_hour"]) expect(answer.text).not.toContain(secret);
   });
 
-  test("hands the database schema, the README and the page parts to anyone (legacy pin of B-21)", async ({ driver }) => {
+  test("hands the database schema, the README and the page parts to anyone (legacy pin of B-21) @legacy-only", async ({ driver }) => {
     const schema = await driver.fetchAddress("/setup/schema.sql");
     expect(schema.status).toBe(200);
     expect(schema.text).toContain("CREATE TABLE accounts");

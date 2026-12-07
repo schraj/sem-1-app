@@ -80,4 +80,21 @@ Status-line updates that change no statement (PR #142) are not design changes an
 - **Reviewer's class:** `stronger` (schraj-agentic-reviewer, PR #159 review 6218807952: the approved wording described
   legacy's reading too narrowly; A36 still asks for one way, a typed `/seminars/1e1` now opens what legacy opens, and a
   parity spec holds it; nothing a commitment protected is lost).
+
+## 5. DR-13's appendix: where the site icon is served (commit `f6f0357`)
+
+- **Sections changed:** DR-13 (Appendix C, finding F14; and its change log). No statement and no part of the decision
+  or summary changes.
+- **What was approved, quoted:** DR-13, Appendix C: "**Design attack F14 (reviewer): adopted.** One small site icon,
+  made for this application, is served at `/assets/` and `/favicon.ico`. The QR-23 test requests it explicitly."
+- **What is now:** the one icon is `public/favicon.ico`, served at `/favicon.ico` only, and every page links it there
+  (`app/root.tsx`, `links`; `app/failurePage.tsx`). A30 ("one small site icon … served from the application's own
+  origin; the browser's default icon address answers with that icon") is unchanged. Tests:
+  `test/integration/failures.test.ts` ("[A30] every page names the one site icon, at the browser's default icon
+  address"; "[A30] the built application serves the icon at /favicon.ico from its own origin") and the F-04.03
+  `@new-only` spec "the site icon answers at the browser's default icon address".
+- **Why, and who found it:** the reviewer, on PR #158 (review 6218707612, finding 2): the appendix said `/assets/` as
+  well, which W7 did not build; a second copy under `/assets/` would protect nothing A30 does not.
+- **Reviewer's class:** `same` (schraj-agentic-reviewer, PR #158 review 6218874561: A30 and DR-13's decision
+  already name `/favicon.ico` only; the appendix now agrees with them).
 - **Second reviewer's class:** second reviewer unavailable: Codex usage limit (`docs/second-reviewer-log.md`).
