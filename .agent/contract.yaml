@@ -1,60 +1,64 @@
-item: sem1-08s
-stories: [S-01.02.01, S-01.03.01, S-01.03.02]
-title: W4 Sign out and the signed-in state - signOut, the sign-out link, the header's user box
+item: sem1-qtj
+stories: [S-04.01.02, S-04.01.04, S-04.03.01, S-04.03.02, S-04.03.06, S-04.03.07, S-04.03.08, S-04.03.09, S-04.03.10]
+title: W7 Every page and failure - database unavailable, other failures, not found, early 4xx, the site icon and QR-23
 tier: standard
 tier_reason: >-
-  One small route (GET /sign-out) and a domain function in server/auth that ends the server-side session through the
-  session API W3 built; the header's user box is already rendered by app/root.tsx and is checked here. It writes only
-  the session table (a delete) and touches no account, no booking and no migration. The parts of F-01.02 and F-01.03
-  that need the booking or cancel pages (A1's redirect to sign-in among them) are W5 and W6.
-design: [A1, A5, A17, A25, A37]
+  The failure answers of every page (database unavailable, any other failure, not found, a malformed address) and the
+  site icon. It writes no record and touches no migration; the rules are in one error module used by both layers
+  (Express and React Router). /health (A20, QR-21) is not in this item: its relay check is the mail transport's
+  verify() (DR-07), which W5 builds, so it follows W5 as its own item.
+design: [A18, A21, A22, A25, A30, A36]
 criteria:
   - id: AC1
     text: >-
-      [A5] [S-01.02.01] Signing out deletes the session on the server and sends the person to the seminar list with no
-      message; the cookie held before is not signed in when presented again; signing out does not change the account's
-      count of wrong passwords.
+      [A21] [QR-05] [S-04.03.01] When PostgreSQL cannot be reached during a page request, the response is only the
+      sentence "Database not available. Please try again later." with status 200, nothing else of the page, and with
+      the debug setting on the error text before it; the security headers are kept (A18).
     tests:
       - kind: integration
-        plan: Sign in, sign out; the session row is gone; the old cookie replayed shows the page not signed in; failed_logins unchanged.
-      - kind: e2e
-        plan: F-01.02 [S-01.02.01] list and sign-in-form tests, and F-01.01 [S-01.01.04] (counted across a sign-out) and [S-01.01.05], on both applications.
+        plan: The app with its database address pointing at a closed port and at a missing database; debug off and on; a request with a session cookie (the session store fails first).
     evidence: [test]
   - id: AC2
     text: >-
-      [A1] [S-01.02.01] [S-01.03.02] Sign-out needs no session: signing out when not signed in (or when the sign-in has
-      already ended) simply goes to the seminar list; it is a plain link with no confirmation and no cross-site check
-      (B-06 kept); the list and the sign-in form open without sign-in.
+      [A22] [QR-07] [S-04.03.02] Any other failure answers with status 500 and a complete page in the site's layout
+      saying the request could not be completed (B-19 fixed, D-13); the failure is logged.
     tests:
       - kind: integration
-        plan: GET /sign-out with no cookie and with a cross-site Sec-Fetch-Site and Origin answers 302 to /.
-      - kind: e2e
-        plan: F-01.02 "already ended" and "link on another site" tests; F-01.03 [S-01.03.02] list and sign-in form test.
+        plan: A query failure in a reachable database (a missing table) gives 500 and the full layout with the sentence; an error before React Router gives 500.
     evidence: [test]
   - id: AC3
     text: >-
-      [A17] The redirect after sign-out names the path / only and never uses a request header (Host, X-Forwarded-Host).
+      [A22] An error raised before the pages with a client-error status (a malformed address) keeps that status
+      instead of becoming 500 (sem1-8pv).
     tests:
       - kind: integration
-        plan: The Location header with a forged Host and X-Forwarded-Host.
+        plan: GET /%E0%A4%A answers 400 with the security headers.
     evidence: [test]
   - id: AC4
     text: >-
-      [A25] [S-01.03.01] Every page shows "Signed in as <name> | Sign out" to a signed-in person, the name as copied at
-      sign-in and shown as plain text, and "Sign in" to anyone else, leading to sign-in and then to the seminar list.
+      [A25] [S-04.03.10] An address that is not a page answers 404 "Not found"; files that are not pages (schema,
+      README, include and configuration files, reset script, a folder) are not served (B-21 fixed, D-08).
     tests:
       - kind: integration
-        plan: The header signed in and out; a name changed after sign-in is not shown; markup in a name is escaped.
+        plan: The not-found page's status, title and layout; each legacy file address answers 404.
       - kind: e2e
-        plan: F-01.03 [S-01.03.01] "a person not signed in sees Sign in" on both applications.
+        plan: F-04.03 [S-04.03.10] on both applications, the B-21 pin on legacy and its @new-only fix on the new one.
     evidence: [test]
   - id: AC5
     text: >-
-      [A37] The sign-out rule lives in server/auth (signOut); the route only calls it and redirects.
+      [A30] [QR-23] Every page's stylesheet and images load; the site icon answers at /favicon.ico and under /assets.
     tests:
-      - kind: unit
-        plan: The project lint (A37) over the repository.
+      - kind: e2e
+        plan: F-04.03 [S-04.03.06] the site icon test (@new-only); the every-page stylesheet and image test waits in e2e/pending for the booking and cancel pages.
+    evidence: [test]
+  - id: AC6
+    text: >-
+      [A25] Pages already built keep legacy's wording, labels, titles and sample data: the F-04.01 and F-04.03 tests
+      that need no booking or cancel page move from e2e/pending to e2e/specs and pass on both applications.
+    tests:
+      - kind: e2e
+        plan: F-04.01 [S-04.01.02] (sign-in help), [S-04.01.04]; F-04.03 [S-04.03.06] list, [S-04.03.07] sign-in and list, [S-04.03.08], [S-04.03.09], [S-04.03.10].
     evidence: [test]
 out_of_scope:
-  - The F-01.02, F-01.03 and F-01.01 tests that open a booking form or the cancel page (they move with W5 and W6), and
-    A1's redirect of the booking page to sign-in (W5).
+  - /health (A20, QR-21, D-04), after W5's mail transport is on main.
+  - The F-04.01 and F-04.03 tests that open a booking form, a closed booking page or the cancel page (W5, W6).
