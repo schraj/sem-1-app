@@ -2,6 +2,8 @@ contract: sem1-veo
 criteria:
   - id: AC1
     evidence:
+      - test: test/unit/spec-lint.test.ts::fails a setup action passing the answer on, on R3-test-route-setup-only only
+      - test: test/unit/spec-lint.test.ts::fails a spec destructuring the environment, on R4-no-target-branch only
       - test: test/unit/spec-lint.test.ts::fails test.use in a spec, on R4-no-target-branch only
       - test: test/unit/spec-lint.test.ts::fails a spec reading the environment, on R4-no-target-branch only
       - test: test/unit/spec-lint.test.ts::fails a spec inspecting its driver, on R4-no-target-branch only

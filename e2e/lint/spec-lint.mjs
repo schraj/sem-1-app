@@ -148,6 +148,7 @@ export function lint(root) {
       if (mem === 'info' && ts.isPropertyAccessExpression(n) && chain(n) === 'test.info') at(f, sf, n, 'R4-no-target-branch', 'a spec never reads test.info()');
       if (mem === 'use' && ts.isPropertyAccessExpression(n) && chain(n) === 'test.use') at(f, sf, n, 'R4-no-target-branch', 'a spec never overrides options (test.use): the configuration chooses the target');
       if (mem === 'env' && ts.isPropertyAccessExpression(n) && chain(n) === 'process.env') at(f, sf, n, 'R4-no-target-branch', 'a spec never reads the environment');
+      if (ts.isIdentifier(n) && n.text === 'process' && !(n.parent && ts.isPropertyAccessExpression(n.parent) && n.parent.expression === n && n.parent.name.text === 'env')) at(f, sf, n, 'R4-no-target-branch', 'a spec never reads the environment');
       if (mem === 'constructor') at(f, sf, n, 'R4-no-target-branch', 'a spec never inspects the driver it was given');
       // An alias of `test` would hide .only/.skip from these checks.
       if (ts.isVariableDeclaration(n) && n.initializer && /^test(\.|$)/.test(chain(n.initializer)) && !ts.isCallExpression(n.initializer)) at(f, sf, n, 'R6-no-focus', 'a spec does not alias test');
@@ -223,12 +224,12 @@ export function lint(root) {
           if (ts.isCallExpression(k) && READS.test(callee(k).split('.').pop() ?? '')) at(f, sf, k, 'R3-test-route-setup-only', 'a setup action never reads what a test-only route answers');
           if (ts.isReturnStatement(k) && k.expression && enclosingFunction(k).fn === fn) at(f, sf, k, 'R3-test-route-setup-only', 'a setup action returns nothing for others to read');
           if (ts.isArrowFunction(fn) && k === fn && !ts.isBlock(fn.body)) at(f, sf, k, 'R3-test-route-setup-only', 'a setup action returns nothing for others to read');
-          // Storing what a request answers (in a variable or a field) is a way to read it later.
-          const stored = (ts.isVariableDeclaration(k) && k.initializer) || (ts.isBinaryExpression(k) && k.operatorToken.kind === ts.SyntaxKind.EqualsToken && k.right);
-          if (stored) {
-            let req = false;
-            walk(stored, (q) => { if (ts.isCallExpression(q) && REQUESTS.test(callee(q).split('.').pop() ?? '')) req = true; });
-            if (req) at(f, sf, k, 'R3-test-route-setup-only', 'a setup action never keeps what a request answers');
+          // Closed rule: a request in a setup action only stands alone as an awaited statement, so what it answers is
+          // never kept, passed on or returned.
+          if (ts.isCallExpression(k) && REQUESTS.test(callee(k).split('.').pop() ?? '')) {
+            const p = k.parent;
+            if (!(p && ts.isAwaitExpression(p) && p.parent && ts.isExpressionStatement(p.parent)))
+              at(f, sf, k, 'R3-test-route-setup-only', 'in a setup action a request stands alone (`await x.post(…);`): what it answers is never kept, passed on or returned');
           }
         });
       }
