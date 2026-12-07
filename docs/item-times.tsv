@@ -1,3 +1,4 @@
 item	build_min	ci_wait_min	review_min	parity_min	other_min
 W1 sem1-s7n data foundation (#150)	~16	4	~5 (overlapped CI)	0	0
 W1b sem1-ik5 E2E start loads sample data (#151, gate)	~3	~5	~8 (two reviewer rounds; the first found the branch predated W1)	0	~2 (merging main after the review)
+W2 sem1-6db seminar list (#152)	~14	~5	0	~2 (legacy run of the split spec)	~4 (waiting for #151 to merge first)
