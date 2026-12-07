@@ -1,19 +1,62 @@
-item: sem1-qyb
-stories: []
-title: Fix round - request bodies have a bound (findings #180, #188)
+item: sem1-6x6
+stories: [S-01.01.04, S-01.01.05, S-01.01.06]
+title: Owner's answers 5, 6 and 8 - sign-in limit by address and account; password checked with no connection held; count cleared when a lock ends (#182, #181, #4)
 tier: standard
 tier_reason: >-
-  Closing-review findings #180 and #188 (medium): Express parses no body and pages read the form from the request
-  stream, with no bound, so anyone could post hundreds of megabytes to /sign-in or /cancel and exhaust memory. One
-  middleware before the session refuses a body declared larger than legacy's PHP limit (8 MB) or sent without a
-  declared length. No form a person can fill in comes near it; no page, statement or parity result changes.
-design: [A18]
+  The owner answered on #197: key the per-client failure allowance on the client address and the account address
+  together (#182, DR-10), check the password with no database connection held (#181), and clear the count of wrong
+  passwords when a lock ends (#4, Q-02). Touches the sign-in rule (server/auth/signIn.server.ts), the allowance's key
+  (server/auth/addressLimit.server.ts) and the account queries (server/db/accounts.server.ts); no schema change, no
+  page or wording change. A3 and A4 are commitments, so the change is a new decision record (DR-16), design-change
+  entry 16 for the reviewer to class, D-03 updated and D-22 added.
+design: [A2, A3, A4]
 criteria:
   - id: AC1
     text: >-
-      A POST to any address with a body declared larger than 8 MiB is answered 413 before the body is read, with no
-      session written; one sent without a declared length (chunked) is answered 411; an ordinary form still works.
+      The allowance is counted per client address and typed account address together (normalised as sign-in matches
+      addresses; IPv6 by /64): the failures that use up one pair's allowance do not refuse another account's sign-in from
+      the same client address; a burst on one pair still cannot exceed the allowance; a refused attempt still gets the
+      one failure page and checks no password; the log line names the client address and never the email.
+    tests:
+      - kind: unit
+        plan: the key of an attempt - same for the address typed in another letter case or with spaces, different per account, no email text in it.
+      - kind: integration
+        plan: at a limit of 3, use up one account's allowance from 127.0.0.1, then another account signs in from 127.0.0.1; a burst of 10 on one pair counts 3.
+    evidence: [test]
+  - id: AC2
+    text: >-
+      No database connection is checked out while a password is verified (right, wrong, unknown address, locked
+      account); the account is re-read under its row lock after the verification and A3 applied to what it then holds:
+      a lock that began meanwhile refuses, the right password too, without counting; a password changed meanwhile
+      refuses without counting; a burst of simultaneous wrong passwords counts exactly to the maximum.
     tests:
       - kind: integration
-        plan: real HTTP requests to /sign-in, /cancel and /bookings with a 9 MiB declared body (only its start sent), a chunked body, and an ordinary form.
+        plan: argon2's verify instrumented to read the pool's checked-out count at each call; must be 0 for every kind of attempt (fails on the old code with 1).
+      - kind: unit
+        plan: mocked reads - unlocked when read, locked when re-read under the lock; hash changed between read and re-read.
+      - kind: integration
+        plan: 12 simultaneous wrong passwords from a count of 0, and 8 from a count of 4, end at exactly 5; the right password is then refused.
     evidence: [test]
+  - id: AC3
+    text: >-
+      Once a lock has ended (the count is at least the configured maximum and the configured lock minutes have passed
+      since the last wrong password, or no time is recorded), the count starts again from zero - after a lock, four wrong
+      passwords and the right one sign in, the fifth wrong one locks again; while locked the right password still gets
+      the wrong-password message; a successful sign-in still clears the count.
+    tests:
+      - kind: integration
+        plan: stored time moved with the application clock - lock, wait past the lock, four wrong then right signs in; lock, wait, five wrong lock again at the fifth; a count at the maximum with no time recorded.
+      - kind: unit
+        plan: the lock and the count so far at the boundary (exactly the lock length, one millisecond before).
+    evidence: [test]
+  - id: AC4
+    text: >-
+      Regression - the parity specs of S-01.01.04, S-01.01.05 and S-01.01.06 still pass on the new application
+      unchanged (none of them waits out a lock or reaches the allowance), and every other sign-in integration test passes.
+    tests:
+      - kind: e2e
+        plan: F-01.01 sign-in spec on the new application.
+    evidence: [test]
+out_of_scope:
+  - A lock notice (the owner on #197, item 6 - a locked account keeps the wrong-password message).
+  - Any further limit by origin for #6 beyond the key change (the owner on #197, item 6).
