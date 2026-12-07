@@ -279,11 +279,12 @@ On `main` as `ab32d0c` (the squash merge of PR #169); the commits named above ar
 - **Reviewer's class:** `same` (schraj-agentic-reviewer, PR #169 review 6221186682: it documents behaviour already built, `assetNotFound` and `errorHandler`, and changes no statement).
 - **Second reviewer's class:** second reviewer unavailable: Codex usage limit (`docs/second-reviewer-log.md`).
 
-## 13. The reload and the envelope sender are approved-change differences (commit `29553b2`)
+## 13. The reload and the envelope sender are approved-change differences (commits `29553b2`, `5181c77`)
 
 - **Sections changed:** §10 ("What parity cannot cover": "Reloading a form's result" and "Raw mail headers and
   envelope"), §14 (the paragraph on the operator-directed differences, and the sentence on the regressions not fixed);
-  the change logs of DR-02 and DR-07 (their decisions and summaries are unchanged). No statement (A…) changes.
+  the change logs of DR-02 and DR-07 (their decisions and summaries are unchanged). In commit `5181c77`, §10
+  ("Reloading a form's result") also says which reload specs are exceptions. No statement (A…) changes.
 - **What was approved, quoted:** §10: "it is an operator-directed difference (section 14), and those specs' new-side
   results are listed as exceptions." and "the envelope sender difference is a regression listed with the
   recommendation to keep it (#139)."; §14: "Directed by the operator in the design review (PR #141), each listed in
@@ -299,7 +300,10 @@ On `main` as `ab32d0c` (the squash merge of PR #169); the commits named above ar
   seminar list, and nothing more is booked @new-only" (A25, A31); `e2e/specs/F-03.02-confirmation-mail.spec.ts`
   `[S-03.02.05]` "the envelope sender is the web server's own account, not the configured sender (D-19 pinned)
   @legacy-only" and "the envelope sender is the address in the configured sender @new-only" (A29). `e2e/pending/` is
-  empty. The new addresses (D-16) and the administrator's SQL (D-18) stay regressions here.
+  empty. §10 now says that only the booking reload's specs are exceptions: the cancel and sign-in reload specs
+  assert what both applications show and pass on both, so they need no entry (the approved text said "those specs'
+  new-side results are listed as exceptions", which was not true of them; the reviewer on PR #200, review
+  6227036113). The new addresses (D-16) and the administrator's SQL (D-18) stay regressions here.
 - **Why, and who found it:** the owner on #197
   (https://github.com/schraj/sem-1-app/issues/197#issuecomment-7489817736), answering #160: "count both as
   `approved-change`. I do not want legacy's reload back."
