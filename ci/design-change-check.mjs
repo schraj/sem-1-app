@@ -15,7 +15,18 @@ if (!base) { console.error('usage: design-change-check.mjs --base <sha> --head <
 const git = (...a) => execFileSync('git', a, { encoding: 'utf8' });
 const DESIGN = ['docs/system-design.md', 'docs/decisions'];
 
-const commits = git('log', '--format=%H', `${base}..${head}`, '--', ...DESIGN).split('\n').filter(Boolean);
+// A merge commit changes the design itself only when it leaves a design file differing from every parent (a conflict
+// resolved by hand). One whose every design file equals one parent's only brings in changes made, and logged, on that
+// line, and is not a design change of its own.
+const blob = (rev, file) => { try { return git('rev-parse', `${rev}:${file}`).trim(); } catch { return null; } };
+function onlyBringsIn(sha) {
+  const parents = git('log', '-1', '--format=%P', sha).trim().split(' ').filter(Boolean);
+  if (parents.length < 2) return false;
+  const files = new Set(parents.flatMap((p) => git('diff', '--name-only', p, sha, '--', ...DESIGN).split('\n').filter(Boolean)));
+  return [...files].every((f) => parents.some((p) => blob(p, f) === blob(sha, f)));
+}
+const commits = git('log', '--format=%H', `${base}..${head}`, '--', ...DESIGN).split('\n').filter(Boolean)
+  .filter((sha) => !onlyBringsIn(sha));
 const log = existsSync('docs/design-changes.md') ? readFileSync('docs/design-changes.md', 'utf8') : '';
 const entries = log.split(/^## /m).slice(1);
 // A section is named as `§10`, `section 10`, `10.2`, or `10 ("its title")`; a statement as `A12`; a record as `DR-07`.

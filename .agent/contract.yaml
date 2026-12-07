@@ -1,21 +1,16 @@
-item: sem1-dmj
-stories: [S-03.01.02]
-title: The seminar number is read as PHP's (int) reads it (fraction and exponent included)
+item: sem1-6xy
+title: Design-change check - a merge that only brings in design changes logged on the other line is not a design change
 tier: light
 tier_reason: >-
-  One pure function (seminarNumber) and the wording of the design's reading rule. The reviewer found on #157 that
-  "1e1" was read as 1 where legacy's (int) in signup.php:5 (PHP 7.4) reads 10; a member typing such an address would
-  see another seminar's page than legacy shows. No data, no migration, no session.
-design: [A25, A36]
+  One rule of ci/design-change-check.mjs (a gate). Merging main into a reviewed branch (no rebase allowed) made the
+  merge commit itself count as an unlogged design change whenever main had a logged one, though the merge changed
+  nothing in the design. A merge that resolves a design file by hand still counts.
 criteria:
   - id: AC1
     text: >-
-      [A25] [A36] [S-03.01.02] A seminar number is read as PHP 7.4's (int) reads it: leading white space, then the
-      longest leading number with sign, fraction and exponent, cut toward zero; no leading number, zero, a negative
-      number or one larger than a seminar id can be names no seminar.
+      A merge commit whose every changed design file equals one parent's version is not counted; a merge that leaves a
+      design file differing from every parent still needs its own entry; ordinary commits are unchanged.
     tests:
       - kind: unit
-        plan: seminarNumber cases including 1e1, 0.8e1, .8e1, 8e, 80e-1, 1e-1, -1e1, 1e10, 1e400.
-      - kind: e2e
-        plan: F-03.01 [S-03.01.02] "a number with a fraction or an exponent is read as a whole number…" on both applications.
+        plan: test/unit/design-change-check.test.ts, a throwaway repository with both kinds of merge.
     evidence: [test]
