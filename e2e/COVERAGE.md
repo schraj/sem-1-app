@@ -97,3 +97,8 @@ not-found messages, the notes, labels, buttons, titles and footer.
 | S-04.03.09 | AC1 (site name, contact), AC2 (a sample account signs in), AC3 (the programme from today, one full) | F-04.03 `[S-04.03.09]`; dates and places in F-02.01 | Plain-text passwords, past seminars' rows, the cancelled booking, numbering, the sender and zone settings: integration test of the sample-data script; the sender is read in F-03.02's mail specs |
 | S-04.03.10 | AC1 (404 for an unknown address; a folder is refused), AC2, AC3 (config shows no values; include file), AC4 | F-04.03 `[S-04.03.10]`: 3 tests on both; legacy pin "hands the database schema, the README and the page parts to anyone (legacy pin of B-21) @legacy-only"; fix "answers Not Found for the schema, the README, the page parts and the reset script @new-only" | `legacy-bug` B-21: the pin and the @new-only test go to `parity-exceptions.yaml` with the work item that builds the fix. These read the server's answer (`fetchAddress`), because a .sql file is a download, not a page. A folder: legacy 403, new 404 (the test asserts refused and unlisted) |
 | S-04.03.11 | AC1-AC3 | none | Needs an account removed by SQL during a sign-in: integration test on the new app |
+
+Not a story: **health** (`/health`; QR-21, A20, A24; D-04). Legacy has no health page, so there is nothing for a spec to
+compare and none is written (no exception entry is needed). Held by `test/integration/health.test.ts`: database and
+relay each unreachable, a relay offering authentication with none configured, credentials refused, the 30 s reuse, and
+the answer's headers and content.

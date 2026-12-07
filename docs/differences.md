@@ -16,7 +16,7 @@ tests and exceptions. True at the commit that last changed this file.
 | D-01 | The new look: one stylesheet (Pico CSS, classless, its default light theme), no legacy images or colours; wording, fields, steps and outcomes as legacy. Where legacy uses colour (red "Full", red errors, green confirmations, grey notes) the words already say it. | Appearance (brief); DR-13; QR-23 | every page; W7 checks no stylesheet or image request fails | QR-23 |
 | D-02 | Every response carries a content security policy, forbids framing and content sniffing, and is marked not to be stored; legacy sends none of these headers. | QR-20; B-20; A18 | scaffold (#144) and every page | A18 |
 | D-03 | Repeated sign-in attempts from one network address are limited (DR-10's figures), besides legacy's per-account lock; past the limit every attempt from that address gets the one failure message. Legacy has no limit by address (S-01.01.06 AC2). | QR-14; DR-10 | W3 | QR-14 |
-| D-04 | A health address (`/health`) answers 200 or 503 naming its checks; legacy has none. | QR-21; A20 | W7 | QR-21 |
+| D-04 | A health address (`/health`) answers 200 or 503 naming its checks; legacy has none. The application also warns at start when the mail relay offers authentication and no credentials are configured (A24). | QR-21; A20; A24 | W7b (sem1-03q) | QR-21; `test/integration/health.test.ts` |
 
 ## legacy-bug: defects fixed, each with a legacy pin and a test of the new behaviour
 
