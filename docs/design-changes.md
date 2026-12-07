@@ -528,3 +528,22 @@ On `main` as `ab32d0c` (the squash merge of PR #169); the commits named above ar
   and DR-14 and DR-14's change log change, recording the owner's acceptance; no statement, commitment, decision or
   summary changes).
 - **Second reviewer's class:** second reviewer unavailable: Codex usage limit (`docs/second-reviewer-log.md`).
+
+## 19. The evidence gate removed from the pipeline at handover (commits `2441cdf`, `9a6d841`)
+
+- **Sections changed:** §9 (build, CI and local run), the last item of the CI list (`2441cdf`); the change log at the end (`9a6d841`).
+- **What was approved, quoted:** "- The evidence gate, the design-change check (stage 9), the hourly schedule on
+  `main`, and the red-main alarm."
+- **What is now:** the pipeline (`.github/workflows/ci.yml`) has no `evidence-gate` job, and `ci/merge-check.mjs` does
+  not require one (`REQUIRED_CHECKS`, tested in `test/unit/merge-check-files.test.ts`). §9 says the gate ran while the
+  application was built and was removed at handover. The design-change check, the hourly schedule and the red-main
+  alarm are unchanged.
+- **Why, and who found it:** the brief, stage 14.5, names the evidence gate and its job as process residue to remove
+  from `main` at handover. #208 (`2ec4315`) removed it after a gate review by the reviewer, but §9 was not updated in
+  that pull request. The main session found the stale sentence while regenerating the handover documents, so this
+  entry is late: it is written with the correction, not with #208.
+- **Reviewer's class:** `same` (schraj-agentic-reviewer, PR #212 review 6230911475: the evidence gate was a record of each
+  work item's contract and evidence that no numbered statement, commitment or decision record names or relies on; every
+  statement is still held by traced tests that run in the pipeline, and the rest of §9's list is unchanged; `9a6d841`
+  only adds the change-log line; the removal was required by the brief, stage 14.5, not decided by the owner).
+- **Second reviewer's class:** second reviewer unavailable: Codex usage limit (`docs/second-reviewer-log.md`).

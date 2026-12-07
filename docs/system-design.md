@@ -322,7 +322,8 @@ The README gives the commands and the seeded sign-in (`anna.berg@example.org`).
   writer); starts only after `backend`, `frontend` and `lint` pass.
 - `parity`: compares the two reports against the exceptions file; fails on zero tests or on any legacy shard that did
   not succeed.
-- The evidence gate, the design-change check (stage 9), the hourly schedule on `main`, and the red-main alarm.
+- The design-change check (stage 9), the hourly schedule on `main`, and the red-main alarm. The evidence gate, which
+  checked each work item's contract and evidence while the application was built, was removed at handover (#208).
 
 ## 10. Test strategy, and what parity cannot cover
 
@@ -791,3 +792,4 @@ The operator approves these statements and decisions. Everything else is the bui
 - After approval (answers round, the owner on #197): DR-16 replaces DR-10's key and where the password is checked, and
   the count starts again when a lock ends (sections 3, 5, 6.3, 8, 12, 14, 15, 17; A2, A3, A4, A19); after the
   review of PR #204, A2's same database reads and two risks in section 12; entry 16 of `docs/design-changes.md`.
+- After approval (handover): section 9 no longer lists the evidence gate, removed at handover (#208); entry 19 of `docs/design-changes.md`.

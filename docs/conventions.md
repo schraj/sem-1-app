@@ -1,6 +1,6 @@
 # Conventions
 
-True at commit `9715217` (`main`). Drawn from the numbered statements (`docs/system-design.md` section 16) and the
+True at commit `38f4b49` (`main`, the last code change). Drawn from the numbered statements (`docs/system-design.md` section 16) and the
 trace (`docs/trace.md`): where a statement holds a pattern, its number is given and the tests that carry that number
 hold it. Every file named here exists at that commit.
 
