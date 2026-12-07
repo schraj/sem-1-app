@@ -1,38 +1,5 @@
-contract: sem1-6db
+contract: sem1-9ei
 criteria:
-- id: AC1
-  evidence:
-  - test: 'test/integration/list.test.ts::[A26] [QR-01] lists from today in the site zone: just after midnight in London (still yesterday in UTC), yesterday''s seminar is gone'
-  - test: e2e/specs/F-02.01-seminar-list.spec.ts::lists every seminar dated today or later, and none dated before today, without signing in @smoke
-  - test: e2e/specs/F-02.01-seminar-list.spec.ts::keeps today's seminar on the list although booking for it has closed
-  - test: e2e/specs/F-02.01-seminar-list.spec.ts::shows all coming seminars on one page, with no paging
-- id: AC2
-  evidence:
-  - test: 'test/integration/list.test.ts::orders by date, then by title in byte order: capitals before lower case, accented letters after z'
-  - test: e2e/specs/F-02.01-seminar-list.spec.ts::orders the seminars by date, earliest first
-  - test: e2e/specs/F-02.01-seminar-list.spec.ts::orders seminars on the same date by title, not by start time
-- id: AC3
-  evidence:
-  - test: test/unit/time.test.ts::[S-02.01.03] writes a date as legacy's list does (PHP `D j M Y`), for every weekday and month, in English
-  - test: test/integration/list.test.ts::shows the date as the list writes it, time, title and room as stored, and a Sign up link to the seminar's booking page
-  - test: e2e/specs/F-02.01-seminar-list.spec.ts::shows each seminar's date, start time, title, room and places as recorded
-  - test: e2e/specs/F-02.01-seminar-list.spec.ts::heads the columns Date, Time, Seminar, Room and Places
-  - test: e2e/specs/F-02.01-seminar-list.spec.ts::does not show the seminars' descriptions
-- id: AC4
-  evidence:
-  - test: test/integration/list.test.ts::shows '<n> left' below the capacity, '1 left', and 'Full' at or over it; cancelled bookings do not count
-  - test: e2e/specs/F-02.01-seminar-list.spec.ts::shows the places left as '<n> left' and a seminar with no places left as 'Full'
-- id: AC5
-  evidence:
-  - test: test/integration/list.test.ts::shows the date as the list writes it, time, title and room as stored, and a Sign up link to the seminar's booking page
-  - test: e2e/specs/F-02.01-seminar-list.spec.ts::gives every listed seminar a 'Sign up' link, full and closed ones included
-- id: AC6
-  evidence:
-  - test: test/integration/list.test.ts::says 'There are no seminars planned at the moment.' and shows no table, with no seminars or only past ones
-- id: AC7
-  evidence:
-  - test: test/integration/list.test.ts::[A26] [A27] follows the timezone setting, changed by SQL, on the next request
-- id: AC8
-  evidence:
-  - test: test/unit/eslint-rules.test.ts::[A37] refuses page code importing the data-access layer or a server module that is not *.server
-  - test: test/unit/eslint-rules.test.ts::[A34] refuses the clock, local-time dates and Luxon outside the time module
+  - id: AC1
+    evidence:
+      - note: "node ci/merge-check.mjs 152 (no gate, no exceptions) answers may merge with this change; the W3 pull request, which changes code, specs and the exceptions file, is refused until the reviewer's approval is on its head (rule 5) and no longer by rule 6. Gate files: .github/workflows/, ci/, .agentic/, e2e/lint/."

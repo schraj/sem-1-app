@@ -9,11 +9,13 @@
 //      a failed step named "infra: …", does not count and the one before it decides); when it is red, only a pull
 //      request labelled parity-full with a passing legacy job on its own head may merge;
 //   4. no open "BROKEN: main is red" item, unless labelled fixes-main;
-//   5. a pull request that changes a gate has an APPROVED review by a login in REVIEWER_LOGINS on its head commit;
+//   5. a pull request that changes a gate, or the exceptions file, has an APPROVED review by a login in
+//      REVIEWER_LOGINS on its head commit;
 //   6. a pull request that changes a gate changes nothing else. Allowed beside a gate: the gate's own tests (test/),
-//      its wiring (package.json, package-lock.json), the work item's contract (.agent/), and, beside the exceptions
-//      file, the spec files its entries name (an exception travels with its spec). The first pipeline is exempt:
-//      it lands with the scaffold it tests (a pull request whose base has no .github/workflows/ci.yml).
+//      its wiring (package.json, package-lock.json) and the work item's contract (.agent/). The first pipeline is
+//      exempt: it lands with the scaffold it tests (a pull request whose base has no .github/workflows/ci.yml).
+//      The exceptions file is not a gate here: an exception travels with the spec it names, in the work item's pull
+//      request (the brief, "The merge rule"), and needs only the review of rule 5.
 import { execFileSync } from 'node:child_process';
 
 const pr = process.argv[2];
@@ -62,16 +64,16 @@ if (sched && sched.conclusion !== 'success') {
 const broken = one(`search/issues?q=${encodeURIComponent(`repo:${repo} is:issue is:open in:title "BROKEN: main is red"`)}`).items;
 if (broken.length && !labels.includes('fixes-main')) why.push(`main is red (#${broken.map((i) => i.number).join(', #')}); only a pull request labelled fixes-main may merge`);
 // 5
-const GATES = [/^\.github\/workflows\//, /^ci\//, /^\.agentic\//, /^e2e\/lint\//, /^e2e\/parity-exceptions\.yaml$/];
+const GATES = [/^\.github\/workflows\//, /^ci\//, /^\.agentic\//, /^e2e\/lint\//];
+const EXCEPTIONS = 'e2e/parity-exceptions.yaml';
 const isGate = (f) => GATES.some((g) => g.test(f));
-if (files.some(isGate)) {
+if (files.some(isGate) || files.includes(EXCEPTIONS)) {
   const reviews = api(`repos/${repo}/pulls/${pr}/reviews?per_page=100`);
   const ok = reviews.some((r) => reviewers.includes(r.user.login) && r.state === 'APPROVED' && r.commit_id === head);
-  if (!ok) why.push(`the pull request changes a gate and has no APPROVED review on ${head.slice(0, 7)} by ${reviewers.join(' or ') || '(REVIEWER_LOGINS empty)'}`);
+  if (!ok) why.push(`the pull request changes a gate or the exceptions file and has no APPROVED review on ${head.slice(0, 7)} by ${reviewers.join(' or ') || '(REVIEWER_LOGINS empty)'}`);
 }
 // 6
 const COMPANIONS = [/^test\//, /^\.agent\//, /^package(-lock)?\.json$/];
-const withExceptions = files.includes('e2e/parity-exceptions.yaml') ? [/^e2e\/(specs|pending)\//] : [];
 const firstPipeline = (() => {
   // Exempt only when the base certainly has no workflow (404); any other failure (a rate limit) is not an exemption.
   try { execFileSync('gh', ['api', `repos/${repo}/contents/.github/workflows/ci.yml?ref=${p.base.sha}`], { stdio: 'pipe' }); return false; } catch (e) {
@@ -80,7 +82,7 @@ const firstPipeline = (() => {
   }
 })();
 if (files.some(isGate) && !firstPipeline) {
-  const others = files.filter((f) => !isGate(f) && ![...COMPANIONS, ...withExceptions].some((c) => c.test(f)));
+  const others = files.filter((f) => !isGate(f) && !COMPANIONS.some((c) => c.test(f)));
   if (others.length) why.push(`the pull request changes a gate and also changes ${others.join(', ')}; a gate change changes nothing else`);
 }
 
