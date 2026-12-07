@@ -337,7 +337,7 @@ On `main` as `ab32d0c` (the squash merge of PR #169); the commits named above ar
 - **Reviewer's class:** `weaker` (schraj-agentic-reviewer, PR #199 review 6226887847: the approved commitment A23 promised the member "sees the same confirmation page" when sending fails, and that is no longer kept; decided by the owner on #197, item 3, so it stands and is listed as D-21). It is the owner's own decision, so no `design-change` question is opened.
 - **Second reviewer's class:** second reviewer unavailable: Codex usage limit (`docs/second-reviewer-log.md`).
 
-## 17. A10 and section 14: a seminar refuses bookings at its capacity (commits `291abc8`, `8be9733`; merge `0ff7538`, both sides kept)
+## 17. A10 and section 14: a seminar refuses bookings at its capacity (commits `291abc8`, `8be9733`; merges `0ff7538`, `9a7f4d1`, both sides kept)
 
 - **Sections changed:** §16 A10 [commitment] (the capacity rule and the waiting-list branch); §14 (B-09 moves from
   "Kept although it looks wrong" to a new list "Decided by the owner on #197"); the change log of
