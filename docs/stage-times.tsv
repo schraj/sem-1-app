@@ -7,3 +7,4 @@ design (to approval; includes the round-1 revision)	~67	0	~10	0	~61 (spike S4 ~2
 stage 6 (pipeline + scaffold, PR #144)	~19	~4	~13 (two reviewer rounds and the fixes)	0	0
 stage 7 (parity specs, spec lint; PRs #145, #148, #149)	~22	~5	~10 (spec-lint reviewer rounds)	~15 (legacy proof runs)	0
 stage 9 part review (trace, audit, economy, bite checks, records; fix items in item-times)	~30	~20	~45 (reviewer audit, economy review and the per-PR re-checks)	0	~15 (coordinating five fix groups and two bite agents)
+stage 10 parity-full run, triage, parity-final (#176), CI cost	~10	~22 (two parity-full runs)	0	~25 (the per-criterion count of 74 stories)	0
