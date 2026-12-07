@@ -17,20 +17,10 @@ A partial unique index also lets the database itself refuse a second active book
 
 ## Summary
 
-- **Chosen:**
-  - `SELECT … FOR UPDATE` on the seminar serialises every booking for that seminar.
-  - Under the lock, the rules run in legacy's order: closed, then duplicate, then full. The full check is legacy's: refuse only when the active bookings already exceed capacity (capacity + 1, B-09 kept).
-  - "Now" comes from the application clock and is read after the lock is granted.
-  - A unique violation is mapped to legacy's duplicate message.
-  - The lock wait is limited to 5 s (`lock_timeout`); a longer wait gives an error page.
-  - Requests of one browser no longer run one after another as they do under PHP. Instead, two submissions of the same booking wait in turn on the seminar lock: the first books, the second gets the duplicate message.
-- **What it costs:**
-  - One transaction helper used for every multi-statement write.
-  - Fixing the two-session duplicate (B-10) is a difference whose legacy pin is a race. It is classed `unobservable-fix`, which needs the reviewer's agreement.
-- **Rejected:**
-  - (a) As legacy: leaves corrupt data (two places for one person).
-  - (c) SERIALIZABLE with retry: cannot cover writes made by libraries, and retries can run out across seminars.
-  - (d) One conditional statement: at READ COMMITTED it answers "full" to a member who already has a place.
+- **Chosen:** `SELECT … FOR UPDATE` on the seminar serialises its bookings. Under the lock, with "now" read after the lock is granted, the rules run in legacy's order: closed, duplicate, full (refuse only when active bookings already exceed capacity, B-09 kept). A unique violation maps to the duplicate message. The lock wait is limited to 5 s, after which the error page is shown.
+- **Double submissions:** two submissions of one booking queue on the lock; the first books, the second gets the duplicate message.
+- **Costs:** one transaction helper for every multi-statement write. The class of the two-session fix (B-10) is open (#137).
+- **Rejected:** (a) as legacy leaves two places for one person; (c) SERIALIZABLE with retry cannot cover library writes and can run out of retries; (d) one conditional statement answers "full" to a member who already has a place.
 - **Revisit if** bookings for one seminar become frequent enough to queue.
 
 ## Read first in the briefing

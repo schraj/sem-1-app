@@ -6,31 +6,17 @@ Chosen alternative: b.
 
 ## Decision
 
-**Sessions:**
-- A sign-in is a server-side session stored in PostgreSQL. It is held by `express-session` with `connect-pg-simple`.
-- The browser holds an opaque, signed session cookie that is `HttpOnly` and `SameSite=Lax` and has no expiry date.
-- The session ends after 1 440 seconds without a request, and also ends when the browser closes.
+**Sessions:** a sign-in is a server-side session in PostgreSQL, held by `express-session` with `connect-pg-simple`. The browser holds an opaque, signed session cookie that is `HttpOnly` and `SameSite=Lax` and has no expiry date. The session ends after 1 440 seconds without a request, or when the browser closes.
 
 **Passwords** are stored only as argon2id hashes.
 
 ## Summary
 
-- **Chosen:**
-  - The session row holds the account id and the name copied at sign-in, as legacy does.
-  - A new session id is issued at each sign-in, and sign-out deletes the row.
-  - A visitor still gets a cookie on the first visit (S-04.03.04).
-  - Passwords are hashed with argon2id (`argon2` package; parameters m = 19 MiB, t = 2, p = 1).
-  - Unknown addresses are checked against a dummy hash, so every failure takes the same time.
-  - Administrators set a password with one script that prompts for it, so the password is never typed into SQL or a command line.
-- **What it costs:**
-  - One table and two maintained libraries.
-  - The administrator's "store the password as typed" becomes "run the password script". This is listed with QR-22 as an `unobservable-fix` (B-03, B-04).
-  - Requests from one browser are no longer handled one at a time, so double-click safety comes from DR-06.
-- **Rejected:**
-  - (a) Plain-text passwords (fails QR-22).
-  - (c) A stateless cookie: a copied cookie stays valid after sign-out unless every session of the account is ended, which breaks S-03.01.12.
-  - (d) A JWT in local storage survives closing the browser (QR-11).
-- **Revisit if** sign-in must be shared across several servers without the database.
+- **Chosen:** the session row holds the account id and the name copied at sign-in, as legacy. A new session id is issued at each sign-in; sign-out deletes the row. A first visit still gets a cookie (S-04.03.04). The session secret is at least 32 characters.
+- **Passwords:** argon2id (`argon2` package; m = 19 MiB, t = 2, p = 1). Every failed sign-in, including an unknown address or a locked account, runs one verification, so all failures take the same time. Administrators set passwords with a script that prompts for them.
+- **Costs:** one table and two maintained libraries. "Store the password as typed" becomes "run the password script" (`unobservable-fix` with QR-22; B-03, B-04). Double-click safety comes from DR-06, not the session.
+- **Rejected:** (a) plain-text passwords fail QR-22; (c) a stateless cookie stays valid after sign-out unless every session of the account ends; (d) a JWT in local storage survives closing the browser (QR-11).
+- **Revisit if** sign-in must be shared across servers without the database.
 
 ## Read first in the briefing
 
@@ -408,7 +394,7 @@ Severity: fatal = cannot meet a requirement or constraint; serious = meets it on
   duplicate message.
 - **`saveUninitialized`: adopted.** It is true, so every first visit gets a cookie as in legacy (S-04.03.04). The cookie's
   flags (HttpOnly, SameSite) differ from legacy's; this is part of the QR-24 difference.
-- **Sign-out as POST: rejected.** The link stays, with a Fetch-Metadata check (DR-11).
+- **Sign-out as POST: rejected.** The link stays as in legacy, unprotected (DR-11); B-06 is fixed for sign-in only.
 - **argon2 memory: adopted.** Parameters are m = 19 MiB, t = 2, p = 1 (OWASP's minimum for argon2id), set in this record.
 - **`@fastify/session` claim: moot.** The framework is Express (DR-04).
 - **Which requests touch the session: adopted.** Every request that reaches a page or form handler; static files and

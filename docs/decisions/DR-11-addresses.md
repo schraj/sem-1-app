@@ -6,33 +6,16 @@ Chosen alternative: a.
 
 ## Decision
 
-The new application answers at legacy's addresses:
-- `/` and `/index.php`
-- `/login.php?next=`
-- `/logout.php`
-- `/signup.php?id=`
-- `/cancel.php?id=`, where `id` now carries the cancel token
-
-It reads them as legacy does, including legacy's double slash in the mailed link.
+The new application answers at legacy's addresses and reads them as legacy does, including legacy's double slash in the mailed link: `/` and `/index.php`, `/login.php?next=`, `/logout.php`, `/signup.php?id=`, and `/cancel.php?id=` (where `id` now carries the cancel token).
 
 ## Summary
 
-- **Chosen:**
-  - **Same paths and parameter names.** Bookmarks, typed addresses and the parity specs' address checks are the same on both applications.
-  - **Legacy's reading rules kept:**
-    - leading digits of a seminar number, so `8abc` reads as 8;
-    - the form value wins over the address;
-    - sign-in is asked first;
-    - repeated slashes are collapsed.
-  - **Sign-out stays a link,** but `/logout.php` signs out only when the browser reports the request as same-site or user-typed (`Sec-Fetch-Site`). This is QR-24.
-  - **The cancel page** is sent with `Referrer-Policy: no-referrer`, and the request log leaves `id` out.
-- **What it costs:**
-  - `.php` addresses in a Node application, explained in the README;
-  - older browsers that send no `Sec-Fetch-Site` header are still signed out by a cross-site link (residual risk, listed).
-- **Rejected:**
-  - **(b) new addresses:** bookmarks break, a regression of no allowed kind;
-  - **(c) new addresses with redirects:** the address bar still differs from legacy, and the sign-out redirect conflicts with QR-24.
-- **Revisit if** the owner wants new addresses (a later approved change; redirects then keep the old ones).
+- **Chosen:** the same paths and parameter names, so bookmarks, typed addresses and the specs' address checks are the same on both applications. Legacy's reading rules are kept: leading digits of a seminar number (`8abc` is 8), cookie before form before address, sign-in first, repeated slashes collapsed.
+- **Sign-out** stays a plain link with no protection, as legacy (S-01.02.01; B-06 kept for sign-out). Sign-in, booking and cancel posts are protected (QR-24).
+- **The cancel page** is sent with `Referrer-Policy: no-referrer`, and the request log leaves its query string out.
+- **Costs:** `.php` addresses in a Node application, explained in the README.
+- **Rejected:** (b) new addresses break bookmarks, a regression of no allowed kind; (c) new addresses with redirects still change the address bar.
+- **Revisit if** the owner wants new addresses (a later approved change, with redirects from the old ones).
 
 ## Read first in the briefing
 
@@ -341,9 +324,10 @@ constraints, the defects rule and the parity-driver rules. Severity: fatal / ser
 ## Appendix C: how the attack's findings on the chosen alternative are handled
 
 - **Token in `?id=` logged: adopted** (DR-04 X1).
-- **Sign-out protection: adopted, with its limit stated.** `GET /logout.php` signs out when `Sec-Fetch-Site` is
-  `same-origin` or `none` (typed or bookmarked). When it is `cross-site` or `same-site`, it does not sign out and goes to
-  the list. When the header is absent (older browsers), it signs out, as legacy does; this is a stated residual risk.
+- **Sign-out protection: resolved by keeping legacy's behaviour.** A cross-site sign-out loses, corrupts or exposes
+  nothing and blocks no task (the member signs in again), so the defects rule keeps it (S-01.02.01, B-06 for sign-out).
+  The first draft's Fetch-Metadata check was removed after the consistency review found it contradicted QR-24 and the
+  summary. QR-24 now names sign-in, booking and cancelling.
 - **`//` normaliser: adopted** (DR-04 C1).
 - **"No difference entry" claim: corrected.** The value changes from a number to a token (B-08 difference).
 - **Booking-address reading rules: adopted.** Leading digits, the form wins over the address, and sign-in comes first. Each

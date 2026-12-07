@@ -10,17 +10,10 @@ Each booking gets a random, unguessable cancel token: 32 random bytes, which is 
 
 ## Summary
 
-- **Chosen:** a per-booking random token, drawn when the booking is stored. The database keeps only its hash, so even a database reader cannot rebuild a link. The link keeps legacy's address and parameter name (`/cancel.php?id=…`, see DR-11); only the value changes.
-- **What it costs:**
-  - one column and about 15 lines of code;
-  - a sequential number or a guessed value now shows "could not be found" (a listed `legacy-bug` difference, B-08);
-  - a member whose mail was lost has no link, as in legacy (B-11 kept);
-  - links for sample bookings that were never mailed cannot exist, so specs that need a cancellable booking first book one through the pages.
-- **Rejected:**
-  - (a) as legacy: keeps B-08, a high-severity defect that loses and exposes data;
-  - (c) signed link: one shared secret guards every link, and a leaked secret reopens B-08;
-  - (d) sign-in and ownership: adds a sign-in step to every cancel, and members who cannot sign in can no longer cancel.
-- **Revisit if** the owner answers Q-13 "require sign-in", or wants confirmations re-sent (a token must then be re-issued).
+- **Chosen:** a 32-byte random token per booking (43 characters in the link), drawn when the booking is stored; only its SHA-256 hash is kept. The link keeps legacy's address and parameter (`/cancel.php?id=…`, DR-11).
+- **Costs:** one column and about 15 lines. A booking number or a guessed value now gives "could not be found" (a `legacy-bug` difference, B-08). A member whose mail was lost has no link, as in legacy (B-11). Sample bookings were never mailed, so specs that cancel first book through the pages.
+- **Rejected:** (a) as legacy keeps B-08, which loses and exposes data; (c) a signed link puts every link behind one shared secret; (d) sign-in and ownership add a sign-in step to every cancel and stop members who cannot sign in from cancelling.
+- **Revisit if** the owner answers Q-13 "require sign-in", or wants confirmations re-sent (a new token would be issued).
 
 ## Read first in the briefing
 
@@ -363,8 +356,11 @@ asymmetric. Neither alternative counts this work. **serious** for b and c (teste
   an open seminar through the pages, reads the link in the mail catcher, and then moves that test seminar's date
   through a test-only route (DR-12). On legacy, the same spec uses a seeded booking as #134 assumes. That asymmetry is in
   setup only, which the brief allows; the results are read the same way on both sides.
-- **S-03.03.06 reading rules (leading digits, cookie `id`): adopted.** Each one is part of the B-08 difference. The
-  differences file lists it under B-08 with a legacy pin per observable rule; the new behaviour is "not found".
+- **S-03.03.06 reading rules (leading digits, cookie `id`): adopted.** The token is read from the same places, in the
+  same order, as legacy reads the number (cookie `id`, else the form, else the address; the double slash still works).
+  Reading leading digits no longer applies, because the whole value is hashed. That change is part of the B-08
+  difference, with a legacy pin for each observable rule: `1abc` opens booking 1, and a number in the address alone
+  confirms. On the new application such a value is "not found".
 - **QR-08 token on every path: adopted.** There is no JSON API (DR-02), so the token travels only in the page address and
   the hidden form field. The request log line is written by our own serializer, which drops the `id` query parameter on
   every path (A-statement on logging). `Cache-Control: no-store` already applies to every page (S-04.03.04).

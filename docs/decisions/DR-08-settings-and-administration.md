@@ -10,19 +10,10 @@ The site settings live in a `settings` table, read on every request and changed 
 
 ## Summary
 
-- **Chosen:**
-  - Table `settings(name, value)` holds `site_name`, `contact_email`, `mail_from`, `timezone` and `waitlist_enabled`.
-  - It is read on every request, so a change shows on the next page without a restart (S-04.01.01–03, S-04.02.04).
-  - Environment variables hold limits, the site address, SMTP and secrets. The application refuses to start without the secrets (QR-18).
-  - `waitlist_enabled` is kept. With it set to "1", a booking on a full seminar fails as in legacy: nothing is stored and no mail is sent. The failure is shown as the error page (QR-07).
-  - A separate test-data script loads legacy's sample people and seminars.
-- **What it costs:**
-  - The README carries the SQL an administrator uses.
-  - Passwords need the prompting script (DR-05).
-  - Unlocking an account by SQL does not clear the per-address limit (DR-10). This is listed with QR-14.
-- **Rejected:**
-  - (b) environment variables only: a setting would then change only after a restart, which loses legacy's "next page load". QR-19's script would also not exist.
-  - (c) an administrator command-line tool: a feature no story asks for.
+- **Chosen:** `settings(name, value)` holds `site_name`, `contact_email`, `mail_from`, `timezone`, `waitlist_enabled`, read on every request, so a change shows on the next page without a restart (S-04.01.01–03, S-04.02.04). Environment variables hold limits, the site address, SMTP and secrets; start is refused without the secrets (QR-18).
+- **Waiting-list switch:** kept; at "1" a booking on an over-full seminar stores nothing, sends nothing and shows the error page (QR-07), as legacy fails.
+- **Costs:** the README carries the administrator's SQL; passwords need the prompting script (DR-05); unlocking an account by SQL does not clear the per-address limit (DR-10, listed with QR-14). A separate test-data script loads legacy's sample data.
+- **Rejected:** (b) environment only loses "next page load" and QR-19's script; (c) an administrator command-line tool is a feature no story asks for.
 - **Revisit if** the owner wants administration pages (Q-15).
 
 ## Read first in the briefing

@@ -15,16 +15,10 @@ The server is Express 5 with its conventional middleware:
 
 ## Summary
 
-- **Chosen:** Express 5. It is the most widely documented Node server. Express 5 sends errors from async handlers to the one error handler. It is the documented home of `express-session` + `connect-pg-simple` (DR-05).
-- **What it costs:**
-  - The order of middleware is behaviour: the headers come first, the error handler last, and a test covers every route.
-  - Legacy's mailed links contain `//cancel.php`, which the router does not match. One small middleware collapses repeated slashes in the path before routing; it is written on the raw path string, not with the URL parser.
-  - A custom request log line that leaves the cancel token out (QR-08).
-- **Rejected:**
-  - (a) no framework: it hand-writes a router, body parsing and sessions, which libraries already do.
-  - (b) Fastify: its pairing with `connect-pg-simple` is not documented.
-  - (d) NestJS: dependency injection and modules that no requirement asks for, and session errors bypass its exception filter.
-- **Revisit if** the application grows to many routes with shared validation needs.
+- **Chosen:** Express 5, the most widely documented Node server. Errors in async handlers reach its one error handler, and it is the documented home of `express-session` with `connect-pg-simple` (DR-05).
+- **Costs:** middleware order is behaviour (headers first, error handler last; a test covers every route). Legacy's mailed links contain `//cancel.php`, so a first middleware collapses repeated slashes on the raw path string, not with the URL parser. Our own one-line request log leaves the cancel token out (QR-08).
+- **Rejected:** (a) no framework hand-writes a router, body parsing and sessions; (b) Fastify's pairing with `connect-pg-simple` is undocumented; (d) NestJS adds dependency injection no requirement needs, and session errors bypass its filter.
+- **Revisit if** the application grows to many routes with shared validation.
 
 ## Read first in the briefing
 

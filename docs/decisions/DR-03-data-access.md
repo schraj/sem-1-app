@@ -10,22 +10,11 @@ The server talks to PostgreSQL with the `pg` driver through hand-written, parame
 
 ## Summary
 
-- **Chosen:**
-  - `pg` with a pool; about twenty queries in four repository modules (accounts, seminars, bookings, settings);
-  - one transaction helper;
-  - SQL migrations that an administrator who changes data by SQL (Q-15) can read.
-- **The schema keeps legacy's behaviour where an administrator can see it:**
-  - no foreign keys, so removing a seminar or account leaves its bookings, as legacy does (S-04.02.02, S-04.03.11);
-  - titles sort byte-wise (`COLLATE "C"`, S-02.01.02);
-  - description, time and room may be empty.
-- **What it costs:**
-  - row types are written by hand and checked only by the integration tests that every repository function gets;
-  - a seminar date that is not a real date is now refused by the database, where legacy stored it and misplaced it (listed as a difference with a recommendation).
-- **Rejected:**
-  - (b) Kysely: a typed builder over the same SQL, with a codegen step and TypeScript migrations;
-  - (c) Prisma: raw SQL is still needed for the lock and the byte-wise order, and the migrate tool proposes dropping hand-added indexes;
-  - (d) Drizzle: its migrator silently skips a migration that is merged out of order.
-- **Revisit if** the number of queries grows well beyond what four modules hold.
+- **Chosen:** `pg` with one pool; about twenty parameterised queries in four repository modules (accounts, seminars, signups, settings); one transaction helper; `.sql` migrations an administrator can read (Q-15).
+- **Kept from legacy where an administrator can see it:** no foreign keys, so removing a seminar or account leaves its bookings (S-04.02.02, S-04.03.11); titles sorted byte-wise (S-02.01.02); empty description, time and room allowed.
+- **Costs:** row types are hand-written and held by an integration test per query. A seminar date that is not a real date is refused by the database (a regression with a recommendation, #138).
+- **Rejected:** (b) Kysely adds a codegen step and TypeScript migrations; (c) Prisma still needs raw SQL and proposes dropping hand-added indexes; (d) Drizzle's migrator silently skips out-of-order migrations.
+- **Revisit if** the queries outgrow four modules.
 
 ## Read first in the briefing
 

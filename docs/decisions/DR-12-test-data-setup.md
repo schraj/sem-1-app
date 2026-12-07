@@ -10,19 +10,10 @@ The new application loads the same sample data as legacy through a test-data scr
 
 ## Summary
 
-- **Chosen:**
-  - **Sample data.** A sample-data script reproduces legacy's sample people, seminars and bookings, with dates relative to today, so specs can use the same seeded accounts and seminars on both sides (question #134).
-  - **Test-only routes.** They live under `/__test/`, are write-only and return ids only. They create `sem-1-`-prefixed accounts, seminars and bookings, and move a prefixed seminar's date. They create states that the pages cannot.
-  - **Prefix check.** The routes refuse any name without the prefix.
-  - **Reading.** Specs never read through these routes.
-- **What it costs:**
-  - Setup is asymmetric: legacy has no pages for this, so on legacy it goes through seeded data.
-  - The sample data must be kept in step with legacy's.
-  - E2E runs need a higher sign-in limit (DR-10).
-- **Rejected:**
-  - **(a) Seed only.** Specs depend on their order, and many states cannot be reached.
-  - **(c) Tests write to the database directly.** This couples the tests to the schema, and setup that changes global settings collides between parallel workers.
-- **Revisit if** legacy gains a way to set up data, or specs start needing settings changes.
+- **Chosen:** a sample-data script reproduces legacy's sample people, seminars and bookings (dates relative to today), so specs use the same seeded accounts and seminars on both sides (#134). Test-only routes under `/__test/`, write-only, return ids only. They create `sem-1-`-prefixed accounts, seminars and bookings, and move a prefixed seminar's date, for states the pages cannot reach. They refuse unprefixed names, and specs never read through them.
+- **Costs:** setup is asymmetric (legacy has no such pages, so it uses seeded data); the sample data must be kept in step with legacy's; E2E runs need a higher sign-in limit (DR-10).
+- **Rejected:** (a) seed-only makes specs depend on order and leaves many states unreachable; (c) writing to the database directly couples tests to the schema, and settings changes collide between parallel workers.
+- **Revisit if** legacy gains a way to set up data, or specs need settings changes.
 
 ## Read first in the briefing
 

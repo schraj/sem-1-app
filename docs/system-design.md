@@ -89,7 +89,8 @@ apps/
   server/            Express 5 application (the only process)
     src/
       config/        reads and validates the environment once at start (the only reader of process.env)
-      db/            pg pool, type parsers, withTransaction, one repository module per table
+      db/            pg pool, type parsers, withTransaction, one repository module per table the application owns
+                     (accounts, seminars, signups, settings; the session and limiter tables belong to their libraries)
       time/          Luxon wrapper and the application clock (the only importer of Luxon)
       settings/      per-request settings load
       auth/          sign-in, lock rule, address limiter, sign-out, session setup, password hashing
@@ -138,7 +139,7 @@ does not expect storage details to match.
 | `seminars` | `id serial primary key`, `title text not null`, `description text not null default ''`, `seminar_date date not null`, `start_time text not null default ''`, `room text not null default ''`, `capacity integer not null default 20` | `start_time` is free text shown as stored; `seminar_date` is a real date (#138) |
 | `signups` | `id serial primary key`, `seminar_id integer not null`, `account_id integer not null`, `name text not null`, `dietary text not null default ''`, `cancel_token_hash bytea not null unique`, `created_at timestamptz not null`, `cancelled_at timestamptz` | the booking; no foreign keys (DR-03); partial unique index on `(seminar_id, account_id) where cancelled_at is null` (A9); index on `seminar_id` |
 | `session` | `sid text primary key`, `sess jsonb not null`, `expire timestamptz not null` | `connect-pg-simple`'s layout, created by migration; index on `expire` |
-| `sign_in_limits` | the layout `rate-limiter-flexible` expects (spike S2 confirms it) | created by migration, not by the library |
+| `sign_in_limits` | `key varchar(255) primary key`, `points integer not null default 0`, `expire bigint` (the library's layout, spike S2) | created by migration, not by the library |
 
 Records and their lives (briefing §1): an account is created and changed only by SQL; a seminar likewise; a booking
 is created by a member and later possibly marked cancelled, never deleted (A12); a session row lives from the first
@@ -168,11 +169,11 @@ form, else the address; its leading digits are the number (`8abc` is 8; no digit
 | `GET /`, `GET /index.php` | no | the list of seminars from today in the site zone, by date then title (byte order) | F-02.01 |
 | `GET /login.php?next=` | no | the sign-in form carrying the destination | S-01.01.10 |
 | `POST /login.php` | no | a sign-in attempt; success: `302` to the destination; failure: the form again with the one message | S-01.01.01-08, S-01.01.11 |
-| `GET /logout.php` | no | signs out (when the browser reports the request as same-origin, typed, or sends no fetch metadata) and `302` to the list | S-01.02.01, A8 |
+| `GET /logout.php` | no | signs out and `302` to the list, as legacy (no cross-site protection, S-01.02.01) | S-01.02.01 |
 | `GET /signup.php?id=` | yes | the booking page for the seminar, or closed message, or `302` to the list for an unknown seminar | S-03.01.01-04 |
 | `POST /signup.php` (id in the form body) | yes | a booking attempt; the response is the result page itself (no redirect) | S-03.01.05-13, F-03.02 |
 | `GET /cancel.php?id=<token>` | no | the cancel question, or the not-found message | S-03.03.01, .03 |
-| `POST /cancel.php` (token in the form body) | no | cancels; the response is the result page itself | S-03.03.02-05 |
+| `POST /cancel.php` (token in the form body) | no | cancels; the response is the result page itself; the token is read like legacy's booking number (cookie, form, address), see A11 | S-03.03.02-06 |
 | `GET /health` | no | `200` or `503` with a one-line JSON body naming each check | QR-21, A20 |
 | `/assets/…` | no | the client script and the stylesheet, cacheable | QR-23 |
 | `/__test/…` | no | test-only setup routes, only when `TEST_ROUTES=on` (DR-12) | QR-16, A16 |
@@ -199,7 +200,7 @@ Read once at start by `config/`, validated, and refused with a clear message whe
 | Variable | Default | Meaning |
 |---|---|---|
 | `DATABASE_URL` | none (required) | PostgreSQL connection |
-| `SESSION_SECRET` | none (required, at least 32 characters) | signs the session cookie |
+| `SESSION_SECRET` | none (required; minimum length set in DR-05) | signs the session cookie |
 | `SITE_URL` | none (required) | base of every absolute link (A17) |
 | `SMTP_HOST`, `SMTP_PORT` | none (required), 587 | the mail relay |
 | `SMTP_SECURE` | `false` | implicit TLS (port 465 style) |
@@ -212,6 +213,7 @@ Read once at start by `config/`, validated, and refused with a clear message whe
 | `DEBUG` | `false` | shows the database error text before the "not available" sentence (S-04.01.09) |
 | `TEST_ROUTES` | unset (off) | `on` mounts the test-only routes (A16) |
 | `PORT` | 3000 | listening port |
+| `ALLOW_SAMPLE_DATA` | unset | `yes` lets the sample-data script empty and reload the tables (read by the configuration module, used only by that script) |
 
 ### 6.4 Test-only routes (when `TEST_ROUTES=on`)
 
@@ -240,8 +242,8 @@ What legacy lacks and the new application adds, each with its statement:
 | Session fixation and replay | new session id at sign-in; server-side destroy at sign-out | A5 |
 | Session cookie | `HttpOnly`, `SameSite=Lax`, `Secure` on an https site address, no expiry | A6 |
 | Open redirect after sign-in (B-01) | only in-application paths are followed | A7 |
-| Cross-site actions (B-06, B-16) | `Origin` and `Sec-Fetch-Site` checks on every form post; sign-out link checked | A8 |
-| Cancelling other people's bookings (B-08) | unguessable token, only its hash stored | A11 |
+| Cross-site actions (B-06, B-16) | `Origin` and `Sec-Fetch-Site` checks on every form post; sign-out stays an unprotected link as in legacy | A8 |
+| Cancelling other people's bookings (B-08) | unguessable token, only its hash stored; no referrer from the cancel page | A11 |
 | Secrets | required at start, never in the repository | A15 |
 | Test-only routes | off unless exactly `on` | A16 |
 | Links | from the configured site address only | A17 |
@@ -265,7 +267,7 @@ The README gives the commands and the seeded sign-in (`anna.berg@example.org`).
 **CI** (GitHub Actions, built in stage 6 with the `ci-pipeline` skill and the brief's "CI cost" and "CI tiers" rules):
 - `backend`: type-check, lint, unit and integration tests with PostgreSQL and Mailpit service containers.
 - `frontend`: type-check, build the client, render tests of the components.
-- `lint`: ESLint with the project rules (A31-A35), the spec lint with its fixture test.
+- `lint`: ESLint with the project rules (A32-A36), the spec lint with its fixture test.
 - `e2e-new`: the new application started in the job (built, migrated, sample data loaded, `TEST_ROUTES=on`, the
   E2E sign-in limit), the suite in shards; starts at once beside the cheap jobs.
 - `e2e-legacy`: `schraj/seminars-legacy-env@v1` starts legacy; the specs that the rules select run serially (one
@@ -280,15 +282,16 @@ The README gives the commands and the seeded sign-in (`anna.berg@example.org`).
 |---|---|---|
 | Unit | vitest | pure rules: lock arithmetic, closing instant, date formats, note cut, number reading, destination check, token hashing, mail composition |
 | Integration | vitest + supertest against the Express app with real PostgreSQL and Mailpit or `smtp-server` | routes, transactions, concurrency, headers, logs, health, failures, configuration, scripts |
-| Lint | ESLint rules and a custom spec lint | where code may live and what it may call (A31-A35); spec and driver rules |
+| Lint | ESLint rules and a custom spec lint | where code may live and what it may call (A32-A36); spec and driver rules |
 | Parity E2E | Playwright, one spec file per feature, drivers per application | every story's acceptance criteria on both applications |
 | New-only E2E | Playwright | page titles and headings (QR-12), no failed stylesheet or image (QR-23), one header check (QR-20), hydration without console errors |
 
 Test titles carry the ids they hold (`[A9]`, `[QR-09]`, `[S-03.01.08]`).
 
 What parity cannot cover, and what holds it instead:
-- **Races** (QR-09, QR-10, S-03.01.12, second and third AC): integration tests with concurrent requests. The B-10 fix
-  is an `unobservable-fix` (#137).
+- **Races** (QR-09, QR-10, S-03.01.12, second and third AC): integration tests with concurrent requests. The class of the B-10
+  fix is open (#137): proposed `unobservable-fix`, because legacy showed it once but no spec can show it reliably
+  without retries; the reviewer decides in stage 9.
 - **Failures of the database or the mail relay** (QR-05, QR-06, QR-07, QR-21): legacy's database and relay cannot be
   stopped from its pages. Integration tests only; the difference in status for other failures is listed.
 - **Settings and administration by SQL** (F-04.01, F-04.02): specs may not change legacy's settings or seeded data.
@@ -299,7 +302,7 @@ What parity cannot cover, and what holds it instead:
 - **Headers, cookie flags, logs, hashing, reference data** (QR-08, QR-14 to QR-20, QR-22): legacy has none of them.
   Integration tests; the user-visible ones are listed as differences.
 - **Raw mail headers and envelope** (S-03.02.05): the parity mail spec compares what a reader sees and the header set;
-  the envelope sender difference is listed (#139).
+  the envelope sender difference is a regression listed with the recommendation to keep it (#139).
 
 ## 11. Fit with the organization's standards
 
@@ -314,12 +317,12 @@ vitest, Playwright, ESLint). Nothing here would block adopting a standard later.
 | `argon2` native module fails to install on a runner or a Mac | the scaffold's first CI run and first local `npm ci` |
 | nodemailer adds or changes headers on a raw message, or the relay refuses raw UTF-8 subjects | spike S3; the parity mail spec |
 | The per-address limit trips the E2E suite, or the E2E figure leaks into a default | E2E failures with the sign-in message; the QR-18 test asserts the defaults |
-| Browsers that send no fetch metadata can still be signed out by another site | stated residual risk (A8); the QR-24 test covers the header cases |
 | Parity specs on legacy interfere through shared seeded data | a spec passes alone and fails in the suite; the legacy job runs serially on a fresh instance (#134) |
 | Seminar lock contention under heavy booking | lock-timeout error pages in the log; the concurrent integration test's timing |
 | The two-address test of the limiter cannot run on the runner | spike S2 |
+| A database restart stops the process (an unhandled pool error) | an integration test restarts the database under the running app |
 | Settings read per request become slow | request duration in the log; one indexed read per request |
-| A newcomer adds SQL, time or environment reads outside their module | the lint rules (A31-A35) fail |
+| A newcomer adds SQL, time or environment reads outside their module | the lint rules (A32-A36) fail |
 
 ## 13. Spikes
 
@@ -351,7 +354,13 @@ Results: see section 13.1 (filled in when the spikes report).
   `body > main`. Gotchas adopted: React's production build hides most mismatch warnings, so the E2E console check
   records `onRecoverableError`; React `style` props are blocked by the CSP (none are used); streaming render would emit
   inline scripts, so pages use `renderToString`. DR-02 and DR-13 stand.
-- S2: pending.
+- **S2 (`spike/address-limit`, commit `8d7de57`; runner run 47751713766): yes.** With the server on `::`, connections
+  over 127.0.0.1 and ::1 arrive as two client addresses on macOS and on `ubuntu-latest`; 127.0.0.2 works only on Linux.
+  `RateLimiterPostgres` with `tableCreated: true` expects `key varchar(255) primary key, points integer not null
+  default 0, expire bigint`, in that column order. A store failure rejects with an `Error`, a block with the library's
+  result object. Adopted from the gotchas: the address is normalised (`::ffff:a.b.c.d` is `a.b.c.d`) before it is
+  used as a key; the limit is reached at the figure itself (the attempt after the last allowed failure is refused);
+  the database pool has an error listener so a database restart cannot stop the process (risk added). DR-10 stands.
 
 ## 14. What is deferred or not built
 
@@ -362,15 +371,34 @@ does not have it and no story, quality requirement or floor item asks for it:
 - migrating legacy's data (out of scope);
 - deployment (out of scope).
 
-Kept although it looks wrong (the defects rule; #140): B-07, B-09, B-11, B-12 (as a failure), B-13, B-15, B-17, B-18,
-B-22, inactive accounts signing in (Q-01), the account lock's re-lock behaviour (D-01, Q-02).
+Fixed, each a difference listed in `docs/differences.md` with its kind (the defects rule; #140):
+
+| Defect | Why the rule allows it | Kind |
+|---|---|---|
+| B-01 and B-02 destination after sign-in (A7) | a crafted link sends a member, just after typing their password, to another site | `legacy-bug` |
+| B-03 plain-text passwords, B-04 numeric compare (A14, A2) | exposes passwords | `unobservable-fix` (with QR-22) |
+| B-05 account stored with capital letters cannot sign in (A2) | blocks a task | `unobservable-fix` |
+| B-06 (sign-in) and B-16 cross-site sign-in, booking, cancelling (A8) | creates, loses or exposes a member's data | `legacy-bug` |
+| B-08 numbered cancel links (A11) | exposes and loses data | `legacy-bug` |
+| B-10 two active bookings for one person (A9) | corrupts data | open, #137 |
+| B-14 half a character stored (A13) | corrupts data | `legacy-bug` |
+| B-19 cut-off page with status 200 (A22) | a member cannot tell that nothing was done | `legacy-bug` |
+| B-20 headers and version banner (A18), cookie flags (A6) | floor; the banner and cookie flags expose | `approved-change` (headers), `legacy-bug` (banner, flags) |
+| B-21 internal files served (section 6.1) | exposes the schema and the database path | `legacy-bug` |
+| Line breaks in mail header values (A29) | a title or name could add mail headers | `unobservable-fix` |
+
+Not fixes, listed as regressions with a recommendation: the seminar date column (#138), the mail envelope sender
+(#139).
+
+Kept although it looks wrong (the defects rule; #140): B-06 for sign-out, B-07, B-09, B-11, B-12 (as a failure),
+B-13, B-15, B-17, B-18, B-22, inactive accounts signing in (Q-01), the account lock's re-lock behaviour (D-01, Q-02).
 
 ## 15. Assumptions, each linked to its question item
 
 | Assumption | Item |
 |---|---|
 | "React in front" is met by React rendered on the server and hydrated in the browser | #136 (answer-soon) |
-| The B-10 fix is an `unobservable-fix` | #137 |
+| The B-10 fix is classed `unobservable-fix` (proposed; open) | #137 |
 | Seminar dates are real dates; malformed SQL inserts are refused | #138 |
 | The mail envelope sender is the configured sender; an empty sender gives a null envelope | #139 |
 | Which legacy defects are fixed and which kept | #140 |
@@ -378,7 +406,7 @@ B-22, inactive accounts signing in (Q-01), the account lock's re-lock behaviour 
 | Walkthrough data is written to legacy's database from inside its container | #133 |
 | The cancel link uses an unguessable token with no sign-in | Q-13 #15 |
 | Sign-in is also limited per client address | Q-04 #6 |
-| A sign-in lasts 24 idle minutes and ends when the browser closes | Q-06 #8 |
+| A sign-in lasts the idle period set in DR-05 and ends when the browser closes | Q-06 #8 |
 | No waiting list; the switch keeps legacy's failing outcome | Q-09 #11 |
 | Inactive accounts sign in | Q-01 #3 |
 | Administration stays in the database | Q-15 #17 |
@@ -397,19 +425,21 @@ kind of test that will hold it; the trace names the tests. **[commitment]** mark
 
 - **A1 [commitment] Booking needs a signed-in session; nothing else does.** A request to the booking page or a booking
   submission without a valid session is answered, before anything about the seminar is read, with a redirect to
-  sign-in. For a page request, the destination is that booking page. A submission is not processed, and the redirect
-  carries no destination, so the seminar is lost as in legacy. The list, sign-in, sign-out, the cancel page and
+  sign-in. For a page request, the destination is that booking page. A submission is not processed. In both cases the destination is the address that was requested, as legacy builds
+  it; the booking form posts to an address without the seminar number, so after signing in a member whose session
+  ended lands on the list, as in legacy (S-01.03.03). The list, sign-in, sign-out, the cancel page and
   health need no session. Check: integration, parity.
 - **A2 [commitment] A sign-in succeeds only when all of these hold.** The address is not blocked (A4). The trimmed,
   lower-cased email matches an account's email compared without regard to case; where several match, the lowest
   id is used. That account is not locked (A3). The password verifies against the stored hash exactly as typed. Every
   other outcome leaves the session as it was and answers with the same status, the same page and the same message,
-  with the email trimmed and lower-cased and the password empty; the time taken does not depend on whether the email
-  exists. A success clears the account's count and records the time of sign-in. Check: unit, integration, parity.
+  with the email trimmed and lower-cased and the password empty. Every failure of an address that is not blocked takes
+  one password verification, whether the email exists or the account is locked, so the time taken reveals neither;
+  a refusal for a blocked address (A4) takes none, whatever the email. A success clears the account's count and records the time of sign-in. Check: unit, integration, parity.
 - **A3 [commitment] The account lock is legacy's.** Each wrong password for an existing, unlocked account adds one
   to its count and records the time. When the count reaches the configured maximum, the account is locked until the
-  configured number of minutes after that last wrong password. While it is locked, attempts are refused without the
-  password being checked, are not counted, and do not move the time. The count is not cleared when the lock ends, so
+  configured number of minutes after that last wrong password. While it is locked, attempts are refused whatever the
+  password (the timing of A2 still applies), are not counted, and do not move the time. The count is not cleared when the lock ends, so
   one more wrong password locks it again. Only a successful sign-in, or an administrator, clears it. Figures:
   configuration (S-04.01.07). Check: unit, integration, parity.
 - **A4 [commitment] Failed sign-ins are limited per client address.** Every failed attempt (unknown email, wrong
@@ -427,15 +457,15 @@ kind of test that will hold it; the trace names the tests. **[commitment]** mark
   it ends with the browser. It is `HttpOnly` and `SameSite=Lax`, and `Secure` when the site address is https. Every
   first visit sets it, signed in or not. Check: integration.
 - **A7 [commitment] The destination after sign-in stays inside the application.** The destination is read from a
-  cookie named `next`, else the form, else the address, as legacy reads it. It is followed only when it is a path on
-  this site: it starts with exactly one `/`, is not followed by `/` or `\`, and contains no scheme and no control
-  character. Otherwise the person goes to the list. An empty destination also goes to the list. Check: unit,
-  integration, parity.
-- **A8 [commitment] Another site cannot act for a member.** A form submission (sign-in, booking, cancel) is refused
-  with no effect when it carries an `Origin` header naming another origin, or a `Sec-Fetch-Site` header of
-  `cross-site` or `same-site`. Sign-out by its link signs out only when `Sec-Fetch-Site` is `same-origin` or `none`,
-  or when the browser sends no fetch metadata (a stated residual risk). Otherwise it goes to the list without signing
-  out. Check: integration.
+  cookie named `next`, else the form, else the address, as legacy reads it, and is followed as given when it can only
+  name an address on this site: it has no scheme, does not begin with two slashes or with a slash and a backslash (in
+  either order), and contains no control character. Any other destination goes to the list (B-01 and B-02 fixed).
+  Legacy's other outcomes are kept: an empty destination redirects to the empty address, and a destination sent as a
+  list redirects to `Array`. Check: unit, integration, parity.
+- **A8 [commitment] Another site cannot sign a member in, book or cancel for them.** A form submission (sign-in,
+  booking, cancel) is refused with no effect when it carries an `Origin` header naming another origin, or a
+  `Sec-Fetch-Site` header of `cross-site` or `same-site`; the session cookie is `SameSite=Lax` besides (A6). Sign-out
+  stays a plain link, as in legacy (S-01.02.01). Check: integration.
 
 ### Data
 
@@ -452,27 +482,29 @@ kind of test that will hold it; the trace names the tests. **[commitment]** mark
   integration, parity.
 - **A11 [commitment] Only the holder of a booking's link can see or cancel it.** Each booking gets a random token of
   the size set in DR-01, drawn when it is stored. Only a one-way hash of the token is stored, and the clear token
-  exists only in the mail. A cancel request is matched by the hash of the value it presents. A value that matches no
-  active booking (a number, a guess, a cancelled booking's token, nothing) gives legacy's not-found message, and
-  opening and confirming behave alike. Check: unit, integration, parity.
-- **A12 [commitment] No booking is ever deleted by the application.** Cancelling records the time it was cancelled and
-  frees the place at once. A cancelled booking stays stored and is no longer active. Check: integration.
+  exists only in the mail. A cancel request presents its value as legacy's requests present the booking number (a cookie named `id`, else
+  the form, else the address) and is matched by the hash of that whole value; legacy's reading of leading digits no
+  longer applies. A value that matches no active booking whose seminar still exists (a number, a guess, a cancelled
+  booking's token, nothing) gives legacy's not-found message, and opening and confirming behave alike. The cancel page
+  is sent with a referrer policy that gives the token to no other site. Check: unit, integration, parity.
+- **A12 [commitment] The application deletes no booking, account or seminar.** Cancelling records the time it was
+  cancelled and frees the place at once. A cancelled booking stays stored and is no longer active. Check: integration.
 - **A13 [commitment] What a booking keeps.** A booking keeps the seminar, the account, the account's name at that
   moment, the dietary note, the time it was made and the time it was cancelled. The note is trimmed and then cut to
-  its first 200 characters, never splitting a character, with no message. Check: unit, integration.
+  at most 200 bytes of UTF-8, back to the last whole character, with no message (legacy's limit; B-14 fixed). Check: unit, integration.
 - **A14 [commitment] Passwords are never stored recoverably.** Only argon2id hashes are stored, with DR-05's
   parameters. No stored value equals a password. The administrator's password script reads the password from a
   prompt, never from its arguments. Check: unit, integration.
 
 ### Secrets, configuration and links
 
-- **A15 [commitment] No unsafe default.** The application refuses to start when the session secret (or one shorter
-  than 32 characters), the database address or the site address is missing. The repository holds no production
+- **A15 [commitment] No unsafe default.** The application refuses to start when the session secret is missing or
+  shorter than DR-05 requires, or when the database address or the site address is missing. The repository holds no production
   secret. Every default in the code is the safe value; values that weaken a protection (the E2E sign-in limit, test
-  routes) are set only in the E2E and local configurations. Check: integration, lint.
+  routes) are set only in the E2E configurations (the CI end-to-end jobs and the local end-to-end run). Check: integration, lint.
 - **A16 [commitment] Test-only routes are off unless switched on.** The test-only routes exist only when `TEST_ROUTES`
-  is exactly `on`. Otherwise their paths answer exactly as any unknown path. Only the E2E configurations switch them
-  on. When on, they refuse any record without the run's prefix, and they keep every header and check of A8 and A18.
+  is exactly `on`. Otherwise their paths answer exactly as any unknown path. Only the E2E configurations of A15 switch
+  them on. When on, they refuse any record without the run's prefix, and they keep every header and check of A8 and A18.
   Check: integration, lint.
 - **A17 [commitment] Links come from the configured site address only.** Every absolute link the application writes,
   including the cancel link in the mail, is built from the configured site address and never from any request header
@@ -481,12 +513,13 @@ kind of test that will hold it; the trace names the tests. **[commitment]** mark
   and not-found pages, static files, health and test routes, carries a content security policy that allows only
   same-origin scripts, styles, images, forms and connections, forbids framing, objects and base changes, and allows no
   inline script or style. It also carries a framing ban and `X-Content-Type-Options: nosniff`, and no header naming
-  server software or versions. Pages are marked not to be stored (`no-store, no-cache`); assets may be cached. Check:
+  server software or versions (B-20). Pages are marked not to be stored (`no-store, no-cache`); assets may be cached. Check:
   integration, E2E.
 - **A19 [commitment] The log never holds secrets or personal notes.** The application writes one line per request
   (method, path without its query string, status, duration) and one per error, including a mail that could not be
   sent, to standard output. No line contains a password, a session identifier or cookie, a cancel token, a query
-  string or a dietary note. Check: integration.
+  string or a dietary note. Beyond the records the pages create, the application keeps only session rows (until the
+  session ends) and failed-sign-in counts per client address (until their window ends). Check: integration.
 
 ### Availability and failure
 
@@ -498,7 +531,7 @@ kind of test that will hold it; the trace names the tests. **[commitment]** mark
   is on), status 200 as legacy's, and nothing else of the page. Check: integration.
 - **A22 [commitment] Any other failure gives an error status and a complete page.** An unexpected failure answers
   with status 500 and a complete page in the site's layout saying the request could not be completed. No partial
-  booking or cancellation is kept. Check: integration.
+  booking or cancellation is kept (B-19 fixed). Check: integration.
 - **A23 [commitment] A mail failure does not undo a booking.** The confirmation is sent once, after the booking is
   committed. If sending fails or times out (timeouts: DR-07), the booking stands, the failure is logged, the member
   sees the same confirmation page, and nothing is retried. Check: integration.
@@ -513,7 +546,7 @@ kind of test that will hold it; the trace names the tests. **[commitment]** mark
 - **A25 [commitment] Legacy's wording, fields, steps and outcomes.** Every page and the mail say and do what legacy's
   do (the stories' acceptance criteria), except where `docs/differences.md` lists a difference of an allowed kind.
   That includes:
-  - headings and titles of the form `<page> - <site name>`;
+  - titles of the form `<page> - <site name>`, and one main heading per page with legacy's wording;
   - labels tied to their fields;
   - the list as a table with column headings;
   - the response to a booking or cancel submission is the result page itself, so a reload re-sends it.
@@ -532,17 +565,22 @@ kind of test that will hold it; the trace names the tests. **[commitment]** mark
   closing lines. No header value carries a line break (a title or name containing one cannot add a header). Check:
   unit, integration, parity.
 
+- **A30 [commitment] Every page's stylesheet and images load.** Each page uses the one stylesheet of section 7, served
+  from the application's own origin, and no image; no stylesheet or image request a page makes fails. Check: E2E.
+
 ### Builder's choices (recorded for newcomers; not commitments)
 
-- **A30 Pages are rendered by the server and hydrated, never driven, by the browser.** The browser script hydrates
+- **A31 Pages are rendered by the server and hydrated, never driven, by the browser.** The browser script hydrates
   the page it was sent. It makes no request of its own, intercepts no form, and changes no address. Check: lint, E2E.
-- **A31 SQL lives only in the repository modules and always uses parameters.** No other module issues a query; no query
-  is built by joining strings. Check: lint.
-- **A32 Every write of more than one statement uses the one transaction helper.** Check: lint, review.
-- **A33 Time comes from one module.** Only the time module reads the clock or imports the date library; no other module
+- **A32 SQL lives only in the repository modules and always uses parameters.** Outside migrations and the scripts,
+  no module issues a query (the health check calls a repository function); no query is built by joining strings.
+  Check: lint.
+- **A33 Every write of more than one statement uses the one transaction helper.** Check: lint, review.
+- **A34 Time comes from one module.** Only the time module reads the clock or imports the date library; no other module
   uses local-time `Date` methods. Check: lint.
-- **A34 Configuration is read in one module.** Only the configuration module reads the environment. Check: lint.
-- **A35 One way per problem.** One render helper for every page, one error handler, one form-reading helper for the
+- **A35 Configuration is read in one module.** Only the configuration module reads the environment; the scripts use it
+  too. Check: lint.
+- **A36 One way per problem.** One render helper for every page, one error handler, one form-reading helper for the
   cookie-form-address order and leading digits. Check: review, lint where possible.
 
 ### Which statements answer which quality requirement
@@ -555,7 +593,7 @@ kind of test that will hold it; the trace names the tests. **[commitment]** mark
 | QR-04 | A13 | QR-12 | A25 | QR-20 | A18 |
 | QR-05 | A21 | QR-13 | A29 | QR-21 | A20 |
 | QR-06 | A23 | QR-14 | A4 | QR-22 | A14 |
-| QR-07 | A22 | QR-15 | A24 | QR-23 | A25 (E2E of section 7) |
+| QR-07 | A22 | QR-15 | A24 | QR-23 | A30 |
 | QR-08 | A19 | QR-16 | A16 | QR-24 | A8 |
 
 ## 17. Commitments
@@ -563,11 +601,11 @@ kind of test that will hold it; the trace names the tests. **[commitment]** mark
 The operator approves these statements and decisions. Everything else is the builder's choice.
 
 - **Access:** A1, A2, A3, A4, A5, A6, A7, A8; DR-01 (token), DR-05 (server sessions), DR-10 (per-address limit).
-- **Data:** A9, A10, A11, A12, A13, A14; DR-06 (lock and index), DR-03's rule that bookings and accounts are never
-  deleted by the application and have no foreign keys blocking the administrator.
-- **Secrets:** A15, A16, A17, A19.
+- **Data:** A9, A10, A11, A12, A13, A14; DR-06 (lock and index); DR-03 (no foreign keys that would block the
+  administrator's removals).
+- **Secrets and exposure:** A15, A16, A17, A18, A19.
 - **Availability:** A20, A21, A22, A23, A24.
-- **What a user sees:** A25, A26, A27, A28, A29; DR-02 (pages and forms behave as legacy's); DR-11 (legacy's
+- **What a user sees:** A25, A26, A27, A28, A29, A30; DR-02 (pages and forms behave as legacy's); DR-11 (legacy's
   addresses); DR-13 (one stylesheet, the new look).
 
 ## Change log

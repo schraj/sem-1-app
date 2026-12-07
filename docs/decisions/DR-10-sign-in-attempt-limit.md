@@ -10,23 +10,10 @@ Legacy's per-account lock is kept exactly. Failed sign-in attempts are also coun
 
 ## Summary
 
-- **Chosen:**
-  - Every failed attempt counts against its address: unknown email, wrong password, locked account, empty fields.
-  - The defaults are 30 failures per 15 minutes, then a 15-minute block, set by environment variables.
-  - Successful sign-ins do not count.
-  - A refused attempt gets status 200 and legacy's message, so nothing reveals that a limit exists.
-  - `trust proxy` is off by default.
-  - E2E runs raise the figure through their own configuration only.
-- **What it costs:**
-  - one dependency and one table;
-  - S-01.01.06 ("no limit by origin") becomes an `approved-change`;
-  - staff behind one shared address share the limit;
-  - the two-address test connects over 127.0.0.1 and ::1.
-- **Rejected:**
-  - (a) per-account only: fails the floor (QR-14);
-  - (c) in-memory, counting every request: colleagues lock each other out;
-  - (d) reverse proxy: the limit exists only when the proxy does (QR-18).
-- **Revisit if** the application runs behind a proxy (set `trust proxy`), or the owner wants a lock that an attacker cannot extend (Q-04).
+- **Chosen:** every failed attempt (unknown email, wrong password, locked account, empty fields) counts against the client address; successes do not. Defaults: 30 failures in 15 minutes, then a 15-minute block, set by environment. A refused attempt gets status 200 and legacy's message, revealing nothing. The address is normalised; `trust proxy` is off by default; only E2E configurations raise the figure.
+- **Costs:** one dependency and one table. S-01.01.06 ("no limit by origin") becomes an `approved-change`. Staff behind one shared address share the limit. The two-address test uses 127.0.0.1 and ::1 (spike S2).
+- **Rejected:** (a) per-account only fails the floor (QR-14); (c) in-memory counting of every request lets colleagues lock each other out; (d) a reverse proxy limits only when the proxy exists (QR-18).
+- **Revisit if** the application runs behind a proxy (set `trust proxy`), or the owner wants a lock an attacker cannot extend (Q-04).
 
 ## Read first in the briefing
 
@@ -403,6 +390,9 @@ Q-02..Q-04), `docs/quality-requirements.md` (QR-05, QR-08, QR-14, QR-16, QR-18, 
 - **429 and `Retry-After`: rejected.** A blocked attempt gets status 200 and the same page and message, so S-01.01.02's
   "same in every case" holds.
 - **Anyone can keep a known account locked (S-01.01.06): kept as legacy has it.** Q-04's second half is for the owner.
+- **Spike S2 (after the attack): confirmed.** Two loopback addresses work on macOS and the runner (spike
+  `spike/address-limit`). The address is normalised before use as a key, and the attempt after the allowed number of
+  failures is refused.
 
 ## Change log
 

@@ -10,19 +10,9 @@ Every page is styled by one stylesheet, the classless build of Pico CSS (pinned,
 
 ## Summary
 
-- **Chosen:**
-  - **Pico CSS classless:** semantic HTML styled with no classes in the markup.
-  - **Layout:** React renders the whole document, so `body > header/main/footer` match as Pico expects.
-  - **Assets:** no inline styles, no images and no fonts. The CSP keeps `style-src 'self'`.
-  - **Meaning in text:** where legacy uses colour ("Full" in red, red and green messages), the words already carry the meaning and stay as they are.
-- **What it costs:**
-  - one pinned stylesheet dependency;
-  - the new look is one `approved-change` difference;
-  - a test that no stylesheet or image request fails (QR-23).
-- **Rejected:**
-  - **(b) Mantine:** its injected styles need a nonce or `unsafe-inline`.
-  - **(c) hand-written stylesheet:** it drifts toward restating legacy's look.
-  - **Legacy's own look:** excluded by the operator.
+- **Chosen:** Pico CSS classless, which styles semantic HTML with no classes. React renders the whole document, so `body > header/main/footer` match (spike S1). No inline styles, images or fonts; the CSP keeps `style-src 'self'`. Where legacy uses colour ("Full" in red, red and green messages), its words already carry the meaning and stay.
+- **Costs:** one pinned stylesheet dependency; the new look is one `approved-change`; a test that no stylesheet or image request fails (QR-23).
+- **Rejected:** (b) Mantine's injected styles need a nonce or `unsafe-inline`; (c) a hand-written stylesheet drifts toward legacy's look; legacy's own look is excluded by the operator.
 - **Revisit if** a page needs components Pico does not style.
 
 ## Read first in the briefing

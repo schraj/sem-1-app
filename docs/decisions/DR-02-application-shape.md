@@ -10,20 +10,10 @@ Every page is rendered on the server by React into a complete HTML document at i
 
 ## Summary
 
-- **Chosen:**
-  - Express renders each page with `react-dom/server`. A Vite-built client script calls `hydrateRoot` on the same components with the same data, which the server embeds as non-executable JSON.
-  - Forms are native posts; there is no client router and no JSON API.
-  - Reloading a confirmation re-sends the form, as in legacy (S-03.01.08, S-03.01.11).
-  - Every page works without JavaScript.
-- **What it costs:**
-  - a small hand-wired server-render and hydration step, about 60 lines;
-  - a client build;
-  - a CSP that allows one same-origin script.
-- **Rejected:**
-  - (b) single-page app: a reload cannot re-send a booking; inputs keep their values, which silently fixes B-18; a client route for sign-out could be triggered cross-site.
-  - (c) React Router framework mode: hydrated `<Form>` submits by fetch, so behaviour depends on whether hydration had finished (non-deterministic parity), and it is a second request model beside Express.
-  - (a) as written, with no React in the browser: it may not meet "React in front".
-- **Revisit if** a story needs interactivity in the browser, or the operator reads "React in front" differently (question item).
+- **Chosen:** Express renders each page with `react-dom/server` (`renderToString`); a Vite-built script hydrates the same components from props embedded as non-executable JSON. Forms are native posts; no client router, no JSON API. A reload of a confirmation re-sends the form, as in legacy (S-03.01.08, S-03.01.11); pages work without JavaScript. Spike S1 confirmed it under a strict CSP.
+- **Costs:** about 60 lines of render-and-hydrate glue, a client build, and a CSP that allows one same-origin script.
+- **Rejected:** (b) a single-page app cannot re-send a booking on reload and silently fixes B-18; (c) React Router framework mode submits by fetch once hydrated, so parity depends on timing; (a) as written puts no React in the browser.
+- **Revisit if** a story needs interactivity in the browser, or the operator reads "React in front" differently (#136).
 
 ## Read first in the briefing
 
@@ -364,7 +354,7 @@ Read: brief, DR-02-a/b/c, `requirements/requirements.md`, `docs/quality-requirem
 - **Economy and hand-written plumbing: partly adopted.** One `render(res, Page, props, status)` helper and one form helper
   are the only plumbing. Their behaviour is held by integration tests, and the design states why no framework is used
   (c's attack).
-- **Sign-out as a POST: rejected for a link with a Fetch-Metadata check (DR-11).** The link and its wording stay.
+- **Sign-out as a POST: rejected.** Sign-out stays a plain link, as in legacy. After the consistency review, cross-site sign-out is not treated as a defect the rule allows fixing (it loses, corrupts or exposes nothing; DR-11).
 - **B-07 claim (seminar lost after the session ends): adopted.** As in legacy, the booking form posts to an address
   without `?id=`. The id travels in the body, so the redirect to sign-in loses the seminar as legacy does (S-01.03.03,
   S-03.01.13).

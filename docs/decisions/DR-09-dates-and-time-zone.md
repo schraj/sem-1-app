@@ -6,28 +6,13 @@ Chosen alternative: b (amended: one application clock).
 
 ## Decision
 
-**Where date rules live.** Every date rule and every date shown is computed with Luxon, in the site time zone, in one server module. That module reads "now" from one application clock.
-
-**Closing instant.** It keeps legacy's arithmetic: local midnight of the day before, plus 17 elapsed hours.
+Every date rule and every date shown is computed with Luxon, in the site time zone, in one server module that reads "now" from one application clock. The closing instant keeps legacy's arithmetic: local midnight of the day before, plus the configured closing hour (17 as shipped) counted as elapsed hours.
 
 ## Summary
 
-- **Chosen:**
-  - **Luxon module.** One module (`time`) is the only importer of Luxon. It provides:
-    - "today" in the site zone;
-    - the closing instant;
-    - the two date formats.
-  - **Clock.** One `clock` function supplies "now" to every rule: closing, lockout and booking times. Tests replace it.
-  - **Dates in the database.** Seminar dates are stored as SQL `date` and passed around as `YYYY-MM-DD` strings.
-  - **Lint.** A lint rule forbids `Date`-based local-time methods and Luxon outside the module.
-- **What it costs:**
-  - one dependency;
-  - DST days keep legacy's 18:00 and 16:00 closing (B-13 kept, D-02);
-  - E2E specs that need time to pass move a test seminar's date instead of the clock.
-- **Rejected:**
-  - (a) process `TZ`: global, and shared by everything;
-  - (c) native Temporal: the runtime's support is checked only locally, and a polyfill fallback would go untested;
-  - (d) date-fns-tz: the third-party zone add-on in place of date-fns's own.
+- **Chosen:** one module, the only importer of Luxon, gives "today" in the site zone, the closing instant and the two date formats. One clock function supplies "now" to every rule (closing, lockout, booking times); tests replace it. Seminar dates are SQL `date`, passed as `YYYY-MM-DD` strings. A lint rule keeps local-time `Date` methods and Luxon out of other modules.
+- **Costs:** one dependency. Clock-change days keep legacy's 18:00 / 16:00 closing (B-13 kept, D-02). E2E specs that need time to pass move a test seminar's date, not the clock.
+- **Rejected:** (a) process `TZ` is global and shared; (c) native Temporal has untested runtime support and fallback; (d) date-fns-tz is the third-party add-on, not date-fns's own.
 - **Revisit if** Temporal is available on every supported Node.
 
 ## Read first in the briefing

@@ -6,25 +6,15 @@ Chosen alternative: a.
 
 ## Decision
 
-The confirmation mail is sent within the booking request, after the booking has been committed, through one SMTP transport (nodemailer). If sending fails, the failure is logged and the booking stands, and nothing is retried.
-
-The message carries the same headers and body as legacy's: To, Subject, From, Content-Type and CR LF lines.
+The confirmation mail is sent within the booking request, after the booking has been committed, through one SMTP transport (nodemailer). If sending fails, the failure is logged, the booking stands, and nothing is retried. The message carries exactly legacy's headers and body. Mail uses TLS whenever the relay offers it, and when credentials are configured it is sent only over TLS and only if the relay accepts them.
 
 ## Summary
 
-- **Chosen:**
-  - **Sending:** nodemailer, given a ready-made raw message and an explicit envelope sender. Using a raw message stops the library adding Date, Message-ID or encoded subjects, which legacy's mail lacks (S-03.02.05; B-22 and B-17 kept).
-  - **TLS:** STARTTLS is used whenever the relay offers it. If TLS is set as required, the transport refuses to send in clear.
-  - **Authentication:** used when credentials are configured.
-  - **Timeouts:** 5 s to connect, 5 s for the greeting, 10 s for the socket, so a dead relay cannot hang the page.
-  - **Health:** the health check verifies the relay and keeps the result for 30 s.
-- **What it costs:**
-  - Legacy's defects stay as they are: a member whose mail failed has no cancel link (B-11, QR-06).
-  - The envelope sender becomes the configured sender, not the web server's account. This is listed.
-- **Rejected:**
-  - **(b) outbox with retries:** contradicts "nothing is retried" (QR-06), keeps a copy of every cancel link, and makes the "no mail was sent" specs depend on timing.
-  - **(c) external mail API:** never exercised by the tests and impossible to set up in this run.
-- **Revisit if** the owner decides that lost confirmations must be retried, or that members must be told when a mail failed (B-11).
+- **Chosen:** a raw message with legacy's header set, handed to nodemailer with an explicit envelope, so nothing is added (S-03.02.05; B-22, B-17 kept; spike S3). Header values carry no line break.
+- **Transport:** STARTTLS whenever offered. TLS-required refuses to send in clear. When credentials are configured, TLS is required and sending is refused unless the relay accepts them. Timeouts: 5 s connect, 5 s greeting, 10 s socket. Health reuses the relay check for 30 s.
+- **Costs:** a failed mail leaves the member without a cancel link, as in legacy (B-11, QR-06). The envelope sender becomes the configured sender (a regression with a recommendation, #139).
+- **Rejected:** (b) an outbox with retries contradicts QR-06, keeps every cancel link and makes "no mail" specs timing-dependent; (c) an external mail API is never exercised by tests and cannot be set up in this run.
+- **Revisit if** the owner wants lost confirmations retried or reported (B-11).
 
 ## Read first in the briefing
 
