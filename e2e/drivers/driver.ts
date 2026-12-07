@@ -76,6 +76,11 @@ export interface Driver {
   openBookingPageByNumber(number: string): Promise<void>;
   /** Opens an address as given, such as a link from a mail. */
   openAddress(address: string): Promise<void>;
+  /**
+   * Opens a page by a bookmark kept from legacy: this path on the site, as typed (the same path on either
+   * application), and nothing more; the page shown is whatever the site answers.
+   */
+  openOldBookmark(path: string): Promise<void>;
   /** Follows the link with this text in the main part of the page ("Back to the list"). */
   followLink(text: string): Promise<void>;
   /** Reloads the page once it has finished loading, and accepts re-sending a form if the browser asks. */
