@@ -24,7 +24,12 @@ export type Site = {
  */
 export class WebDriver implements Driver {
   constructor(private page: Page, private mailURL: string, private site: Site) {
-    // Watched for the page's whole life, whatever action is running (readPageProblems, readPageSecurityHeaders).
+    this.tabs = [page];
+    this.watch(page);
+  }
+
+  /** Watches a tab for its whole life, whatever action is running (readPageProblems, readPageSecurityHeaders). */
+  private watch(page: Page) {
     page.on("console", (m) => { if (m.type() === "error" && !this.isDocumentStatus(m)) this.problems.push(`console error: ${m.text()}`); });
     page.on("pageerror", (e) => this.problems.push(`uncaught: ${e.message}`));
     page.on("request", (r) => {
@@ -32,14 +37,16 @@ export class WebDriver implements Driver {
       if (r.isNavigationRequest() && r.frame() === page.mainFrame()) this.documents.add(r.url());
     });
     page.on("websocket", (w) => this.problems.push(`script request: web socket ${w.url()}`));
-    page.on("response", (r) => { if (r.request().isNavigationRequest() && r.frame() === page.mainFrame()) this.shown = r; });
+    page.on("response", (r) => { if (r.request().isNavigationRequest() && r.frame() === page.mainFrame()) this.shown.set(page, r); });
   }
 
+  /** The browser's tabs this driver opened, the first one first; `page` is the one in use. */
+  private tabs: Page[];
   private problems: string[] = [];
   /** The addresses the browser opened as pages: their own error status is logged by the browser, not by a script. */
   private documents = new Set<string>();
-  /** The last answer the browser took as the page (after any redirect). */
-  private shown: Response | null = null;
+  /** The last answer each tab took as its page (after any redirect). */
+  private shown = new Map<Page, Response>();
 
   private isDocumentStatus(m: ConsoleMessage) {
     return m.text().startsWith("Failed to load resource: the server responded with a status of") && this.documents.has(m.location().url);
@@ -88,6 +95,17 @@ export class WebDriver implements Driver {
   openAddress(address: string) { return this.act(() => this.page.goto(address)); }
   followLink(text: string) { return this.act(() => this.main.getByRole("link", { name: text, exact: true }).click()); }
   reloadPage() { return this.act(() => this.page.reload()); }
+  async openAddressInAnotherTab(address: string) {
+    const tab = await this.page.context().newPage();
+    this.watch(tab);
+    this.tabs.push(tab);
+    this.page = tab;
+    await this.openAddress(address);
+  }
+  async returnToFirstTab() {
+    this.page = this.tabs[0]!;
+    await this.page.bringToFront();
+  }
 
   async submitSignIn(email: string, password: string) {
     await this.main.getByLabel("Email address").fill(email);
@@ -187,7 +205,8 @@ export class WebDriver implements Driver {
 
   async readPageProblems() { return [...this.problems]; }
   async readPageSecurityHeaders(): Promise<PageSecurityHeaders> {
-    const h = this.shown ? await this.shown.allHeaders() : {};
+    const shown = this.shown.get(this.page);
+    const h = shown ? await shown.allHeaders() : {};
     return {
       contentSecurityPolicy: h["content-security-policy"] ?? null,
       frameOptions: h["x-frame-options"] ?? null,

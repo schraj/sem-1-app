@@ -267,6 +267,28 @@ test.describe("[S-03.03.03] Booking not found or already cancelled", { tag: ["@A
     }
   });
 
+  // On the new application a reload asks for the page again (D-17), so the test above sends no second confirmation
+  // there; this one sends it on both applications, from the copy of the page a person still has open in another tab.
+  test("confirming from a copy of the page opened before cancelling gives the message and changes nothing", { tag: ["@A12"] }, async ({ driver }) => {
+    const since = await driver.markMailbox();
+    try {
+      const before = await placesShownFor(driver, COPYRIGHT);
+      const link = await book(driver, tom);
+      await driver.openAddress(link);
+      await driver.openAddressInAnotherTab(link);
+      await driver.confirmCancellation();
+      expect((await driver.readPage()).blocks).toEqual([CANCELLED, BACK]);
+      await driver.returnToFirstTab();
+      await driver.confirmCancellation();
+      const page = await driver.readPage();
+      expect(page.blocks).toEqual([NOT_FOUND, BACK]);
+      expect(page.buttons).toEqual([]);
+      expect(await placesShownFor(driver, COPYRIGHT)).toBe(before);
+    } finally {
+      await cancelBookingsMailedAfter(driver, [tom], since);
+    }
+  });
+
   test("every state of the page ends with a Back to the list link, which leads to the list", async ({ driver }) => {
     const since = await driver.markMailbox();
     try {
