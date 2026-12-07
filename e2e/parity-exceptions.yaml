@@ -149,3 +149,34 @@ exceptions:
     reason: >-
       New behaviour for D-19 (approved by the owner on #197): the envelope sender (Return-Path) is the address inside
       the sender setting (A29).
+  - test: "specs/F-03.01-booking.spec.ts :: [S-03.01.08] One active place per person › on a seminar past its capacity, a member who has a place gets the duplicate message, not the full one (B-09 pinned) @legacy-only"
+    kind: approved-change
+    difference: D-23
+    approval: https://github.com/schraj/sem-1-app/pull/203#pullrequestreview-6227138410
+    reason: >-
+      Legacy pin of B-09: to show the duplicate check coming before the capacity check, the test first takes legacy's
+      place past the capacity on the seeded full seminar. The new application refuses that booking at the capacity
+      (D-23, the owner on #197), so the test cannot run there; the same order is shown on both applications by the test
+      "on a full seminar, a member who has a place gets the duplicate message, not the full one".
+  - test: "specs/F-03.01-booking.spec.ts :: [S-03.01.09] Refusal when the seminar is full › a seminar the list shows as Full still takes one more booking, and the next one is refused (B-09 pinned) @legacy-only"
+    kind: approved-change
+    difference: D-23
+    approval: https://github.com/schraj/sem-1-app/pull/203#pullrequestreview-6227138410
+    reason: >-
+      Legacy pin of B-09: legacy accepts one booking on a seminar the list shows as Full (capacity + 1) and refuses the
+      next. The new application refuses once the active bookings have reached the capacity (D-23, the owner on #197, A10).
+  - test: "specs/F-03.01-booking.spec.ts :: [S-03.01.09] Refusal when the seminar is full › a seminar the list shows as Full refuses a booking with the full message, shows the form again and sends no mail @new-only"
+    kind: approved-change
+    difference: D-23
+    approval: https://github.com/schraj/sem-1-app/pull/203#pullrequestreview-6227138410
+    reason: >-
+      New behaviour for D-23: on the seeded full seminar (4 places, 4 bookings) a member without a place is refused with
+      legacy's full message and the form again, and no mail is sent; legacy books that member (B-09).
+  - test: "specs/F-03.01-booking.spec.ts :: [S-03.01.09] Refusal when the seminar is full › cancelled bookings do not count: once a place is cancelled, the member refused past the capacity can book (B-09 pinned) @legacy-only"
+    kind: approved-change
+    difference: D-23
+    approval: https://github.com/schraj/sem-1-app/pull/203#pullrequestreview-6227138410
+    reason: >-
+      Legacy pin: reaching a refusal takes legacy's place past the capacity, which the new application refuses (D-23), so
+      the flow cannot be built from the seeded data there. On the new application cancelled bookings not counting is
+      held by the integration test "[A10] does not count cancelled bookings" (test/integration/booking.test.ts).
