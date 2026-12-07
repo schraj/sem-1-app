@@ -242,6 +242,7 @@ Read once at start by `config/`, validated, and refused with a clear message whe
 | `DEBUG` | `false` | shows the database error text before the "not available" sentence (S-04.01.09) |
 | `TEST_ROUTES` | unset (off) | `on` mounts the test-only routes (A16) |
 | `PORT` | 3000 | listening port |
+| `REFERENCE_SITE_NAME`, `REFERENCE_CONTACT_EMAIL`, `REFERENCE_MAIL_FROM`, `REFERENCE_TIMEZONE` | unset (the shipped values) | the values the reference-data script gives the settings rows it creates (section 5); read only by that script |
 | `ALLOW_SAMPLE_DATA` | unset (never in `.env.example`) | `yes` lets the sample-data script empty and reload the tables (read by the configuration module, used only by that script) |
 
 ### 6.4 Test-only routes (when `TEST_ROUTES=on`)
