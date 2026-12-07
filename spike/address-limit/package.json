@@ -1,0 +1,13 @@
+{
+  "name": "spike-address-limit",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test test.ts"
+  },
+  "dependencies": {
+    "express": "^5.3.0",
+    "pg": "^8.23.1",
+    "rate-limiter-flexible": "^11.7.1"
+  }
+}
