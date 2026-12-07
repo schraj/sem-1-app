@@ -94,4 +94,33 @@ describe("design-change check", () => {
     expect(resolved.status).toBe(1);
     expect(resolved.stderr).toContain("Resolve A2 by hand");
   });
+
+  it("counts a merge that drops a logged design change from the other line (as git merge -s ours does)", () => {
+    const dir = mkdtempSync(path.join(tmpdir(), "design-check-"));
+    const git = (...a: string[]) => execFileSync("git", a, { cwd: dir, encoding: "utf8" }).trim();
+    git("init", "-q", "-b", "main");
+    git("config", "user.email", "test@example.invalid");
+    git("config", "user.name", "test");
+    mkdirSync(path.join(dir, "docs"));
+    writeFileSync(path.join(dir, "docs/system-design.md"), "# Design\n\nA7 as approved\n");
+    git("add", "-A");
+    git("commit", "-qm", "base");
+    git("checkout", "-qb", "item");
+    writeFileSync(path.join(dir, "code.txt"), "code\n");
+    git("add", "-A");
+    git("commit", "-qm", "Code only");
+    git("checkout", "-q", "main");
+    writeFileSync(path.join(dir, "docs/system-design.md"), "# Design\n\nA7 changed\n");
+    git("commit", "-qam", "A7");
+    const a7 = git("rev-parse", "--short=7", "HEAD");
+    writeFileSync(path.join(dir, "docs/design-changes.md"), `# Design changes\n\n## 1. A7 (commit \`${a7}\`)\n\n- **Sections changed:** A7\n`);
+    git("add", "-A");
+    git("commit", "-qm", "Log A7");
+    const mainHead = git("rev-parse", "HEAD");
+    git("checkout", "-q", "item");
+    git("merge", "-q", "-s", "ours", "--no-edit", "-m", "Merge main, keeping ours", "main");
+    const dropped = spawnSync("node", [script, "--base", mainHead, "--head", "HEAD"], { cwd: dir, encoding: "utf8" });
+    expect(dropped.status).toBe(1);
+    expect(dropped.stderr).toContain("Merge main, keeping ours");
+  });
 });
