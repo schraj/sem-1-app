@@ -16,6 +16,8 @@ e2e/
   drivers/settle.ts       the one wait after an action
   specs/                  specs of built features (both applications run them)
   pending/                (empty, not in git) specs proven on legacy whose feature is not built yet (legacy runs them; new does not)
+  pending-allowed.yaml    the pending tests the comparison may accept, each with a reason and the reviewer's approving
+                          review; any other test that only legacy ran under pending/ fails the comparison
   parity-exceptions.yaml  the reviewer-approved exceptions, one test per entry
   lint/                   the spec lint (its README lists the rules it checks)
 ```
