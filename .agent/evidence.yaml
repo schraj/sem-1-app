@@ -7,9 +7,10 @@ criteria:
   - note: Both failed first on main (formText missing; the form showed "[object file]"); the page tests of booking and cancel stay green.
 - id: AC2
   evidence:
-  - test: "test/integration/list.test.ts::[A26] [A37] listSeminars takes the settings and finds today in their zone, so no page derives the zone"
+  - test: "test/integration/list.test.ts::[A26] [A37] listSeminars takes the settings and finds today in their zone"
   - test: "test/integration/list.test.ts::[A26] [QR-01] lists from today in the site zone: just after midnight in London (still yesterday in UTC), yesterday's seminar is gone"
-  - note: The first failed first on main (a zone was expected, the settings were given).
+  - test: "test/unit/eslint-rules.test.ts::[A26] [A37] refuses page code importing the time module: the site zone and today are the domain's"
+  - note: The first failed first on main (a zone was expected, the settings were given). The lint test failed before the rule; a page importing server/time now fails lint (shown on app/routes/list.tsx, then removed).
 - id: AC3
   evidence:
   - test: "test/integration/failures.test.ts::[A22] [A36] the failure page before the pages and the one inside them show the same title and main part"

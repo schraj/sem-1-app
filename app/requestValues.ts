@@ -24,8 +24,9 @@ export function nextCookie(request: Request): string | undefined {
 }
 
 /**
- * A form field's text: empty when the field is missing or was sent as a file, as PHP's `$_POST` never holds a file
- * (legacy reads `$_POST[...] ?? ''`).
+ * A form field's text: empty when the field is missing or was sent as a file. Legacy reads `trim($_POST['email'])`
+ * (login.php:9; signup.php:20 for the dietary note): a part sent as a file goes to `$_FILES`, so the `$_POST` value is
+ * missing, PHP gives null with a notice (display_errors is off), and `trim(null)` gives "".
  */
 export function formText(form: FormData, name: string): string {
   const value = form.get(name);

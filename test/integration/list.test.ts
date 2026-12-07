@@ -62,7 +62,7 @@ describe("[S-02.01.01] [A26] which seminars are listed", () => {
 });
 
 describe("[A26] [A37] the list's today is the domain's", () => {
-  it("[A26] [A37] listSeminars takes the settings and finds today in their zone, so no page derives the zone", async () => {
+  it("[A26] [A37] listSeminars takes the settings and finds today in their zone", async () => {
     const list = await t.load<typeof import("../../server/seminars/list.server")>("./server/seminars/list.server.ts");
     await seminar("sem-1-g5 Yesterday", "2026-07-01");
     at("2026-07-01T23:30:00Z"); // 00:30 on 2 July in London, still 1 July in UTC
