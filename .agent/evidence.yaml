@@ -1,8 +1,7 @@
-contract: sem1-1jv
+contract: sem1-qyb
 criteria:
 - id: AC1
   evidence:
-  - test: "test/integration/dev-server.test.ts::npm run dev serves the sign-in page and the seminar list"
-- id: AC2
-  evidence:
-  - artifact: README.md
+  - test: "test/integration/body-limit.test.ts::refuses a body declared larger than the limit on /sign-in, with 413 and no session"
+  - test: "test/integration/body-limit.test.ts::refuses a body sent without a declared length on /cancel, with 411"
+  - test: "test/integration/body-limit.test.ts::still reads an ordinary form"

@@ -8,6 +8,7 @@ import { renderFailurePage } from "../app/failurePage";
 import { clientAddressContext, nonceContext, redirectLocationContext, sessionContext } from "../app/context";
 import { startSignInLimitPrune } from "./auth/addressLimit.server";
 import { config } from "./config/config.server";
+import { bodyLimit } from "./http/bodyLimit.server";
 import { crossSiteCheck } from "./http/crossSite.server";
 import { assetNotFound, errorHandler } from "./http/errors.server";
 import { health } from "./http/health.server";
@@ -24,6 +25,7 @@ export function createApp(opts: { staticDir?: string; devServerConnect?: string 
   app.use(securityHeaders({ devServerConnect: opts.devServerConnect }));
   app.use(requestLog());
   app.use(slashRedirect());
+  app.use(bodyLimit());
   app.use(crossSiteCheck(config().siteOrigin));
   // Health needs no session and sets no cookie, so it comes before the session (A20).
   app.get("/health", health());
