@@ -278,3 +278,16 @@ On `main` as `ab32d0c` (the squash merge of PR #169); the commits named above ar
   built and justified but §6.1 did not mention them; asked for again on PR #169 (review 6220675589).
 - **Reviewer's class:** `same` (schraj-agentic-reviewer, PR #169 review 6221186682: it documents behaviour already built, `assetNotFound` and `errorHandler`, and changes no statement).
 - **Second reviewer's class:** second reviewer unavailable: Codex usage limit (`docs/second-reviewer-log.md`).
+
+## 18. The owner's acceptance of entries 1 to 12 and DR-14: status lines (commit `4adfbbf`)
+
+- **Sections changed:** the status line of `docs/system-design.md` (above §1); DR-14's status line and change log.
+- **What was approved, quoted:** the design's status line: "Status: approved by the operator on PR #141 (review of
+  2026-12-07T06:44:03Z, round 2; `docs/design-review-log.md`)."; DR-14's: "Status: not reviewed by the operator."
+- **What is now:** the design's status line adds that entries 1 to 12 and DR-14 were accepted by the operator on #197;
+  DR-14's status reads "accepted by the operator on #197 (2026-12-07T17:07:47Z, …)". No decision, summary or statement
+  changes.
+- **Why, and who found it:** the operator on #197, item 1 (https://github.com/schraj/sem-1-app/issues/197#issuecomment-7489817736):
+  "**Design changes after approval (#183):** accepted, all twelve, and DR-14."
+- **Reviewer's class:** pending (the reviewer classes it on this PR)
+- **Second reviewer's class:** second reviewer unavailable: Codex usage limit (`docs/second-reviewer-log.md`).

@@ -25,7 +25,27 @@ There are no `design-change` items and no `disputed` findings.
 Answer on the `answers-round` issue or on each item. An item you do not answer stays open, with the assumption shown
 here.
 
-**True at:** `main` at `19533f1` (after the fix round's merges, #193 and #194).
+**True at:** the list, `main` at `19533f1` (after the fix round's merges, #193 and #194); the answers, the commit
+that last changed this file.
+
+## The owner's answers (#197, 2026-12-07T17:07:47Z)
+
+The operator answered the ten marked items on #197
+(https://github.com/schraj/sem-1-app/issues/197#issuecomment-7489817736): "Items 11 to 33: no answer; keep the
+assumption you built." Each answer and what was done with it:
+
+| # | Answer, quoted | Done |
+|---|---|---|
+| 1 | "accepted, all twelve, and DR-14." | Status lines updated (`docs/design-changes.md` entry 18); #183 closed. |
+| 2 | "count both as `approved-change`. I do not want legacy's reload back." | ANSWER-2 |
+| 3 | "change the wording of the page when sending fails, so it does not say a confirmation was sent. No other way to cancel in this build." | ANSWER-3 |
+| 4 | "yes, permanent redirects from the three page addresses (list, sign-in, booking page). Old cancel links: leave as they are." | ANSWER-4 |
+| 5 | "change it. Limit by address and account together, so one person cannot close sign-in for everyone behind an address." | ANSWER-5 |
+| 6 | "clear the count of wrong passwords when the lock ends. No lock notice: a locked account keeps the same message as a wrong password. Nothing further on #6 beyond what item 5 does." | ANSWER-6 |
+| 7 | "fix it. A seminar refuses bookings once its capacity is reached." | ANSWER-7 |
+| 8 | "fix it, with item 5: check the password with no connection held." | ANSWER-8 |
+| 9 | "yes to the three gate fixes. No branch protection in this run; I will set it for later runs." | ANSWER-9 |
+| 10 | "leave as built. No administration pages and no bookings page in this build." | Kept as built; #17 and #12 stay open as backlog. |
 
 ## Worth your time
 
@@ -69,7 +89,7 @@ here.
   cancel without the mail is a new feature: a "my bookings" page, or re-sending from the booking page, which needs the
   token kept or re-issued. About a day, with tests and a `legacy-bug` entry.
 
-### 4. Old addresses stop working (D-16)
+### 4. Old addresses stop working (D-16, #196)
 
 - **Question:** Should the old `.php` addresses redirect to the new ones?
 - **Built:**
