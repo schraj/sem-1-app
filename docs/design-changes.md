@@ -119,7 +119,7 @@ Status-line updates that change no statement (PR #142) are not design changes an
   the approved A21 lacked, weakens nothing, and relates the query limit to DR-06's figure instead of repeating it).
 - **Second reviewer's class:** second reviewer unavailable: Codex usage limit (`docs/second-reviewer-log.md`).
 
-## 7. No test-only routes: DR-14 replaces DR-12's routes (commit COMMIT7)
+## 7. No test-only routes: DR-14 replaces DR-12's routes (commit `df6bb06`)
 
 - **Sections changed:** §3 (decisions table: DR-12's row, DR-14 added), §4 (the `testSupport/` line, Express's list,
   the e2e suite's boundary), §6.1 (the `/__test/…` row), §6.3 (the `TEST_ROUTES` row removed), §6.4, §8 (the
@@ -152,7 +152,7 @@ Status-line updates that change no statement (PR #142) are not design changes an
 - **Reviewer's class:**
 - **Second reviewer's class:** second reviewer unavailable: Codex usage limit (`docs/second-reviewer-log.md`).
 
-## 8. Route components held by integration tests of the rendered HTML (commit COMMIT7)
+## 8. Route components held by integration tests of the rendered HTML (commit `df6bb06`)
 
 - **Sections changed:** §9 (`frontend`), §10 (the Integration row).
 - **What was approved, quoted:** §9: "`frontend`: the React Router production build, and render tests of the route
@@ -166,7 +166,7 @@ Status-line updates that change no statement (PR #142) are not design changes an
 - **Reviewer's class:**
 - **Second reviewer's class:** second reviewer unavailable: Codex usage limit (`docs/second-reviewer-log.md`).
 
-## 9. A31's browser check runs on both applications (commit COMMIT7)
+## 9. A31's browser check runs on both applications (commit `df6bb06`)
 
 - **Sections changed:** §10 (the Parity E2E and New-only E2E rows).
 - **What was approved, quoted:** §10: "| New-only E2E | Playwright | page titles and headings (QR-12), no failed

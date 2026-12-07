@@ -1,0 +1,21 @@
+contract: sem1-69j
+criteria:
+- id: AC1
+  evidence:
+  - test: "test/integration/test-routes.test.ts::[A16] [QR-16] every /__test/ address, read or sent, answers exactly as an unknown address"
+  - test: "test/unit/config.test.ts::[A16] [QR-16] has no setting that switches test-only routes on: there are none (DR-14)"
+- id: AC2
+  evidence:
+  - test: "e2e/specs/F-04.03-every-page.spec.ts::every page carries a content security policy and forbids framing and content sniffing: the list, the sign-in form, a booking form, the cancel page and an unknown address @new-only"
+- id: AC3
+  evidence:
+  - test: "e2e/specs/F-04.03-every-page.spec.ts::no page shows a script error or a refused resource, and no page's script asks the server for anything: the list, the sign-in form, a failed sign-in, a booking form, a closed booking page, the cancel page and an unknown address"
+- id: AC4
+  evidence:
+  - artifact: docs/decisions/DR-14-no-test-only-routes.md
+  - artifact: docs/design-changes.md
+- id: AC5
+  evidence:
+  - test: "e2e/specs/F-04.03-every-page.spec.ts::the site icon answers at the browser's default icon address @new-only"
+  - test: "e2e/specs/F-04.03-every-page.spec.ts::answers Not Found for an address that is not a page"
+  - artifact: docs/parity-proofs.md
