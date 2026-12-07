@@ -321,7 +321,9 @@ Test titles carry the ids they hold (`[A9]`, `[QR-09]`, `[S-03.01.08]`).
 What parity cannot cover, and what holds it instead:
 - **Races** (QR-09, QR-10, S-03.01.12, second and third AC): integration tests with concurrent requests. The B-10 fix is an
   `unobservable-fix` (the operator's answer on #137): legacy showed it once, but no spec can show it reliably without
-  retries. As the kind requires, it is established from the legacy code with file and line, and the reviewer agrees on
+  retries. It is established from the legacy code: the duplicate check, the capacity check and the insert are
+  separate statements with no transaction or lock (`signup.php:23-27`, `:30-34`, `:45-48` at `cd6344d`), and the
+  `signups` table has no uniqueness rule (`setup/schema.sql:29-37`). No legacy pin is written; the reviewer agrees on
   its work item before merge.
 - **Failures of the database or the mail relay** (QR-05, QR-06, QR-07, QR-21): legacy's database and relay cannot be
   stopped from its pages. Integration tests only; the difference in status for other failures is listed.
