@@ -468,11 +468,11 @@ B-13, B-15, B-17, B-18, B-22, inactive accounts signing in (Q-01), the account l
 |---|---|
 | "React in front" is met by React Router rendering on the server and hydrating in the browser (the operator chose React Router in the design review) | #136 |
 | The B-10 fix is classed `unobservable-fix` (proposed; open) | #137 |
-| Seminar dates are real dates; malformed SQL inserts are refused | #138 |
-| The mail envelope sender is the configured sender; an empty sender gives a null envelope | #139 |
-| Which legacy defects are fixed and which kept | #140 |
+| Seminar dates are real dates; malformed SQL inserts are refused | #138 (confirmed by the operator) |
+| The mail envelope sender is the configured sender; an empty sender gives a null envelope | #139 (confirmed by the operator) |
+| Which legacy defects are fixed and which kept | #140 (confirmed by the operator) |
 | Parity specs on legacy use seeded accounts and seminars | #134 (answer-soon) |
-| Walkthrough data is written to legacy's database from inside its container | #133 |
+| Walkthrough data is written to legacy's database from inside its container | #133 (confirmed by the operator) |
 | The cancel link uses an unguessable token with no sign-in | Q-13 #15 |
 | Sign-in is also limited per client address | Q-04 #6 |
 | A sign-in lasts the idle period set in DR-05 and ends when the browser closes | Q-06 #8 |
