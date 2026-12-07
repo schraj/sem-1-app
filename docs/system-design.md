@@ -74,11 +74,12 @@ without seeing the others), the attack on them, and how the attack's findings we
 | 7 | [DR-07](decisions/DR-07-confirmation-mail.md) | Sending the confirmation mail | in the request after commit, nodemailer SMTP, raw message, no retry |
 | 8 | [DR-08](decisions/DR-08-settings-and-administration.md) | Settings, reference data, administration | settings table read per request; SQL administration; reference-data script |
 | 9 | [DR-09](decisions/DR-09-dates-and-time-zone.md) | Dates and the site time zone | Luxon in one module, one application clock |
-| 10 | [DR-10](decisions/DR-10-sign-in-attempt-limit.md) | Sign-in limit beyond the account lock | `rate-limiter-flexible` on PostgreSQL, failures per client address |
+| 10 | [DR-10](decisions/DR-10-sign-in-attempt-limit.md) | Sign-in limit beyond the account lock (its key and where the password is checked replaced by DR-16) | `rate-limiter-flexible` on PostgreSQL, failures per client address |
 | 11 | [DR-11](decisions/DR-11-addresses.md) | Addresses | new addresses without `.php`; legacy's reading rules for `next` and the seminar number |
 | 12 | [DR-12](decisions/DR-12-test-data-setup.md) | Test data setup on the new application | legacy's sample data + test-only routes behind a switch (the routes replaced by DR-14) |
 | 14 | [DR-14](decisions/DR-14-no-test-only-routes.md) | No test-only routes (replaces DR-12's routes; not reviewed by the operator) | the sample data on both applications; integration tests write their own states |
 | 13 | [DR-13](decisions/DR-13-styling.md) | The one styling approach | Pico CSS classless, unmodified |
+| 16 | [DR-16](decisions/DR-16-sign-in-key-and-password-check.md) | The sign-in allowance's key, where the password is checked, the count after a lock (replaces DR-10 in part; decided by the owner on #197, not reviewed by the operator) | failures per client address and account address together; the password verified with no connection held; the count starts again when a lock ends |
 
 Not decisions (fixed by the constraints): the language, React, Node, PostgreSQL, Playwright for the parity suite,
 GitHub Actions. Directed by the operator in the design review: React Router (DR-02) and addresses without `.php`
@@ -158,7 +159,7 @@ does not expect storage details to match.
 | `seminars` | `id serial primary key`, `title text not null`, `description text not null default ''`, `seminar_date date not null`, `start_time text not null default ''`, `room text not null default ''`, `capacity integer not null default 20` | `start_time` is free text shown as stored; `seminar_date` is a real date (#138) |
 | `signups` | `id serial primary key`, `seminar_id integer not null`, `account_id integer not null`, `name text not null`, `dietary text not null default ''`, `cancel_token_hash bytea not null unique`, `created_at timestamptz not null`, `cancelled_at timestamptz` | the booking; no foreign keys (DR-03); partial unique index on `(seminar_id, account_id) where cancelled_at is null` (A9); index on `seminar_id` |
 | `session` | `sid text primary key`, `sess jsonb not null`, `expire timestamptz not null` | `connect-pg-simple`'s layout, created by migration; index on `expire` |
-| `sign_in_limits` | `key varchar(255) primary key`, `points integer not null default 0`, `expire bigint` (the library's layout, spike S2) | created by migration, not by the library |
+| `sign_in_limits` | `key varchar(255) primary key`, `points integer not null default 0`, `expire bigint` (the library's layout, spike S2) | created by migration, not by the library; one row per client address and account address (DR-16), the account address held only as its SHA-256 |
 
 Records and their lives (briefing §1): an account is created and changed only by SQL; a seminar likewise; a booking
 is created by a member and later possibly marked cancelled, never deleted (A12); a session row lives from the first
@@ -243,7 +244,7 @@ Read once at start by `config/`, validated, and refused with a clear message whe
 | `SMTP_USER`, `SMTP_PASSWORD` | unset | authenticate when both are set |
 | `MAX_LOGIN_ATTEMPTS`, `LOCKOUT_MINUTES` | 5, 15 | the account lock (S-04.01.07) |
 | `SIGNUP_CLOSE_HOUR` | 17 | the closing rule (S-04.01.08) |
-| `SIGNIN_ADDRESS_LIMIT`, `SIGNIN_ADDRESS_WINDOW_MINUTES`, `SIGNIN_ADDRESS_BLOCK_MINUTES` | DR-10's figures | the per-address limit |
+| `SIGNIN_ADDRESS_LIMIT`, `SIGNIN_ADDRESS_WINDOW_MINUTES`, `SIGNIN_ADDRESS_BLOCK_MINUTES` | DR-10's figures | the limit per client address and account address (DR-16) |
 | `TRUST_PROXY` | unset (off) | a hop count or a list of proxy addresses when a proxy is in front; `true`, a range wider than /8 (IPv4) or /32 (IPv6), and ranges that together cover every address are refused at start (A4, A15) |
 | `DEBUG` | `false` | shows the database error text before the "not available" sentence (S-04.01.09) |
 | `PORT` | 3000 | listening port |
@@ -271,7 +272,8 @@ What legacy lacks and the new application adds, each with its statement:
 | Concern | How | Statement |
 |---|---|---|
 | Passwords at rest | argon2id hashes only; dummy verification for unknown addresses | A14, A2 |
-| Guessing passwords | legacy's account lock kept; a per-address limit on failures added | A3, A4 |
+| Guessing passwords | legacy's account lock kept, its count starting again when a lock ends (D-22); a limit on failures per client address and account address added (DR-16) | A3, A4 |
+| Sign-in bursts taking the database from other pages | the password is verified with no database connection held (DR-16) | A3 |
 | Session fixation and replay | new session id at sign-in; server-side destroy at sign-out | A5 |
 | Session cookie | `HttpOnly`, `SameSite=Lax`, `Secure` on an https site address, no expiry | A6 |
 | Open redirect after sign-in (B-01) | only in-application paths are followed | A7 |
@@ -365,7 +367,7 @@ vitest, Playwright, ESLint). Nothing here would block adopting a standard later.
 | Seminar lock contention under heavy booking | lock-timeout error pages in the log; the concurrent integration test's timing |
 | The two-address test of the limiter cannot run on the runner | spike S2 |
 | A database restart stops the process (an unhandled pool error) | an integration test restarts the database under the running app |
-| Staff behind one shared address are blocked by one person's failures | the blocked-address log line (A4); the README gives the SQL that clears an address |
+| Guessing across many accounts from one address, each up to the allowance (DR-16's cost) | many blocked-address log lines naming one client address (A4); the README gives the SQL that clears an address's blocks |
 | Behind a TLS-terminating proxy without trusted proxies, the `Secure` cookie is never set | the start-up warning (A6) |
 | The database-unavailable sentence depends on React Router's error hook and root middleware, which a later version may change | the integration test of A21 on a page and on its data request |
 | Settings read per request become slow | request duration in the log; one indexed read per request |
@@ -467,7 +469,11 @@ instead of epoch numbers, `password_hash` set by the password script, empty text
 columns; #138), the mail envelope sender (#139).
 
 Kept although it looks wrong (the defects rule; #140): B-06 for sign-out, B-07, B-09, B-11, B-12 (as a failure),
-B-13, B-15, B-17, B-18, B-22, inactive accounts signing in (Q-01), the account lock's re-lock behaviour (D-01, Q-02).
+B-13, B-15, B-17, B-18, B-22, inactive accounts signing in (Q-01).
+
+Decided by the owner on #197 (`approved-change`): the count of wrong passwords starts again from zero when a lock
+ends, so a lock is no longer renewed by one wrong password (D-22, Q-02; DR-16); a locked account keeps the
+wrong-password message (Q-03).
 
 ## 15. Assumptions, each linked to its question item
 
@@ -481,13 +487,13 @@ B-13, B-15, B-17, B-18, B-22, inactive accounts signing in (Q-01), the account l
 | Parity specs on legacy use seeded accounts and seminars | #134 (answer-soon) |
 | Walkthrough data is written to legacy's database from inside its container | #133 (confirmed by the operator) |
 | The cancel link uses an unguessable token with no sign-in | Q-13 #15 |
-| Sign-in is also limited per client address | Q-04 #6 |
+| Sign-in is also limited per client address and account address (the key decided by the owner on #197) | Q-04 #6, #182 |
 | A sign-in lasts the idle period set in DR-05 and ends when the browser closes | Q-06 #8 |
 | No waiting list; the switch keeps legacy's failing outcome | Q-09 #11 |
 | Inactive accounts sign in | Q-01 #3 |
 | Administration stays in the database | Q-15 #17 |
 | Reference data is a separate script from sample data | Q-14 #16 |
-| The count of wrong passwords is not cleared when a lock ends | Q-02 #4 |
+| The count of wrong passwords starts again when a lock ends (decided by the owner on #197) | Q-02 #4 |
 | Closed and full seminars keep their "Sign up" link | Q-07 #9 |
 | Same-day seminars are ordered by title | Q-08 #10 |
 | Past bookings stay cancellable | Q-11 #13 |
@@ -506,35 +512,43 @@ kind of test that will hold it; the trace names the tests. **[commitment]** mark
   number, so after signing in a member whose session ended lands on the list, as in legacy (S-01.03.03). A page's
   data request is refused alike, with the page's own address as the destination. The list, sign-in, sign-out, the cancel page and
   health need no session. Check: integration, parity.
-- **A2 [commitment] A sign-in succeeds only when all of these hold.** The address is not blocked (A4). The email,
+- **A2 [commitment] A sign-in succeeds only when all of these hold.** The client address is not blocked for this
+  email (A4). The email,
   trimmed of the characters legacy trims (space, tab, line feed, carriage return, NUL, vertical tab) and with ASCII
   letters lower-cased as legacy does, matches an account's email: an exact match is preferred, and only when there is
   none is a match without regard to ASCII case used; where several match, the lowest id is used. That account is not
   locked (A3). The password verifies against the stored hash exactly as typed; a stored value that is not a readable
   hash is a failed attempt. Every other outcome leaves the session as it was and answers with the same status, the
   same page and the same message, with the email shown as trimmed and lower-cased above and the password empty. Every
-  failure of an address that is not blocked takes one password verification, whether the email exists or the account
-  is locked, so the time taken reveals neither; a refusal for a blocked address (A4) takes none, whatever the email.
+  failure that A4 does not refuse takes one password verification, whether the email exists or the account is locked,
+  so the time taken reveals neither; a refusal under A4 takes none, whatever the email.
   A success clears the account's count and records the time of sign-in. Check: unit, integration, parity.
-- **A3 [commitment] The account lock is legacy's, and holds under concurrent attempts.** Each wrong password for an
-  existing, unlocked account adds one to its count and records the time. When the count reaches the configured
-  maximum, the account is locked until the configured number of minutes after that last wrong password. While it is
-  locked, attempts are refused whatever the password (the timing of A2 still applies), are not counted, and do not
-  move the time. The count is not cleared when the lock ends, so one more wrong password locks it again. Only a
-  successful sign-in, or an administrator, clears it. Attempts on one account are decided one at a time: an attempt
-  reads the count, verifies and records its outcome before the next attempt on that account reads the count, so a
-  burst of simultaneous attempts cannot try more passwords than the maximum allows. Figures: configuration
-  (S-04.01.07). Check: unit, integration, parity.
-- **A4 [commitment] Failed sign-ins are limited per client address, also under concurrent attempts.** Every attempt
-  takes one unit of the client address's allowance before any password is verified, and gets it back if it succeeds;
-  so every failed attempt (unknown email, wrong password, locked account, empty fields, unreadable hash) counts and a
-  success does not, and simultaneous attempts cannot exceed the allowance. Once the allowance is used within the
-  window, the address's attempts are refused for the block period without any password being checked or any account
-  count changing, the refusal looks exactly like any failed attempt (A2), and one log line records that the address
-  was blocked (without the email). An IPv4 client is counted by its address, an IPv6 client by its /64 network. The
-  client address is the connection's address unless proxies are configured as trusted, by hop count or by their
-  addresses only; a setting that would trust any forwarded address is refused at start. Figures: DR-10. Check: unit,
-  integration.
+- **A3 [commitment] The account lock is legacy's, except that its count starts again once a lock ends, and it holds
+  under concurrent attempts.** Each wrong password for an existing, unlocked account adds one to its count and records
+  the time. When the count reaches the configured maximum, the account is locked until the configured number of
+  minutes after that last wrong password. While it is locked, attempts are refused whatever the password, with the
+  one message of A2 (the timing of A2 still applies), are not counted, and do not move the time. A lock has ended when
+  the count is at or above the maximum and the configured minutes have passed since the last wrong password, or no
+  time of a wrong password is recorded; the next wrong password then counts as the first (DR-16, D-22). A successful
+  sign-in, or an administrator, clears the count. Attempts on one account are decided one at a time: each attempt's
+  outcome is decided and recorded from the count, lock and stored password as they stand once its password has been
+  verified, before the next attempt on that account is decided; so a burst of simultaneous attempts cannot have more
+  wrong passwords counted than the maximum allows, a right password decided after a lock began is refused, and an
+  attempt whose account's password was changed after the attempt read it is refused and not counted. No database
+  connection is held while a password is verified, so sign-in attempts cannot keep the other pages waiting for one.
+  Figures: configuration (S-04.01.07). Check: unit, integration, parity.
+- **A4 [commitment] Failed sign-ins are limited per client address and account address, also under concurrent
+  attempts.** Every attempt takes one unit of the allowance of its client address together with its email as A2 reads
+  it (trimmed and lower-cased), before any password is verified, and gets it back if it succeeds; so every failed
+  attempt (unknown email, wrong password, locked account, empty fields, unreadable hash) counts and a success does not,
+  and simultaneous attempts cannot exceed the allowance. Once a pair's allowance is used within the window, that
+  client address's attempts with that email are refused for the block period without any password being checked or
+  any account count changing, the refusal looks exactly like any failed attempt (A2), and one log line records the
+  block, naming the client address and not the email. The same client address with another email, and another client
+  address with the same email, keep their own allowances (DR-16). The store keeps the email only as a one-way hash.
+  An IPv4 client is counted by its address, an IPv6 client by its /64 network. The client address is the connection's
+  address unless proxies are configured as trusted, by hop count or by their addresses only; a setting that would
+  trust any forwarded address is refused at start. Figures: DR-10. Check: unit, integration.
 - **A5 [commitment] A sign-in is a server-side session.** Every successful sign-in issues a new session identifier,
   and an identifier the browser held before is not signed in. Sign-out deletes the session on the server, so a later
   request carrying the old cookie is not signed in. The session holds the account id and the name copied at sign-in.
@@ -618,7 +632,7 @@ kind of test that will hold it; the trace names the tests. **[commitment]** mark
   sent, to standard output. No line contains a password, a session identifier or cookie, a cancel token, a query
   string or a dietary note. What a page or its data request sends to the browser holds only what that page shows or
   submits: never a password hash, another booking's token or another member's data. Beyond the records the pages create, the application keeps only session rows (until the
-  session ends) and failed-sign-in counts per client address (until their window ends). Check: integration.
+  session ends) and failed-sign-in counts per client address and account address (until their window ends). Check: integration.
 
 ### Availability and failure
 
@@ -711,7 +725,8 @@ kind of test that will hold it; the trace names the tests. **[commitment]** mark
 
 The operator approves these statements and decisions. Everything else is the builder's choice.
 
-- **Access:** A1, A2, A3, A4, A5, A6, A7, A8; DR-01 (token), DR-05 (server sessions), DR-10 (per-address limit).
+- **Access:** A1, A2, A3, A4, A5, A6, A7, A8; DR-01 (token), DR-05 (server sessions), DR-10 (the limit's figures and
+  store) with DR-16 (its key per client address and account address).
 - **Data:** A9, A10, A11, A12, A13, A14; DR-06 (lock and index); DR-03 (no foreign keys that would block the
   administrator's removals).
 - **Secrets and exposure:** A15, A16, A17, A18, A19.
@@ -731,3 +746,6 @@ The operator approves these statements and decisions. Everything else is the bui
 - After approval: B-10's kind set to `unobservable-fix` as the operator answered on #137 (sections 10, 14, 15); entry 1 of `docs/design-changes.md`.
 - After approval (part review, stage 9): no test-only routes (DR-14 replaces DR-12's routes; sections 3, 4, 6.1, 6.3, 6.4, 8, 9; A15, A16, A18), route components held by integration tests of the rendered HTML (sections 9, 10), the A31 browser check on both applications (section 10); entries 9, 10 and 11 of `docs/design-changes.md`.
 - After approval (part review, stage 9): section 6.1 names the two plain-text answers given before the pages (a missing asset, a client error); entry 12 of `docs/design-changes.md`.
+- After approval (answers round, the owner on #197): DR-16 replaces DR-10's key and where the password is checked, and
+  the count starts again when a lock ends (sections 3, 5, 6.3, 8, 12, 14, 15, 17; A2, A3, A4, A19); entry 16 of
+  `docs/design-changes.md`.
