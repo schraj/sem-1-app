@@ -1,0 +1,36 @@
+contract: sem1-d01
+criteria:
+- id: AC1
+  evidence:
+  - test: 'test/integration/booking.test.ts::[A1] refuses the data requests alike, with the page''s own address as the destination'
+  - test: 'test/unit/sign-in-rules.test.ts::[A1] reads a page''s data request as the page''s own address'
+  - note: "The integration test failed first on fc32d23 with next=%2Fseminars%2F1.data (the whole target is now compared, not a prefix)."
+- id: AC2
+  evidence:
+  - test: 'test/unit/password.test.ts::[A2] takes one full verification for an unreadable stored value, as for an unknown address'
+  - test: 'test/unit/sign-in-verifications.test.ts::[A2] an unknown address takes one verification and changes no account'
+  - note: "The unit test failed first: an unreadable value ran no verification to the end."
+- id: AC3
+  evidence:
+  - test: 'test/unit/config.test.ts::[A15] [A4] refuses proxy ranges that would trust any forwarded address, alone or together'
+  - test: 'test/unit/config.test.ts::[A15] [A4] accepts a hop count, the proxies'' addresses, narrow ranges and the named sets'
+  - test: 'test/unit/config.test.ts::[A15] [A4] refuses a proxy setting that would trust any forwarded address'
+- id: AC4
+  evidence:
+  - test: 'test/integration/sign-in-limit.test.ts::[A4] logs the block once, not on each refusal while it lasts'
+  - test: 'test/integration/sign-in-limit.test.ts::[A4] logs one line naming the blocked address, without the email'
+- id: AC5
+  evidence:
+  - test: 'test/integration/sign-in-limit.test.ts::[A19] keeps nothing for an address whose sign-ins succeed'
+  - test: 'test/integration/sign-in-limit.test.ts::[A19] removes a count once its window or block has ended, and keeps the counts still running'
+  - test: 'test/integration/sign-in-limit.test.ts::[A19] prunes ended counts and ended sessions every minute'
+- id: AC6
+  evidence:
+  - test: 'test/unit/sign-in-rules.test.ts::[A1] sends a visitor without a session to sign in, back to the address asked for, before anything else'
+  - test: 'test/unit/sign-in-rules.test.ts::[A1] [S-01.03.03] answers a signed-in member, except that asking for the submission address leads to the list'
+  - test: 'test/unit/sign-in-rules.test.ts::[A36] removes the characters PHP''s trim() removes at either end, and nothing else'
+  - test: 'test/unit/sign-in-rules.test.ts::[A7] reads the destination from the cookie named next, else the form, else the address, else the list'
+  - test: 'test/integration/booking.test.ts::[A1] sends a visitor who opens any booking page to sign in, with that page as the destination'
+  - test: 'test/integration/sign-out.test.ts::[A5] [S-01.02.01] deletes the session row and goes to the list with no message'
+  - test: 'e2e/specs/F-01.02-sign-out.spec.ts::after signing out, the booking form asks for sign-in again'
+  - note: "Whole new-target suite run locally on the branch: 145 passed (reports/junit-e2e-g1.xml, not committed); unit and integration 302 passed; lint and typecheck clean."
