@@ -8,6 +8,8 @@ criteria:
   - test: "test/unit/design-change-check.test.ts::fails a class whose review is by a login outside REVIEWER_LOGINS, even one in AGENT_LOGINS"
   - test: "test/unit/design-change-check.test.ts::fails a class the cited review does not give"
   - test: "test/unit/design-change-check.test.ts::fails a class whose review is on a pull request that does not hold the entry's commit"
+  - test: "test/unit/design-change-check.test.ts::fails a class whose heading names a commit outside the cited pull request beside one of its commits"
+  - test: "test/unit/design-change-check.test.ts::fails a class whose entry heading names no commit"
   - test: "test/unit/design-change-check.test.ts::fails a class the cited review gives only in prose, not as a class statement"
   - test: "test/unit/design-change-check.test.ts::passes a class stated in the numbered form for this entry, and fails one numbered for another entry"
   - test: "test/unit/design-change-check.test.ts::fails a class whose review cannot be read in this repository"

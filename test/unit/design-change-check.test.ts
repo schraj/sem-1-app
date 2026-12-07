@@ -146,8 +146,11 @@ describe("design-change check", () => {
     "repos/o/app/pulls/6/commits?per_page=100": [{ sha: "abc1234def5678" }],
     "repos/o/app/pulls/7/commits?per_page=100": [{ sha: "abc1234def5678" }],
     "repos/o/app/pulls/8/commits?per_page=100": [{ sha: "fff9999eee" }],
+    // the reviewer's attack on #202: an older review on PR #169 that gives `stronger` without numbering its classes
+    "repos/o/app/pulls/169/reviews/6220675589": review(REVIEWER, "- Design-change entry 7 (No test-only routes) class: `stronger`"),
+    "repos/o/app/pulls/169/commits?per_page=100": [{ sha: "df6bb06aaaa" }, { sha: "91cfdf3bbbb" }],
   };
-  function classed(classLine: string, env: Record<string, string> = {}) {
+  function classed(classLine: string, env: Record<string, string> = {}, heading = "## 1. A change (commit `abc1234`)") {
     const dir = mkdtempSync(path.join(tmpdir(), "design-class-"));
     const git = (...a: string[]) => execFileSync("git", a, { cwd: dir, encoding: "utf8" }).trim();
     git("init", "-q");
@@ -155,7 +158,7 @@ describe("design-change check", () => {
     git("config", "user.name", "test");
     mkdirSync(path.join(dir, "docs"));
     writeFileSync(path.join(dir, "docs/design-changes.md"),
-      `# Design changes\n\n## 1. A change (commit \`abc1234\`)\n\n- **Sections changed:** A1\n${classLine}\n- **Second reviewer's class:** unavailable.\n`);
+      `# Design changes\n\n${heading}\n\n- **Sections changed:** A1\n${classLine}\n- **Second reviewer's class:** unavailable.\n`);
     writeFileSync(path.join(dir, "fixture.json"), JSON.stringify(FIXTURE));
     git("add", "-A");
     git("commit", "-qm", "log");
@@ -187,6 +190,27 @@ describe("design-change check", () => {
     const r = classed("- **Reviewer's class:** `same` (PR #8 review 80)");
     expect(r.status).toBe(1);
     expect(r.err).toContain("PR #8 is not the pull request of this change");
+  });
+
+  it("fails a class whose heading names a commit outside the cited pull request beside one of its commits", () => {
+    // a new commit (1234567) beside a commit of the reviewed pull request (abc1234): the old review is borrowed
+    const r = classed("- **Reviewer's class:** `same` (PR #5 review 50)", {}, "## 1. A new change (commits `1234567`, `abc1234`)");
+    expect(r.status).toBe(1);
+    expect(r.err).toContain("1234567 named in the heading is not one of its commits");
+    // the reviewer's attack: a new commit beside df6bb06 of PR #169, citing that pull request's older review
+    const attack = classed("- **Reviewer's class:** `stronger` (written by the author; PR #169 review 6220675589)", {},
+      "## 1. A new weakening (commits `1234567`, `df6bb06`)");
+    expect(attack.status).toBe(1);
+    expect(attack.err).toContain("1234567 named in the heading is not one of its commits");
+    expect(classed("- **Reviewer's class:** `stronger` (PR #169 review 6220675589)", {}, "## 1. Routes (commits `df6bb06`, `91cfdf3`)").status).toBe(0);
+    // every commit named is in the pull request: passes
+    expect(classed("- **Reviewer's class:** `same` (PR #5 review 50)", {}, "## 1. A change (commits `0000000`, `abc1234`)").status).toBe(0);
+  });
+
+  it("fails a class whose entry heading names no commit", () => {
+    const r = classed("- **Reviewer's class:** `same` (PR #5 review 50)", {}, "## 1. A change with no commit");
+    expect(r.status).toBe(1);
+    expect(r.err).toContain("the heading names no commit");
   });
 
   it("fails a class the cited review gives only in prose, not as a class statement", () => {

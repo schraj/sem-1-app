@@ -8,15 +8,17 @@
 // the reviewer and not by the entry's author: its line `- **Reviewer's class:** `same|stronger|weaker` (…, PR #<n>
 // review <id>…)` cites a pull-request review in this repository (GITHUB_REPOSITORY), and GitHub must show that:
 //   - the review is written by a login in REVIEWER_LOGINS (never AGENT_LOGINS);
-//   - the review is on the pull request that made the change: that pull request's commits include a commit the
-//     entry's heading names;
+//   - the review is on the pull request that made the change: the entry's heading names at least one commit, and every
+//     commit it names is a commit of that pull request (so a new change cannot borrow an old review by also naming
+//     one of its commits);
 //   - the review states the class as a class, not in passing prose. A review that uses the form
 //     `Design-change entry <n>: <class>` must state it so for this entry's number <n>; an older review must state it
 //     as `class: <class>`, `classed <class>` or `Design change <n> (…): <class>` (CLASS_STATED below).
 // A class of `pending`, no citation, or a review that cannot be read or does not hold fails.
-// What it cannot tell: an older review that classes several entries of one pull request differently, without this
-// entry's number, lets the entry's author pick any of the classes that review gives. Reviews from now on number each
-// class (`Design-change entry <n>: <class> — …`), which closes that.
+// What it cannot tell: an older review that classes several entries of its pull request differently, without
+// numbering them, lets the author of such an entry pick any of the classes that review gives. This is limited to
+// entries whose commits all belong to such an older pull request; a new change cannot reach an old review. Reviews
+// from now on number each class (`Design-change entry <n>: <class> — …`), which the check matches by number.
 //   GH_TOKEN=… GITHUB_REPOSITORY=owner/repo REVIEWER_LOGINS=login[,login] REQUIRE_CLASSES=on \
 //     node ci/design-change-check.mjs --base <sha> --head <sha>
 // GH_API_FIXTURE=<file.json> answers the GitHub API from a file ({ "<api path>": <response>, … }); the tests use it.
@@ -111,10 +113,12 @@ function classProblems(all, { repo, reviewers }) {
     if (!review) { out.push(`${title}: PR #${cite[1]} review ${cite[2]} could not be read in ${repo} (${err})`); continue; }
     const who = review.user?.login;
     if (!reviewers.includes(who)) { out.push(`${title}: PR #${cite[1]} review ${cite[2]} is by ${who}, not by ${reviewers.join(' or ')}`); continue; }
+    if (!shas.length) { out.push(`${title}: the heading names no commit, so the cited review cannot be tied to this change`); continue; }
     const [commits, cerr] = ghApi(`repos/${repo}/pulls/${cite[1]}/commits?per_page=100`, { paginate: true });
     if (!commits) { out.push(`${title}: the commits of PR #${cite[1]} could not be read (${cerr})`); continue; }
-    if (!commits.some((c) => shas.some((s) => String(c.sha ?? '').startsWith(s)))) {
-      out.push(`${title}: PR #${cite[1]} is not the pull request of this change: none of its commits is named in the heading (${shas.join(', ') || 'no commit named'})`);
+    const outside = shas.filter((s) => !commits.some((c) => String(c.sha ?? '').startsWith(s)));
+    if (outside.length) {
+      out.push(`${title}: PR #${cite[1]} is not the pull request of this change: ${outside.join(', ')} named in the heading is not one of its commits`);
       continue;
     }
     if (!statesClass(review.body ?? '', number, cls)) out.push(`${title}: PR #${cite[1]} review ${cite[2]} does not state the class \`${cls}\` for entry ${number}`);
