@@ -1,6 +1,7 @@
 # DR-06: Booking integrity under concurrent requests
 
-Status: approved by the operator on PR #141 (review of 2026-12-07T06:44:03Z).
+Status: approved by the operator on PR #141 (review of 2026-12-07T06:44:03Z). The capacity condition quoted in the
+summary changed after approval (the owner on #197): see the change log and `docs/differences.md` D-23.
 
 Chosen alternative: b.
 

@@ -345,13 +345,18 @@ test.describe("[S-03.01.08] One active place per person", { tag: ["@A10"] }, () 
 
   test("on a full seminar, a member who has a place gets the duplicate message, not the full one", async ({ driver }) => {
     const since = await driver.markMailbox();
-    await driver.signInAs(anna);
-    expect(await placesShownFor(driver, ethics.title)).toBe("Full");
-    await driver.chooseSeminar(ethics.title);
-    await driver.submitBooking(uniq("ansE-e03"));
-    const page = await driver.readPage();
-    expect(page.blocks).toEqual([line(ethics), ethics.description, DUPLICATE, "Name: Anna Berg", CLOSES]);
-    expect(await driver.readMailsTo(anna.email, since)).toEqual([]);
+    try {
+      await driver.signInAs(anna);
+      expect(await placesShownFor(driver, ethics.title)).toBe("Full");
+      await driver.chooseSeminar(ethics.title);
+      await driver.submitBooking(uniq("ansE-e03"));
+      const page = await driver.readPage();
+      expect(page.blocks).toEqual([line(ethics), ethics.description, DUPLICATE, "Name: Anna Berg", CLOSES]);
+      expect(await driver.readMailsTo(anna.email, since)).toEqual([]);
+    } finally {
+      // Should the refusal ever fail, the booking it made is cancelled through its own mailed link.
+      await cancelBookingsMailedAfter(driver, [anna], since);
+    }
   });
 
   test("on a seminar past its capacity, a member who has a place gets the duplicate message, not the full one (B-09 pinned) @legacy-only", async ({ driver }) => {

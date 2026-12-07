@@ -283,7 +283,8 @@ On `main` as `ab32d0c` (the squash merge of PR #169); the commits named above ar
 
 - **Sections changed:** §16 A10 [commitment] (the capacity rule and the waiting-list branch); §14 (B-09 moves from
   "Kept although it looks wrong" to a new list "Decided by the owner on #197"); the change log of
-  `docs/system-design.md`; DR-06's change log (its summary and decision are not edited).
+  `docs/system-design.md`; DR-06's status line (a pointer to its change log and D-23) and change log (its summary and
+  decision are not edited).
 - **What was approved, quoted:** A10: "The number of active bookings must not already exceed the capacity, so
   capacity + 1 places can be taken (B-09 kept). When the seminar is over capacity and `waitlist_enabled` is "1",
   nothing is stored, no mail is sent, and the error page of A22 is shown."; §14: "Kept although it looks wrong (the
@@ -305,5 +306,5 @@ On `main` as `ab32d0c` (the squash merge of PR #169); the commits named above ar
   D-23 (`approved-change`).
 - **Why, and who found it:** the owner on #197, item 7 (https://github.com/schraj/sem-1-app/issues/197#issuecomment-7489817736):
   "fix it. A seminar refuses bookings once its capacity is reached." (B-09, #27).
-- **Reviewer's class:** pending (the reviewer classes it on this PR)
+- **Reviewer's class:** `stronger` (schraj-agentic-reviewer, PR #203 review 6227138410: A10 still holds the lock, legacy's order, the duplicate-before-full rule, the full message with the form, the waiting-list error page and the lock wait, all still tested; its bound under simultaneous bookings tightens from capacity + 1 to the capacity; the refusal at "Full" was decided by the owner on #197 item 7, D-23).
 - **Second reviewer's class:** second reviewer unavailable: Codex usage limit (`docs/second-reviewer-log.md`).

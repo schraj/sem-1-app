@@ -44,5 +44,5 @@ criteria:
       - kind: integration
         plan: seminar of capacity 1 booked by the member; the member books again and gets the duplicate message.
       - kind: e2e
-        plan: a seeded member with a place on the seeded full seminar gets the duplicate message (@new-only).
+        plan: a seeded member with a place on the seeded full seminar gets the duplicate message (runs on both applications).
     evidence: [test]
