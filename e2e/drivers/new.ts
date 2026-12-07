@@ -11,6 +11,8 @@ export class NewDriver extends WebDriver {
       regions: { header: "body > header", userBox: "body > header nav > ul:last-child", siteName: "body > header nav > ul:first-child a", main: "main", footer: "body > footer" },
       bookingAddress: (number) => `/seminars/${encodeURIComponent(number)}`,
       signInAddress: (destination) => `/sign-in?next=${encodeURIComponent(destination)}`,
+      // --- added for e01 ---
+      signInAddressWithDestinationList: (destination) => `/sign-in?next[]=${encodeURIComponent(destination)}`,
     });
   }
 }

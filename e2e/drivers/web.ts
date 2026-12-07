@@ -10,6 +10,9 @@ export type Site = {
   bookingAddress(number: string): string;
   /** The address of the sign-in form carrying a destination. */
   signInAddress(destination: string): string;
+  // --- added for e01 ---
+  /** The address of the sign-in form carrying a destination sent as a list of one item (`next[]=`). */
+  signInAddressWithDestinationList(destination: string): string;
 };
 
 /**
@@ -76,4 +79,43 @@ export class WebDriver implements Driver {
   readPage(): Promise<PageView> { return readPage(this.page, this.site.regions); }
   readSeminarList(): Promise<SeminarList> { return readSeminarList(this.page, this.site.regions); }
   readMailsTo(email: string, since: Date): Promise<Mail[]> { return readMailsTo(this.page.request, this.mailURL, email, since); }
+  // --- added for e01 ---
+  /** The mail catcher's health page: an empty page on another origin, with no scripts of its own. */
+  addressOnAnotherSite() { return `${new URL(this.mailURL).origin}/livez`; }
+  async readAddress() { return this.page.url(); }
+  openSignInWithDestinationList(destination: string) {
+    return this.act(() => this.page.goto(this.site.signInAddressWithDestinationList(destination)));
+  }
+  async signInFromAnotherSite(email: string, password: string) {
+    await this.openSite();
+    await this.startSignIn();
+    const form = await this.main.locator("form").first().evaluate((f: HTMLFormElement) => ({ action: f.action, html: f.innerHTML }));
+    await this.act(() => this.page.goto(this.addressOnAnotherSite()));
+    await this.page.evaluate(({ action, html }) => {
+      const copy = document.createElement("form");
+      copy.method = "post";
+      copy.action = action;
+      copy.innerHTML = html;
+      document.body.replaceChildren(copy);
+    }, form);
+    await this.page.getByLabel("Email address").fill(email);
+    await this.page.getByLabel("Password").fill(password);
+    await this.act(() => this.page.getByRole("button", { name: "Sign in", exact: true }).click());
+  }
+  async signOutFromAnotherSite() {
+    const href = await this.page.locator(this.site.regions.userBox).getByRole("link", { name: "Sign out", exact: true })
+      .evaluate((a: HTMLAnchorElement) => a.href);
+    await this.act(() => this.page.goto(this.addressOnAnotherSite()));
+    await this.page.evaluate((to) => {
+      const link = document.createElement("a");
+      link.href = to;
+      link.textContent = "Sign out";
+      document.body.replaceChildren(link);
+    }, href);
+    await this.act(() => this.page.getByRole("link", { name: "Sign out", exact: true }).click());
+  }
+  async anotherSiteLeavesDestinationCookie(destination: string) {
+    await this.act(() => this.page.goto(this.addressOnAnotherSite()));
+    await this.page.evaluate((d) => { document.cookie = `next=${encodeURIComponent(d)}; path=/`; }, destination);
+  }
 }

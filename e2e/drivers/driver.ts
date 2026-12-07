@@ -97,6 +97,29 @@ export interface Driver {
   readSeminarList(): Promise<SeminarList>;
   /** The mails received for this address since the given moment, oldest first. */
   readMailsTo(email: string, since: Date): Promise<Mail[]>;
+
+  // --- added for e01 ---
+  /**
+   * An address on another site that this browser can open: a plain page of the mail catcher, the only other host the
+   * test browser reaches. For destinations that lead off the site and for pages "another site" shows.
+   */
+  addressOnAnotherSite(): string;
+  /** The address the browser's address bar shows now. */
+  readAddress(): Promise<string>;
+  /** Opens the sign-in form at its address carrying a destination sent as a list of one item, as a crafted link would. */
+  openSignInWithDestinationList(destination: string): Promise<void>;
+  /**
+   * Another site's page holds a copy of this site's sign-in form (as reached from "Sign in" at the top of the page) and
+   * submits it with this email address and password; the browser goes wherever the site answers.
+   */
+  signInFromAnotherSite(email: string, password: string): Promise<void>;
+  /** Another site's page holds a link to this site's "Sign out" (as shown at the top of the page now); the person follows it. */
+  signOutFromAnotherSite(): Promise<void>;
+  /**
+   * A page on another site of the same host leaves a cookie named next, holding this destination, for the whole host
+   * (cookies do not keep ports apart); the browser stays on that page.
+   */
+  anotherSiteLeavesDestinationCookie(destination: string): Promise<void>;
 }
 
 export type DriverClass = new (page: Page, mailURL: string) => Driver;

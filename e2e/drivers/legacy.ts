@@ -8,6 +8,8 @@ export class LegacyDriver extends WebDriver {
       regions: { header: "#top", userBox: "#top .userbox", siteName: "#top a.sitename", main: "#main", footer: "#footer" },
       bookingAddress: (number) => `/signup.php?id=${encodeURIComponent(number)}`,
       signInAddress: (destination) => `/login.php?next=${encodeURIComponent(destination)}`,
+      // --- added for e01 ---
+      signInAddressWithDestinationList: (destination) => `/login.php?next[]=${encodeURIComponent(destination)}`,
     });
   }
 }
