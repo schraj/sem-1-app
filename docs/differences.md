@@ -22,7 +22,7 @@ tests and exceptions. True at the commit that last changed this file.
 
 | Id | Difference | Item | Built by |
 |---|---|---|---|
-| D-05 | The destination after sign-in is checked: only a path on this site is followed; another site's address, `//host/…`, a `javascript:` address, or a destination with a control character (a line break) goes to the seminar list instead. Legacy's other outcomes are kept: it is still read from a `next` cookie, the form or the address, an empty destination still redirects to the empty address and a list to `Array`. | B-01, B-02; A7 | W3 |
+| D-05 | The destination after sign-in is checked: only a path on this site is followed; another site's address, `//host/…`, a `javascript:` address, or a destination with a control character (a line break) or a space at either end goes to the seminar list instead. Legacy's other outcomes are kept: it is still read from a `next` cookie, the form or the address, an empty destination still redirects to the empty address and a list to `Array`. | B-01, B-02; A7 | W3 |
 | D-06 | A form submitted from another site (sign-in, booking, cancelling) is refused with a plain-text 403 and changes nothing. Signing out from another site still works, as legacy (B-06 for sign-out is kept). | B-06 (sign-in), B-16; A8; QR-24 | W3 (the check), W5, W6 |
 | D-07 | The cancel link carries an unguessable token instead of the booking number; a booking cannot be opened or cancelled by guessing or editing a number. | B-08; A11 | W5 (the link), W6 |
 | D-08 | Files that are not pages (the schema, the README, the include and configuration files, the reset script) are not served: they answer "not found". | B-21; design 6.1 | W7 |

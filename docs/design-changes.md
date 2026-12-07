@@ -41,3 +41,22 @@ Status-line updates that change no statement (PR #142) are not design changes an
   promised values given in the environment; the variables are read in the one configuration module and used only for
   rows the script creates, which it never overwrites; A28 and its test are unchanged).
 - **Second reviewer's class:** second reviewer unavailable: Codex usage limit (`docs/second-reviewer-log.md`).
+
+## 3. A7: a destination with a space at either end (commit `aa80ef0`)
+
+- **Sections changed:** §16 (statement A7); also D-05 in `docs/differences.md`.
+- **What was approved, quoted:** A7: "It is followed as given only when it is either a path that begins with a single
+  `/` not followed by `/` or `\`, or a relative path that contains no `\`, no scheme and no `:` before its first `/`;
+  and in both cases contains no control character. Any other destination goes to the list (B-01 and B-02 fixed)."
+- **What is now:** the same, and also neither beginning nor ending with a space; such a destination goes to the list
+  (`server/auth/destination.server.ts:45`). Tests: `test/unit/sign-in-rules.test.ts` (A7, "sends any other
+  destination to the list"), `test/integration/sign-in.test.ts` (A7, "… a line break or a leading space to the list"),
+  and the D-05 `@new-only` spec of F-01.01 ("… or with a space before it …").
+- **Why, and who found it:** the reviewer, on PR #154 (review 6218217473): `" //evil.example/x"` passed the approved
+  rule, and a browser drops the leading space from a Location, so only React Router's own guard kept the member on
+  the site. The fix refuses spaces at either end; it also sends space-padded in-site paths (`" seminars/3"`, `"/x "`)
+  to the list, which no legacy page produces (review 6218267105 noted this departure from A7's letter).
+- **Reviewer's class:** `stronger` (schraj-agentic-reviewer, PR #156 review 6218385719: it closes the `" //host"`
+  gap; every destination the approved A7 sent to the list still goes there; the only other change, space-padded
+  paths going to the list, is stated here and in D-05).
+- **Second reviewer's class:** second reviewer unavailable: Codex usage limit (`docs/second-reviewer-log.md`).

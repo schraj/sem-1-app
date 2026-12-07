@@ -543,7 +543,8 @@ kind of test that will hold it; the trace names the tests. **[commitment]** mark
 - **A7 [commitment] The destination after sign-in stays inside the application.** The destination is read from a
   cookie named `next`, else the form, else the address, as legacy reads it. It is followed as given only when it is
   either a path that begins with a single `/` not followed by `/` or `\`, or a relative path that contains no `\`, no
-  scheme and no `:` before its first `/`; and in both cases contains no control character. Any other destination goes
+  scheme and no `:` before its first `/`; and in both cases contains no control character and neither begins nor ends
+  with a space (a browser drops those, so `" //host"` would lead off the site). Any other destination goes
   to the list (B-01 and B-02 fixed). Legacy's other outcomes are kept: an empty destination redirects to the empty
   address, and a destination sent as a list redirects to `Array`. Check: unit, integration, parity.
 - **A8 [commitment] Another site cannot sign a member in, book or cancel for them.** A form submission (sign-in,
