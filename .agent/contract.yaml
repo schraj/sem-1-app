@@ -1,98 +1,86 @@
-item: sem1-s7n
-stories: [S-04.03.08, S-04.03.09, S-04.01.04, S-04.02.01, S-04.02.03]
-title: W1 Data foundation - tables, time module, reference-data, sample-data and set-password scripts
-tier: full
+item: sem1-6db
+stories: [S-02.01.01, S-02.01.02, S-02.01.03, S-02.01.04, S-02.01.05, S-02.01.06]
+title: W2 Seminar list - listSeminars and the list page at /
+tier: standard
 tier_reason: >-
-  Creates the schema every later item writes to (accounts, seminars, signups, the limiter table) with the database rule
-  of A9, introduces password hashing (A14, QR-22) and a script that empties and reloads tables (S-04.03.08). A wrong
-  migration is costly once applied, and the password and empty-and-reload paths protect data. No page changes.
-design: [A9, A14, A15, A26, A28, A32, A33, A34, A35]
-design_approval: "#141"
+  One read-only page and its domain function and query; no write, no sign-in rule, no schema change. Adds a root
+  middleware that loads the settings once per request, which every page then reads.
+design: [A25, A26, A27, A37]
 criteria:
   - id: AC1
     text: >-
-      [A9] Migrations create the accounts, seminars, signups and sign_in_limits tables as section 5 of the design gives
-      them (with settings and session from the scaffold); a seminar date that is not a real date is refused (#138);
-      capacity defaults to 20 and description, start time, room and department to empty text (S-04.02.01 AC3); a second
-      booking that is not cancelled for the same account and seminar is refused by the database, and allowed once the
-      first is cancelled.
+      [S-02.01.01] [A26] The list at / shows every seminar dated today or later in the site zone, and none dated
+      before; today's seminar stays listed all day; anyone sees it, signed in or not, all on one page.
     tests:
+      - kind: e2e
+        plan: F-02.01 [S-02.01.01] tests that need only the list, on both applications.
       - kind: integration
-        plan: Migrate a fresh database; insert rows by SQL as an administrator would; check defaults, the date refusal and the partial unique index.
+        plan: listSeminars with the clock just before and after midnight in the site zone, and with another zone setting.
     evidence: [test]
   - id: AC2
     text: >-
-      [A28] [QR-19] The reference-data script, on an empty database, inserts the five settings rows with the shipped
-      values (or the values the environment gives) and creates no account, seminar or booking; run again, or on a
-      database whose settings were changed by SQL, it overwrites nothing.
+      [S-02.01.02] Seminars are ordered by date, then by title in byte order (capitals before lower case, accented
+      letters after z), not by start time.
     tests:
+      - kind: e2e
+        plan: F-02.01 [S-02.01.02] on both applications.
       - kind: integration
-        plan: Run the script as a child process against a fresh database; count rows; change a setting; run again.
+        plan: Seminars on one date titled to show byte order.
     evidence: [test]
   - id: AC3
     text: >-
-      [S-04.03.09] The sample-data script loads legacy's sample data: the five settings at their sample values, twelve
-      accounts (Ruth inactive), eight seminars dated from today in Europe/London (-14, -2, 0, +1, +7, +7, +14, +30), and
-      twelve bookings made 20 days ago, one cancelled a day later; numbering starts again, so seminars are 1-8 and
-      bookings 1-12 after every run.
+      [S-02.01.03] [A25] Each row shows the date as "Mon 14 Dec 2026", the start time, title and room as stored, and
+      the places; the columns are headed Date, Time, Seminar, Room, Places; descriptions are not shown; the page title
+      is "Seminars - <site name>" and its heading "Upcoming seminars".
     tests:
-      - kind: integration
-        plan: Run the script twice against a fresh database with extra rows in between; compare every row with legacy's reset.php.
+      - kind: e2e
+        plan: F-02.01 [S-02.01.03] tests that need only the list, on both applications.
+      - kind: unit
+        plan: The list date format for every weekday and month.
     evidence: [test]
   - id: AC4
     text: >-
-      [S-04.03.08] [A15] The sample-data script refuses to run unless ALLOW_SAMPLE_DATA is exactly yes, and changes
-      nothing then; it replaces the four tables in one transaction, so a failure part-way leaves the old data in place.
-      The example configuration a live install copies does not set it.
+      [S-02.01.04] Places show "<n> left" (with "1 left", no singular wording) while the active bookings are fewer than
+      the capacity, and "Full" once they reach or pass it; cancelled bookings do not count.
     tests:
+      - kind: e2e
+        plan: F-02.01 [S-02.01.04] on both applications.
       - kind: integration
-        plan: Run without the setting and check nothing changed; force a failure inside the transaction and check the old rows remain; read .env.example.
+        plan: Capacity minus one, capacity, capacity plus one, capacity 0, and a cancelled booking.
     evidence: [test]
   - id: AC5
     text: >-
-      [A14] [QR-22] Passwords are stored only as argon2id hashes with DR-05's parameters; no stored value equals a
-      password; each sample account's password verifies against its stored hash and a wrong one does not.
+      [S-02.01.05] Every listed seminar has a "Sign up" link to its booking page (/seminars/<number>), full and closed
+      ones included.
     tests:
-      - kind: unit
-        plan: Hash and verify; read the parameters from the encoded hash.
+      - kind: e2e
+        plan: F-02.01 [S-02.01.05] first test, on both applications.
       - kind: integration
-        plan: After the sample-data script, compare every stored value with every sample password.
+        plan: The rendered list's links.
     evidence: [test]
   - id: AC6
     text: >-
-      [A14] The set-password script takes only an email address as its argument and reads the password from a prompt
-      (from standard input when it is not a terminal); it stores the hash on every account with exactly that address,
-      says how many it changed, and fails when there is none. It refuses a password given as an argument.
+      [S-02.01.06] With no seminar dated today or later, the page says "There are no seminars planned at the moment."
+      and shows no table.
     tests:
       - kind: integration
-        plan: Run the script as a child process with the password on standard input; verify the stored hash; run with an extra argument and with an unknown address.
+        plan: The rendered page with an empty programme and with past seminars only.
     evidence: [test]
   - id: AC7
     text: >-
-      [A26] [S-04.01.04] The time module gives today's date in the site zone from the one application clock: the
-      timezone setting's zone, Europe/London when it is missing, UTC when it names no zone; days are counted on the
-      calendar across clock changes.
+      [A27] The settings are read once per request and apply on the next page: a site name or time zone changed by SQL
+      shows on the next request without a restart.
     tests:
-      - kind: unit
-        plan: A fixed clock just before and after midnight in London and in UTC; an unknown zone; an empty setting; day offsets across the March and October changes.
+      - kind: integration
+        plan: Change site_name and timezone between two requests to the list.
     evidence: [test]
   - id: AC8
     text: >-
-      [A32] [A33] [A34] [A35] Queries stay in the data-access layer and the scripts; multi-statement writes go through
-      the one transaction helper; Luxon, the clock and local-time Date methods are used only in the time module; the
-      environment is read only by the configuration module, the scripts included.
+      [A37] The list's rule and query live in server/ (listSeminars, the seminars repository); the page only calls it
+      and renders.
     tests:
       - kind: unit
-        plan: ESLint rule tests on code that breaks each rule outside its module and keeps it inside.
+        plan: The project lint over the repository (A37 rules) passes.
     evidence: [test]
 out_of_scope:
-  - Loading the sample data in the end-to-end start (ci/start-app.sh). ci/ is a gate path, so that change is its own
-    reviewed pull request, merged right after this one (ledger task in sem1-s7n's notes).
-  - Pages and domain rules that read these tables (W2-W7); the cancel token's use on the cancel page (W6).
-  - Test-only routes (built only when a spec needs one).
-rollback: >-
-  Nothing is deployed in this run. On a database: run the migrations down to the scaffold's last migration
-  (node-pg-migrate down), which drops the four new tables; the scripts are removed with the code.
-data_checks:
-  - After the sample-data script, row counts are 5 settings, 12 accounts, 8 seminars, 12 bookings, and the greatest ids are 12, 8 and 12.
-  - After the reference-data script on an empty database, row counts are 5 settings and 0 of each other table.
+  - The tests of F-02.01 that also sign in or open a booking page; they move to e2e/specs/ with W3 and W5.
