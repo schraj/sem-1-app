@@ -1,54 +1,15 @@
-item: sem1-96w
-stories: []
-title: Gate hardening - reviewer's classes checked against GitHub, pending specs allowed only by the reviewer, approvals pinned to this repository (#186, #187, #191 item 18)
-tier: standard
+item: sem1-jkn
+title: The empty pending allow-list read by the comparison (split out of gate PR #202)
+tier: light
 tier_reason: >-
-  A gate pull request the owner asked for on #197 (item 9). Three gates change: ci/design-change-check.mjs (each
-  reviewer's class must cite a review by REVIEWER_LOGINS whose body gives that class), the comparison
-  (.agentic/skills/parity-e2e/scripts/parity.py fails on a pending result unless the test is in a reviewer-approved
-  e2e/pending-allowed.yaml) and ci/check-exception-approvals.py (approval URLs must name this repository; it also
-  checks the allow-list), with ci/merge-check.mjs and the workflow wired to them. No application code, page, statement,
-  decision record or spec changes. Standard, not light: three gates at once, and a mistake would let an author approve
-  their own exception, pending spec or design-change class.
-design: []
+  One data file with no entries, which the comparison and the approvals check already read (gate PR #202, the owner's
+  item 9 on #197, finding #187), and one README line; no application code, no spec, no gate.
 criteria:
   - id: AC1
     text: >-
-      With classes required, a design-change entry passes only when its reviewer's class line cites `PR #<n> review
-      <id>` of a review in this repository whose author is in REVIEWER_LOGINS (never AGENT_LOGINS), on the pull
-      request that holds every commit the entry's heading names (a heading that names none fails), and whose body states the class as a class
-      (numbered `Design-change entry <n>: <class>` for this entry when the review numbers its classes); a pending class, a missing citation, a review by another login, a body without the
-      class, an unreadable review or an empty REVIEWER_LOGINS fails. All twelve entries on main pass against GitHub.
+      e2e/pending-allowed.yaml exists with no entries, so any pending test that only legacy ran fails the comparison;
+      a test it names needs a reason and the reviewer's approving review in this repository.
     tests:
       - kind: unit
-        plan: throwaway repositories run through ci/design-change-check.mjs with a fixture of GitHub's answers, one case per broken rule; plus one local run against the real API.
-    evidence: [test]
-  - id: AC2
-    text: >-
-      The comparison fails on any pending result (a test only the baseline ran, under pending/) unless the test is
-      named by its full title in e2e/pending-allowed.yaml with a reason and a review URL; an allowed pending test passes
-      and is not counted as preserved; a malformed allow-list entry fails the comparison.
-    tests:
-      - kind: unit
-        plan: JUnit pairs compared by parity.py with and without the allow-list.
-    evidence: [test]
-  - id: AC3
-    text: >-
-      ci/check-exception-approvals.py refuses an approval URL whose owner/repository is not GITHUB_REPOSITORY (and
-      refuses to run without it), and checks the entries of e2e/pending-allowed.yaml as it checks exceptions: APPROVED,
-      by REVIEWER_LOGINS, on a pull request that adds the entry, at a commit that carries the entry as it is now.
-    tests:
-      - kind: unit
-        plan: the script run offline on a fixture of GitHub's answers, one case per broken rule, for exceptions and the allow-list.
-    evidence: [test]
-  - id: AC4
-    text: >-
-      The pipeline wires them: the design-changes job has the token and REVIEWER_LOGINS; the parity job checks the
-      allow-list's approvals and passes it to the comparison; the merge check asks for the reviewer's APPROVED review
-      on the head of a pull request that changes the allow-list, as for the exceptions file; a gate change carries
-      nothing else, the allow-list included. With the allow-list file absent, the comparison allows no pending test and
-      the approvals check has nothing to check.
-    tests:
-      - kind: unit
-        plan: the merge check's file rule exercised on the allow-list path; the workflow read in review.
+        plan: The comparison's and the approvals check's tests with an empty or named allow-list (from #202).
     evidence: [test]
