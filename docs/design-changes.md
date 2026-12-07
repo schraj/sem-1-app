@@ -60,3 +60,20 @@ Status-line updates that change no statement (PR #142) are not design changes an
   gap; every destination the approved A7 sent to the list still goes there; the only other change, space-padded
   paths going to the list, is stated here and in D-05).
 - **Second reviewer's class:** second reviewer unavailable: Codex usage limit (`docs/second-reviewer-log.md`).
+
+## 4. DR-13's appendix: where the site icon is served (commit `f6f0357`)
+
+- **Sections changed:** DR-13 (Appendix C, finding F14; and its change log). No statement and no part of the decision
+  or summary changes.
+- **What was approved, quoted:** DR-13, Appendix C: "**Design attack F14 (reviewer): adopted.** One small site icon,
+  made for this application, is served at `/assets/` and `/favicon.ico`. The QR-23 test requests it explicitly."
+- **What is now:** the one icon is `public/favicon.ico`, served at `/favicon.ico` only, and every page links it there
+  (`app/root.tsx`, `links`; `app/failurePage.tsx`). A30 ("one small site icon … served from the application's own
+  origin; the browser's default icon address answers with that icon") is unchanged. Tests:
+  `test/integration/failures.test.ts` ("[A30] every page names the one site icon, at the browser's default icon
+  address"; "[A30] the built application serves the icon at /favicon.ico from its own origin") and the F-04.03
+  `@new-only` spec "the site icon answers at the browser's default icon address".
+- **Why, and who found it:** the reviewer, on PR #158 (review 6218707612, finding 2): the appendix said `/assets/` as
+  well, which W7 did not build; a second copy under `/assets/` would protect nothing A30 does not.
+- **Reviewer's class:** pending.
+- **Second reviewer's class:** second reviewer unavailable: Codex usage limit (`docs/second-reviewer-log.md`).
