@@ -85,6 +85,18 @@ test.describe("[S-03.01.02] Booking page for an unknown seminar", () => {
     expect(page.blocks[0]).toBe(line(openAccess));
   });
 
+  test("a number with a fraction or an exponent is read as a whole number: 0.8e1 opens seminar 8, and 1e1 is ten, which names no seminar", async ({ driver }) => {
+    await driver.signInAs(helen);
+    await driver.openBookingPageByNumber("0.8e1");
+    const page = await driver.readPage();
+    expect(page.heading).toBe(openAccess.title);
+    expect(page.blocks[0]).toBe(line(openAccess));
+    await driver.openBookingPageByNumber("1e1");
+    const list = await driver.readSeminarList();
+    expect(list.heading).toBe("Upcoming seminars");
+    expect(list.blocks).toEqual([]);
+  });
+
   test("a past seminar is not unknown: its page says sign-up has closed", async ({ driver }) => {
     await driver.signInAs(helen);
     await driver.openBookingPageByNumber("2");
