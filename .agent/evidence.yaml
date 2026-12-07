@@ -1,6 +1,6 @@
-contract: sem1-dmj
+contract: sem1-6xy
 criteria:
 - id: AC1
   evidence:
-  - test: "test/unit/booking-rules.test.ts::is read as PHP's (int) reads it: its leading number, cut toward zero"
-  - test: "e2e/specs/F-03.01-booking.spec.ts::a number with a fraction or an exponent is read as a whole number: 0.8e1 opens seminar 8, and 1e1 is ten, which names no seminar"
+  - test: "test/unit/design-change-check.test.ts::does not count a merge that only brings in a design change logged on the other line, and counts one that edits the design itself"
+  - test: "test/unit/design-change-check.test.ts::counts a merge that drops a logged design change from the other line (as git merge -s ours does)"
