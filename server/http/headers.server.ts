@@ -3,7 +3,8 @@
 import crypto from "node:crypto";
 import type { RequestHandler } from "express";
 
-export function securityHeaders(opts: { devServerConnect?: string } = {}): RequestHandler {
+/** `https`: the site address is https, so browsers are told to keep to https for a year (this host only). */
+export function securityHeaders(opts: { devServerConnect?: string; https?: boolean } = {}): RequestHandler {
   return (_req, res, next) => {
     const nonce = crypto.randomBytes(16).toString("base64");
     res.locals.cspNonce = nonce;
@@ -17,6 +18,7 @@ export function securityHeaders(opts: { devServerConnect?: string } = {}): Reque
     res.setHeader("X-Content-Type-Options", "nosniff");
     res.setHeader("Referrer-Policy", "same-origin");
     res.setHeader("Cache-Control", "no-store, no-cache");
+    if (opts.https) res.setHeader("Strict-Transport-Security", "max-age=31536000");
     next();
   };
 }

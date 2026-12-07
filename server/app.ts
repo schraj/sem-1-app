@@ -21,7 +21,7 @@ export function createApp(opts: { staticDir?: string; devServerConnect?: string 
   const app = express();
   app.disable("x-powered-by");
   app.set("trust proxy", config().trustProxy);
-  app.use(securityHeaders({ devServerConnect: opts.devServerConnect }));
+  app.use(securityHeaders({ devServerConnect: opts.devServerConnect, https: config().siteOrigin.startsWith("https:") }));
   app.use(requestLog());
   app.use(slashRedirect());
   app.use(crossSiteCheck(config().siteOrigin));

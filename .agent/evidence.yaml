@@ -1,8 +1,5 @@
-contract: sem1-1jv
+contract: sem1-efz
 criteria:
 - id: AC1
   evidence:
-  - test: "test/integration/dev-server.test.ts::npm run dev serves the sign-in page and the seminar list"
-- id: AC2
-  evidence:
-  - artifact: README.md
+  - test: "test/integration/headers.test.ts::[A18] tells browsers to keep to https when the site address is https, and not otherwise"

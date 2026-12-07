@@ -1,28 +1,18 @@
-item: sem1-1jv
+item: sem1-efz
 stories: []
-title: Stage 11 - the development server serves its pages; README fixes from the newcomer test
-tier: standard
+title: Fix round - HSTS when the site address is https (finding #191, review-claude-09)
+tier: light
 tier_reason: >-
-  The newcomer test of stage 11 found that `npm run dev`, as the README gives it, answers 500 on every page in a
-  fresh clone: React Router is loaded twice (Vite's development copy and Node's production copy), so the request
-  context fails its class check. The fix is one flag on the dev script. Nothing changes for the production build,
-  the pages or any statement. The rest is README wording the newcomer asked for.
-design: []
+  Low closing-review finding: no Strict-Transport-Security header even when SITE_URL is https. One header, sent only
+  when the configured site address is https (max-age one year, this host only). Nothing a person sees, no statement,
+  decision record, gate or parity result changes (the local, CI and E2E site addresses are http).
+design: [A18]
 criteria:
   - id: AC1
     text: >-
-      `npm run dev`, started as the README gives it with a fresh database, serves the sign-in page and the seminar list
-      with status 200.
+      [A18] With an https site address every response carries Strict-Transport-Security max-age=31536000; with an
+      http site address none does.
     tests:
       - kind: integration
-        plan: spawn the package's dev script on a free port against a fresh database and request /sign-in and /.
+        plan: the security-header middleware with https on and off.
     evidence: [test]
-  - id: AC2
-    text: >-
-      The README says what to do when the development ports are taken, that npm 11's install-script warning needs no
-      action, where the end-to-end pid file goes (not /tmp, started empty), that the end-to-end app shares the
-      development database server and Mailpit, and that a legacy instance is shared and reset with its own script.
-    tests:
-      - kind: manual
-        plan: the newcomer test's report (stage 11), re-read against the README.
-    evidence: [artifact]
