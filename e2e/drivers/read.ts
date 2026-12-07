@@ -35,8 +35,10 @@ export async function readPage(page: Page, regions: Regions): Promise<PageView> 
     return {
       title: clean(document.title),
       siteName: clean(site?.textContent),
-      // The list is the site's home: legacy links it as index.php, the new application as /.
-      siteNameLinksToList: siteHref !== null && new URL(siteHref, location.href).pathname.replace(/index\.php$/, "") === "/",
+      // The list is the site's home: legacy links it as index.php, the new application as /. Repeated slashes (legacy's
+      // pages opened from the mailed //cancel.php link) are one slash on both servers.
+      siteNameLinksToList:
+        siteHref !== null && new URL(siteHref, location.href).pathname.replace(/\/{2,}/g, "/").replace(/index\.php$/, "") === "/",
       userBox: clean(document.querySelector(r.userBox)?.textContent),
       heading: clean(main?.querySelector("h1")?.textContent),
       blocks,
