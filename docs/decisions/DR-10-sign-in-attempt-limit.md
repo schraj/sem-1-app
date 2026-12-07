@@ -399,3 +399,7 @@ Q-02..Q-04), `docs/quality-requirements.md` (QR-05, QR-08, QR-14, QR-16, QR-18, 
 
 - Created in the design pull request.
 - After approval: status line updated to record the operator's approval.
+- After approval, stage 9 (part review, fix group G1): the build does not use the library's own clean-up that
+  Appendix A's alternative (b) names (`clearExpiredByTimeout`), which keeps ended rows an hour longer than A19 allows;
+  the application deletes ended rows every minute and an empty count after a success. The alternative's text is left as
+  written; see `docs/design-changes.md`, entry 7.
