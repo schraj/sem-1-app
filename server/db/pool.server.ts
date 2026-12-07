@@ -2,6 +2,9 @@
 import pg from "pg";
 import { config } from "../config/config.server";
 
+// A `date` column (a seminar's date) arrives as its `YYYY-MM-DD` text, never as a Date in the server's zone (DR-09).
+pg.types.setTypeParser(pg.types.builtins.DATE, (text) => text);
+
 let pool: pg.Pool | undefined;
 
 /** The process's pool, created on first use. */
@@ -12,6 +15,12 @@ export function db(): pg.Pool {
     pool.on("error", (err) => console.error(`database pool error: ${err.message}`));
   }
   return pool;
+}
+
+/** Ends the pool, so a script can exit. */
+export async function closeDb(): Promise<void> {
+  await pool?.end();
+  pool = undefined;
 }
 
 /** Runs `work` in one transaction that is always ended: committed when it returns, rolled back when it throws. */

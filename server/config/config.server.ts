@@ -28,6 +28,8 @@ export interface Config {
   testRoutes: boolean;
   port: number;
   allowSampleData: boolean;
+  /** Values the reference-data script gives settings rows it creates; a row that exists is never changed (A28). */
+  referenceSettings: Partial<Record<"site_name" | "contact_email" | "mail_from" | "timezone", string>>;
   production: boolean;
 }
 
@@ -70,6 +72,16 @@ function trustProxy(raw: string | undefined): false | number | string[] {
   return raw.split(",").map((s) => s.trim()).filter(Boolean);
 }
 
+function referenceSettings(env: Env): Config["referenceSettings"] {
+  const given: Config["referenceSettings"] = {};
+  const names = { site_name: "REFERENCE_SITE_NAME", contact_email: "REFERENCE_CONTACT_EMAIL", mail_from: "REFERENCE_MAIL_FROM", timezone: "REFERENCE_TIMEZONE" } as const;
+  for (const [setting, variable] of Object.entries(names) as Array<[keyof typeof names, string]>) {
+    const v = env[variable];
+    if (v !== undefined && v !== "") given[setting] = v;
+  }
+  return given;
+}
+
 export function readConfig(env: Env): Config {
   const sessionSecret = required(env, "SESSION_SECRET");
   if (sessionSecret.length < MIN_SESSION_SECRET_LENGTH) {
@@ -108,6 +120,7 @@ export function readConfig(env: Env): Config {
     testRoutes: env.TEST_ROUTES === "on",
     port: int(env, "PORT", 3000, 1, 65535),
     allowSampleData: env.ALLOW_SAMPLE_DATA === "yes",
+    referenceSettings: referenceSettings(env),
     production: env.NODE_ENV === "production",
   };
 }
