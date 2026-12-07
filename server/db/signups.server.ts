@@ -1,5 +1,6 @@
 // The signups table: the bookings (A9, A12, A13). Rows are added by a booking and later marked cancelled; never deleted.
 import type pg from "pg";
+import { db } from "./pool.server";
 
 /** The partial unique index that refuses a second active booking by one account on one seminar (A9). */
 const ONE_ACTIVE = "signups_one_active_idx";
@@ -44,4 +45,42 @@ export async function insertBooking(tx: pg.PoolClient, b: NewBooking): Promise<v
 export function isSecondActiveBooking(err: unknown): boolean {
   const e = err as { code?: unknown; constraint?: unknown } | null;
   return e?.code === "23505" && e.constraint === ONE_ACTIVE;
+}
+
+/** What the cancel page shows of an active booking: the name recorded on it and its seminar. */
+export interface CancellableBooking {
+  name: string;
+  title: string;
+  seminar_date: string;
+  start_time: string;
+}
+
+/**
+ * The active booking whose cancel token has this hash and whose seminar still exists, or null (A11; a booking whose
+ * seminar was removed is not found, as legacy's join finds none).
+ */
+export async function activeBookingByTokenHash(hash: Buffer): Promise<CancellableBooking | null> {
+  const { rows } = await db().query<CancellableBooking>(
+    `SELECT g.name, s.title, s.seminar_date, s.start_time
+     FROM signups g JOIN seminars s ON s.id = g.seminar_id
+     WHERE g.cancel_token_hash = $1 AND g.cancelled_at IS NULL`,
+    [hash],
+  );
+  return rows[0] ?? null;
+}
+
+/**
+ * Marks the active booking whose cancel token has this hash, and whose seminar still exists, cancelled at this moment,
+ * in one statement; the row is kept (A12). Returns its seminar's title, or null when no active booking matched (one
+ * already cancelled keeps its first cancel time).
+ */
+export async function cancelBookingByTokenHash(hash: Buffer, at: Date): Promise<{ title: string } | null> {
+  const { rows } = await db().query<{ title: string }>(
+    `UPDATE signups g SET cancelled_at = $2
+     FROM seminars s
+     WHERE s.id = g.seminar_id AND g.cancel_token_hash = $1 AND g.cancelled_at IS NULL
+     RETURNING s.title`,
+    [hash, at],
+  );
+  return rows[0] ?? null;
 }

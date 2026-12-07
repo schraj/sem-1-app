@@ -8,6 +8,7 @@ export default [
   route("seminars", "routes/seminars.tsx"),
   route("seminars/:number", "routes/seminar.tsx"),
   route("bookings", "routes/bookings.tsx"),
+  route("cancel", "routes/cancel.tsx"),
   // Last: any other address is not found (B-21: files that are not pages are never served).
   route("*", "routes/not-found.tsx"),
 ] satisfies RouteConfig;
