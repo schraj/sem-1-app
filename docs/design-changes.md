@@ -304,10 +304,11 @@ On `main` as `ab32d0c` (the squash merge of PR #169); the commits named above ar
   build."
 - **Reviewer's class:** `weaker` (schraj-agentic-reviewer, PR #199 review 6226887847: the approved commitment A23 promised the member "sees the same confirmation page" when sending fails, and that is no longer kept; decided by the owner on #197, item 3, so it stands and is listed as D-21). It is the owner's own decision, so no `design-change` question is opened.
 
-## 16. Sign-in: the allowance per client address and account address, the password checked with no connection held, the count after a lock (commit `44a0d3e`)
+## 16. Sign-in: the allowance per client address and account address, the password checked with no connection held, the count after a lock (commits `44a0d3e`, `803e650`, `b0edba8`)
 
 - **Sections changed:** §3 (decisions table: DR-10's row, DR-16 added), §5 (`sign_in_limits` notes), §6.3 (the
-  limit's row), §8 (the "Guessing passwords" row; a row for sign-in bursts), §12 (the shared-address risk replaced),
+  limit's row), §8 (the "Guessing passwords" row; a row for sign-in bursts), §12 (the shared-address risk replaced;
+  rows for guessing on one account and for the limiter table's growth),
   §14 (the re-lock no longer kept), §15 (Q-02 and Q-04 rows), §17 (Access), statements A2, A3, A4 and A19; new record
   DR-16; DR-10's status line and change log.
 - **What was approved, quoted:**
@@ -333,7 +334,9 @@ On `main` as `ab32d0c` (the squash merge of PR #169); the commits named above ar
     attempts in a window, across every account and unknown address together. Now each account address has its own
     allowance from that client address: a guesser at one address can try many different accounts, each up to the
     allowance (for an existing account the account lock of A3 still stops it at the maximum per lock), and unknown
-    addresses, each up to the allowance. In exchange, one person's failures no longer close sign-in for everyone behind
+    addresses, each up to the allowance; and the guesses on one account may come from any number of addresses, with
+    no total per address. The `sign_in_limits` table now holds one row per client address and typed email in a
+    window (deleted when the window ends, A19). In exchange, one person's failures no longer close sign-in for everyone behind
     the same address (#182). The owner decided this on #197, item 5: "change it. Limit by address and account together,
     so one person cannot close sign-in for everyone behind an address." The log line now reads `sign-in refused:
     address blocked for one account (<client address>)`, still without the email; the README's SQL clears one
@@ -367,19 +370,41 @@ On `main` as `ab32d0c` (the squash merge of PR #169); the commits named above ar
   - **The count after a lock (#4, Q-02).** A lock has ended when the count is at or above the configured maximum and
     the configured minutes have passed since the last wrong password, or no time is recorded; the next wrong password
     then counts as the first (`server/auth/signIn.server.ts`, `isLocked`, `countSoFar`). A locked account keeps the
-    wrong-password message (#197, item 6). This makes a lock harder to keep up from outside (five wrong passwords per
-    lock instead of one). Listed as D-22 (`approved-change`). Tests: `test/integration/sign-in.test.ts` ("[A3]
+    wrong-password message (#197, item 6). **What protection changed:** under the approved A3 (legacy's rule), after
+    a first lock a guesser gets one wrong password per lock period, since each one locks again: about 96 guesses a day
+    per account. Now a guesser gets five per lock period, sustained: about 480 a day per account, and with the total
+    per address gone (above) from any number of addresses (from one address the allowance, 30 per 15 minutes, is
+    looser than the account lock, so the lock is the binding limit). It also makes a lock harder to keep up from
+    outside (five wrong passwords per lock instead of one). The owner decided this on #197, item 6: "clear the count
+    of wrong passwords when the lock ends." Listed as D-22 (`approved-change`). Tests: `test/integration/sign-in.test.ts` ("[A3]
     [S-01.01.05] the count starts again from zero when the lock ends: four wrong and the right one sign in (D-22)",
     "[A3] [S-01.01.05] after a lock has ended, the fifth wrong password locks again, and the right one then gets the
     one message (D-22)", "[A3] a count at the maximum with no time of a wrong password recorded is a lock that has
     ended (D-22)"), `test/unit/sign-in-verifications.test.ts` (the three tests under "[A3] the count starts again from zero when a
     lock ends (D-22)").
+  - **The same database reads for every attempt (A2).** Every attempt that reaches the transaction makes the same
+    locking read of the account's row, for an unknown address (a read that matches no row) and a locked account too,
+    so the round trips do not tell an existing, unlocked account from the others (`server/db/accounts.server.ts`,
+    `lockAccount`). A2 now says "one password verification and the same database reads". Test:
+    `test/unit/sign-in-verifications.test.ts` ("[A2] [A3] makes the same locking read for every attempt that reaches
+    the transaction, unknown and locked accounts included").
+  - **The row lock, held by deterministic tests.** `test/integration/sign-in-row-lock.test.ts`: "[A3] a wrong password
+    waiting at the row counts from the count the holder left, not from the count it first read", "[A3] the right
+    password waiting at the row is refused when the holder locked the account, and nothing is counted" (a second
+    connection holds the row; both fail in every run without the row lock), "[A3] twelve simultaneous wrong passwords
+    just after a lock has ended count from zero to exactly the maximum, and the right password is then refused", "[A3]
+    the right password among eleven simultaneous wrong ones just after a lock has ended signs in at most once, and the
+    count ends at the maximum" (both fail when the count is taken from the first read).
   - A2 now names the pair ("The client address is not blocked for this email (A4)"; "a refusal under A4 takes none");
     A19 names the counts "per client address and account address". A3 and A4 keep their [commitment] mark. No parity
     spec changes: none waits out a lock or reaches the allowance (raised for E2E by DR-10), and F-01.01 passes
     unchanged on the new application.
 - **Why, and who found it:** the owner on #197 (https://github.com/schraj/sem-1-app/issues/197#issuecomment-7489817736),
   items 5, 6 and 8, answering the closing-review findings #182 and #181 (review-claude-03, review-claude-02) and Q-02
-  (#4); recorded in DR-16 (ledger sem1-6x6).
-- **Reviewer's class:** pending (the reviewer classes it on this PR)
+  (#4); recorded in DR-16 (ledger sem1-6x6). The same database reads, the row-lock and race tests, the guessing-rate
+  cost and the two risks in §12: the reviewer, PR #204 review 6227204450.
+- **Commits:** `44a0d3e` makes the change; `803e650` merges `main`, resolving §14's list of kept legacy behaviour by
+  hand (main's B-11 wording from entry 14 and this entry's removal of the re-lock, both kept); `b0edba8` adds DR-16's
+  costs, A2's same database reads and the two §12 risks after the review.
+- **Reviewer's class:** `weaker` (schraj-agentic-reviewer, PR #204 review 6227204450: A4 protected a total per-client-address cap on failed sign-ins across all email addresses, and one address may now try any number of email addresses up to the allowance each; A3's approved re-lock, one guess per 15 minutes after a first lock, becomes five per lock; both decided by the owner on #197, items 5 and 6, which does not change the class). It is the owner's own decision, so no `design-change` question is opened.
 - **Second reviewer's class:** second reviewer unavailable: Codex usage limit (`docs/second-reviewer-log.md`).

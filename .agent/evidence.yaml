@@ -19,6 +19,9 @@ criteria:
   - test: "test/integration/sign-in.test.ts::[A3] a burst of simultaneous wrong passwords on one account counts no more than the maximum and stays locked"
   - test: "test/integration/sign-in.test.ts::[A3] a burst of simultaneous wrong passwords one short of the lock counts exactly one, and the right password is then refused"
   - test: "test/integration/sign-in.test.ts::[A3] a burst of the right password and seven wrong ones on an account one short of the lock signs in at most once and ends locked"
+  - test: "test/integration/sign-in-row-lock.test.ts::[A3] a wrong password waiting at the row counts from the count the holder left, not from the count it first read"
+  - test: "test/integration/sign-in-row-lock.test.ts::[A3] the right password waiting at the row is refused when the holder locked the account, and nothing is counted"
+  - test: "test/unit/sign-in-verifications.test.ts::[A2] [A3] makes the same locking read for every attempt that reaches the transaction, unknown and locked accounts included"
   - note: "The connections test failed first on 94be9af (one connection checked out during the verification) and passes after the change."
 - id: AC3
   evidence:
@@ -28,6 +31,8 @@ criteria:
   - test: "test/unit/sign-in-verifications.test.ts::[A3] after the lock's 15 minutes, a wrong password brings the count to one, not past the maximum"
   - test: "test/unit/sign-in-verifications.test.ts::[A3] an account whose lock has run out (15 minutes after the last wrong password) is checked again"
   - test: "test/integration/sign-in.test.ts::[A3] [S-01.01.04] four wrong passwords and the right one sign in; the fifth locks for 15 minutes from that attempt"
+  - test: "test/integration/sign-in-row-lock.test.ts::[A3] twelve simultaneous wrong passwords just after a lock has ended count from zero to exactly the maximum, and the right password is then refused"
+  - test: "test/integration/sign-in-row-lock.test.ts::[A3] the right password among eleven simultaneous wrong ones just after a lock has ended signs in at most once, and the count ends at the maximum"
 - id: AC4
   evidence:
   - test: "e2e/specs/F-01.01-sign-in.spec.ts::the fifth wrong password since the last sign-in, counted across a sign-out, locks the account; the right password then gets the one message"

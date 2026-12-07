@@ -36,6 +36,8 @@ criteria:
         plan: mocked reads - unlocked when read, locked when re-read under the lock; hash changed between read and re-read.
       - kind: integration
         plan: 12 simultaneous wrong passwords from a count of 0, and 8 from a count of 4, end at exactly 5; the right password is then refused.
+      - kind: integration
+        plan: a second connection holds the account's row while an attempt waits at it, then changes the count or locks the account (review of #204); the same locking read for unknown and locked accounts (unit).
     evidence: [test]
   - id: AC3
     text: >-
@@ -48,6 +50,8 @@ criteria:
         plan: stored time moved with the application clock - lock, wait past the lock, four wrong then right signs in; lock, wait, five wrong lock again at the fifth; a count at the maximum with no time recorded.
       - kind: unit
         plan: the lock and the count so far at the boundary (exactly the lock length, one millisecond before).
+      - kind: integration
+        plan: twelve simultaneous attempts just after a lock has ended, with and without the right password (review of #204).
     evidence: [test]
   - id: AC4
     text: >-
